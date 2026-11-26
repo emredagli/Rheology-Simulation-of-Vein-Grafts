@@ -1,0 +1,69 @@
+FoamFile
+{
+    version 2.0;
+    format  ascii;
+    class   volVectorField;
+    object  U;
+}
+
+// Inlet: parabolic (Poiseuille) profile in the 1 mm donor vessel, scaled by a
+// biphasic heartbeat Q(t) (Holdsworth et al. 1999 carotid waveform, scaled to a
+// 1 mm artery with Murray's cube law, 70 bpm).
+dimensions      [0 1 -1 0 0 0 0];
+internalField   uniform (0 0 0);
+
+boundaryField
+{
+    inlet
+    {
+        type            codedFixedValue;
+        value           uniform (0 0 0);
+        name            heartbeatInlet;
+        code
+        #{
+            const scalar T  = 0.857;          // cardiac period [s] (70 bpm)
+            const scalar R0 = 0.0005;         // donor radius [m] (D1 = 1 mm)
+            const scalar Qmean = 4.808e-08;    // mean flow [m3/s] = 0.048 mL/s
+            const int N = 50;
+            static const scalar tt[N] = {
+                0.0000,0.0175,0.0349,0.0524,0.0698,0.0873,0.1047,0.1222,0.1396,0.1571,
+                0.1745,0.1920,0.2094,0.2269,0.2443,0.2618,0.2793,0.2967,0.3142,0.3316,
+                0.3491,0.3665,0.3840,0.4014,0.4189,0.4363,0.4538,0.4712,0.4887,0.5061,
+                0.5236,0.5411,0.5585,0.5760,0.5934,0.6109,0.6283,0.6458,0.6632,0.6807,
+                0.6981,0.7156,0.7330,0.7505,0.7679,0.7854,0.8029,0.8203,0.8378,0.8570};
+            // Waveform shape; divided by its cycle mean (0.8268) below so that
+            // the time-averaged flow equals Qmean exactly.
+            static const scalar qq[N] = {
+                0.4000,0.4150,0.4350,0.4600,0.5200,0.6500,1.2500,2.1500,3.7500,3.9300,
+                3.5000,2.8000,2.0000,1.4000,1.0500,0.8000,0.6500,0.5500,0.4700,0.4000,
+                0.2500,0.0750,0.1500,0.3500,0.5500,0.6200,0.6300,0.6100,0.5900,0.5700,
+                0.5500,0.5300,0.5100,0.4900,0.4800,0.4700,0.4600,0.4500,0.4450,0.4400,
+                0.4350,0.4300,0.4250,0.4200,0.4180,0.4140,0.4100,0.4060,0.4020,0.4000};
+            const scalar shapeMean = 0.8268;
+
+            const scalar tm = fmod(this->db().time().value(), T);
+            scalar q = qq[N-1];
+            for (int i = 0; i < N-1; i++)
+            {
+                if (tm >= tt[i] && tm < tt[i+1])
+                {
+                    q = qq[i] + (tm - tt[i])/(tt[i+1] - tt[i])*(qq[i+1] - qq[i]);
+                    break;
+                }
+            }
+            const scalar Umean = Qmean*q/shapeMean/(M_PI*R0*R0);
+
+            const vectorField& Cf = patch().Cf();
+            vectorField& Up = *this;
+            forAll(Cf, i)
+            {
+                const scalar r2 = sqr(Cf[i].y()) + sqr(Cf[i].z());
+                Up[i] = vector(max(2.0*Umean*(1.0 - r2/sqr(R0)), 0.0), 0, 0);
+            }
+        #};
+    }
+    outlet  { type inletOutlet; inletValue uniform (0 0 0); value uniform (0 0 0); }
+    wall    { type noSlip; }
+    front   { type wedge; }
+    back    { type wedge; }
+}
