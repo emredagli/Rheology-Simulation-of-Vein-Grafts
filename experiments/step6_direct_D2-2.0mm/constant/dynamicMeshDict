@@ -1,0 +1,12 @@
+FoamFile
+{
+    version 2.0;
+    format  ascii;
+    class   dictionary;
+    object  dynamicMeshDict;
+}
+// Prescribed wall motion (0/pointDisplacement), interior points follow a Laplace equation.
+dynamicFvMesh   dynamicMotionSolverFvMesh;
+motionSolverLibs (fvMotionSolvers);
+motionSolver    displacementLaplacian;
+displacementLaplacianCoeffs { diffusivity uniform; }

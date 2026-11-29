@@ -1,0 +1,76 @@
+FoamFile
+{
+    version 2.0;
+    format  ascii;
+    class   dictionary;
+    object  controlDict;
+}
+
+// 3 heartbeats (T = 0.857 s). Cycle 1 is start-up; hemodynamic averages
+// (TAWSS, OSI, RRT) use cycles 2-3 (t = 0.857 ... 2.571 s).
+application     pimpleFoam;
+startFrom       latestTime;
+startTime       0;
+stopAt          endTime;
+endTime         2.571;
+deltaT          1e-05;
+adjustTimeStep  yes;
+maxCo           1.0;
+maxDeltaT       0.000181;   // nu*dt/dr_min^2 <= 3.5
+writeControl    adjustableRunTime;
+writeInterval   0.0244857;     // T/35 -> one write lands near peak systole
+purgeWrite      0;
+writeFormat     binary;
+writePrecision  8;
+writeCompression on;
+timeFormat      general;
+timePrecision   6;
+runTimeModifiable false;
+
+functions
+{
+    wallShearStress
+    {
+        type            wallShearStress;
+        libs            (fieldFunctionObjects);
+        patches         (wall);
+        executeControl  timeStep;
+        writeControl    writeTime;
+        log             false;
+    }
+    magWSS
+    {
+        type            mag;
+        libs            (fieldFunctionObjects);
+        field           wallShearStress;
+        result          magWSS;
+        executeControl  timeStep;
+        writeControl    writeTime;
+    }
+    wssAverage
+    {
+        type            fieldAverage;
+        libs            (fieldFunctionObjects);
+        timeStart       0.857;
+        restartOnRestart false;
+        executeControl  timeStep;
+        writeControl    writeTime;
+        fields
+        (
+            wallShearStress { mean on; prime2Mean off; base time; }
+            magWSS          { mean on; prime2Mean off; base time; }
+        );
+    }
+    pInlet
+    {
+        type            surfaceFieldValue;
+        libs            (fieldFunctionObjects);
+        regionType      patch;
+        name            inlet;
+        operation       areaAverage;
+        fields          (p);
+        writeFields     false;
+        writeControl    timeStep;
+        log             false;
+    }
+}

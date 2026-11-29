@@ -31,29 +31,45 @@ def q_mean(case):
 
 
 def wall(case):
-    secs = a.sections(case)
+    pcs = a.pieces(case)
     m = a.load(case, "mean")
-    lat = a.lateral(m, secs)
+    lat = a.lateral(m, pcs)
     x = m["x"][lat]
     tau = np.linalg.norm(m["wallShearStressMean"][lat], axis=1)
     tawss = m["magWSSMean"][lat]
     o = np.argsort(x)
-    return secs, x[o], tau[o], tawss[o]
+    return pcs, x[o], tau[o], tawss[o]
+
+
+def expansions(pcs):
+    """(k_up, k_down, x_end) for every widening: sudden step or taper.
+
+    k_up / k_down index the cylinders before / after it, x_end is where the
+    widening ends (suture line, or end of the taper) [mm].
+    """
+    out, xs = [], 0.0
+    for k, (l, d0, d1, shape) in enumerate(pcs):
+        xs += l
+        if shape != "cyl" and d1 > d0:
+            out.append((k - 1, k + 1, xs))
+        elif shape == "cyl" and k + 1 < len(pcs) and pcs[k + 1][3] == "cyl" and pcs[k + 1][1] > d0:
+            out.append((k, k + 1, xs))
+    return out
 
 
 def recovery_points(case):
-    """(h, Re_peak, recovery length or None) for every expansion step."""
-    secs, x, tau, _ = wall(case)
+    """(h, Re_peak, recovery length or None) for every expansion, measured from
+    the suture line (sudden step) or from the end of the taper."""
+    pcs, x, tau, _ = wall(case)
     q = q_mean(case)
-    pts, xs = [], 0.0
-    for k in range(len(secs) - 1):
-        xs += secs[k][0]
-        d_up, d_dn, seg_len = secs[k][1], secs[k + 1][1], secs[k + 1][0]
+    pts = []
+    for k_up, k_dn, xs in expansions(pcs):
+        d_up, d_dn, seg_len = pcs[k_up][1], pcs[k_dn][1], pcs[k_dn][0]
         # only steps with fully developed inflow: first suture, or after a long vessel
-        if d_dn <= d_up or (k > 0 and secs[k][0] < 4.0):
+        if k_up > 0 and pcs[k_up][0] < 4.0:
             continue
         tau_p = 4 * MU * q / (math.pi * (d_dn / 2e3) ** 3)
-        last = k + 1 == len(secs) - 1
+        last = k_dn == len(pcs) - 1
         # skip the last 0.5 mm before a following suture (its upstream influence)
         m = (x > xs) & (x < xs + seg_len - (0 if last else 0.5))
         xx, ok = x[m] - xs, np.abs(tau[m] / tau_p - 1) < 0.1
@@ -68,17 +84,18 @@ def recovery_points(case):
 
 def disturbance(case):
     """Recirculation length (peak systole) and wall length with OSI > 0.1."""
-    secs, x, tau, tawss = wall(case)
+    pcs, x, tau, tawss = wall(case)
     osi = 0.5 * (1 - tau / tawss)
     p = a.load(case, "peak")
-    lp = a.lateral(p, secs)
-    rec = a.recirculation_length(p["x"][lp], p["wallShearStress"][lp, 0], secs)
+    lp = a.lateral(p, pcs)
+    rec = a.recirculation_length(p["x"][lp], p["wallShearStress"][lp, 0], pcs)
     return rec, float(np.sum(np.diff(x) * (osi[1:] > 0.1)))
 
 
 def main():
+    # sudden steps only (steps 1-4); smooth transitions: compare_smooth.py
     cases = sorted(p.name for p in a.RUN.iterdir()
-                   if p.name.startswith("step") and (a.DATA / f"{p.name}_wall_mean.csv").exists())
+                   if p.name.startswith(("step1", "step2", "step3", "step4")) and (a.DATA / f"{p.name}_wall_mean.csv").exists())
     pts = [pt for c in cases for pt in recovery_points(c)]
     # graft-relevant steps only (diameter ratio <= 2); the 1 -> 3 mm step is shown but not fitted
     fit = [(h, re_, r) for _, du, dd, h, re_, r in pts if r is not None and dd / du <= 2.01]

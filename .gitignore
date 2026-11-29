@@ -1,6 +1,9 @@
 # OpenFOAM simulation outputs
 run/
 
+# Rendered videos (large; shared via Google Drive)
+results/video/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]

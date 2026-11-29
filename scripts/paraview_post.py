@@ -7,6 +7,8 @@ For each run/<case>/ it writes
     results/data/<case>_wall_mean.csv   time-averaged WSS on the wall (cycles 2-3)
     results/data/<case>_wall_peak.csv   instantaneous WSS at peak systole (cycle 3)
     results/img/<case>.png              velocity + streamlines at peak systole
+    results/data/<case>_wall_radius.csv wall radius at the middle of every cylindrical
+                                        section over the 3rd heartbeat (step6 cases)
 """
 import os
 import re
@@ -25,9 +27,10 @@ T_PEAK = 2 * T + 0.157       # peak systole in the 3rd heartbeat
 
 
 def sections(case_dir):
-    """Read the (length, diameter) sections from the blockMeshDict header."""
+    """Read the (length, max diameter) of every piece (cylinder or taper) from the blockMeshDict header."""
     txt = open(os.path.join(case_dir, "system", "blockMeshDict")).read()
-    return [(float(l), float(d)) for d, l in re.findall(r"D=([\d.]+) mm, L=([\d.]+) mm", txt)]
+    return [(float(l), max(float(d or 0), float(d1 or 0)))
+            for _, d1, d, l in re.findall(r"(?:taper ([\d.]+)-([\d.]+) mm [\w.:]+|D=([\d.]+) mm), L=([\d.]+) mm", txt)]
 
 
 def reader_for(case_dir, regions):
@@ -52,13 +55,41 @@ def export_wall(case_dir, name):
         SaveData(os.path.join(DATA, f"{name}_wall_{tag}.csv"), proxy=cc,
                  PointDataArrays=["wallShearStress", "wallShearStressMean", "magWSSMean"])
     Delete(cc)
+    if name.startswith("step6"):
+        export_radius(r, times, case_dir, name)
     Delete(r)
+
+
+def export_radius(r, times, case_dir, name):
+    """Wall radius [mm] at the middle of every cylindrical section, 3rd heartbeat."""
+    import numpy as np
+    from paraview import servermanager as sm
+    from vtk.util.numpy_support import vtk_to_numpy
+    txt = open(os.path.join(case_dir, "system", "blockMeshDict")).read()
+    pcs = re.findall(r"(?:taper [\d.]+-[\d.]+ mm [\w.:]+|D=([\d.]+) mm), L=([\d.]+) mm", txt)
+    mids, x = [], 0.0
+    for d, l in pcs:
+        if d:
+            mids.append(x + float(l) / 2 if x + float(l) < 15 else x + 2.0)  # long recipient: 2 mm in
+        x += float(l)
+    m = MergeBlocks(Input=r)
+    with open(os.path.join(DATA, f"{name}_wall_radius.csv"), "w") as f:
+        f.write("t," + ",".join(f"r_at_x{xm:g}mm" for xm in mids) + "\n")
+        for t in times:
+            if t < 2 * T - 1e-6:
+                continue
+            m.UpdatePipeline(t)
+            P = vtk_to_numpy(sm.Fetch(m).GetPoints().GetData())
+            px, pr = P[:, 0] * 1e3, np.hypot(P[:, 1], P[:, 2]) * 1e3
+            rs = [pr[np.abs(px - xm) < 0.3].max() for xm in mids]   # lateral wall, no step faces here
+            f.write(f"{t:.6g}," + ",".join(f"{v:.7g}" for v in rs) + "\n")
+    Delete(m)
 
 
 def screenshot(case_dir, name):
     secs = sections(case_dir)
-    x_step = secs[0][0] * 1e-3                 # first suture line [m]
-    x_last = sum(l for l, _ in secs[:-1]) * 1e-3   # last suture line [m]
+    x_step = secs[0][0] * 1e-3                 # first suture line (or taper start) [m]
+    x_last = sum(l for l, _ in secs[:-1]) * 1e-3   # last suture line (or taper end) [m]
     r_max = max(d for _, d in secs) / 2 * 1e-3
 
     r = reader_for(case_dir, ["internalMesh"])

@@ -5,44 +5,137 @@ between a **1 mm donor artery** and a **larger recipient vessel**, with and
 without an interposed **vein graft**. The goal is a quick, clear answer for
 surgeons: how much does a diameter mismatch disturb the flow, and does a graft help?
 
+> **New here?** [TECHNICAL_SETUP.md](TECHNICAL_SETUP.md) explains how to install Docker,
+> OpenFOAM and ParaView on macOS or Windows, run a case and open the results in ParaView.
+
 > Simplified rewrite of the earlier work in
 > [fekremcinar/Rheology-Simulation-of-Vein-Grafts](https://github.com/fekremcinar/Rheology-Simulation-of-Vein-Grafts).
-> Same physics (biphasic heartbeat, Newtonian blood, WSS/OSI/RRT), but only
-> two steps, a fast axisymmetric model and one script per task.
+> Same physics (biphasic heartbeat, Newtonian blood, WSS/OSI/RRT), but a fast
+> axisymmetric model and one script per task.
+
+> **AI model:** the cases, scripts, analysis and write-up of all studies were produced
+> with **Claude Opus 5.5** (Anthropic) in Claude Code, under the author's direction.
 
 ---
 
-## Summary
+## Studies
 
-**Recommendation:** for a donor D1 and recipient D2, use a vein graft of diameter
-**D3 = √(D1·D2)** and length **L ≥ 6·(D3 − D1)**, so 2.5 mm for a 1 to 2 mm
-mismatch and 4.4 mm for 1 to 3 mm. The geometric mean gives both sutures the
-same diameter ratio and, by the flow physics, the least total disturbed length;
-a diameter sweep confirmed it (oscillating shear lowest at √(D1·D2)).
-The length rule is fitted to the simulations
-and then verified with shorter grafts: below it the disturbance grows (up to +76 %),
-above it nothing changes (2.5, 5 and 10 mm grafts give identical results). In
-general L_min = 0.14·Re_peak·(D3 − D1), so a higher blood flow needs a longer graft.
-With this graft the backflow zone of a 1 to 2 mm junction drops from 1.6 to
-0.9 mm and the oscillating-shear wall length by two thirds; if √(D2/D1) > 1.5
-(D2 > 2.25·D1, e.g. 1 to 3 mm), one graft is not enough.
-Details: [Why √(D1·D2)](#why-the-graft-diameter-should-be-d1d2), [Graft sizing rule](#graft-sizing-rule) and [Results in one view](#results-in-one-view).
-
----
-
-## Research question
-
-The donor vessel is fixed at **D1 = 1 mm**. The recipient vessel it is sutured
-to gets larger (D2 = 1, 1.5, 2, 3 mm). The common surgical rule says a graft is
-needed when the diameter ratio exceeds **3/2**.
+| Study | Question | Cases | Details |
+|---|---|---|---|
+| **1. Sudden steps** (Steps 1 to 4) | How much does a diameter mismatch disturb the flow, and how large and how long should a vein graft be? | 22 | [STUDY_1_SUDDEN_STEPS.md](STUDY_1_SUDDEN_STEPS.md) |
+| **2. Wedge-excision tapers** (Step 5) | Do the conclusions still hold when each suture line is a smooth taper (the wedge-excision technique) instead of a step? | 22 | [STUDY_2_WEDGE_EXCISION_TAPERS.md](STUDY_2_WEDGE_EXCISION_TAPERS.md) |
+| **3. Sutured anastomosis** (Step 5 "real") | What does a usual hand-sewn anastomosis (dilated smaller end, gathered larger end, narrowed suture line) do to the flow? | 12 | [STUDY_3_SUTURED_ANASTOMOSIS.md](STUDY_3_SUTURED_ANASTOMOSIS.md) |
+| **4. Compliant walls** (Step 6) | Does wall elasticity, and a stiffness mismatch between artery and vein graft, change the flow and the conclusions? | 13 | [STUDY_4_COMPLIANT_WALLS.md](STUDY_4_COMPLIANT_WALLS.md) |
 
 ![Geometry: direct anastomosis and vein graft, vessels centred on the flow axis](results/img/geometry.svg)
 
-1. **Step 1:** how does flow disturbance grow as D2/D1 grows (direct suture)?
-2. **Step 2:** for D2 = 2 mm and 3 mm, does a vein graft reduce it, and how long should the graft be?
+---
 
-The graft diameter is the geometric mean D3 = √(D1·D2), so both suture lines
-have the same ratio (1.41 for D2 = 2 mm, 1.73 for D2 = 3 mm).
+## Key findings
+
+### Study 1: sudden steps
+
+1. **The disturbance grows quickly with the diameter ratio.** A direct suture from
+   1 mm to 1.5, 2 and 3 mm creates a backflow zone of 0.6, 1.6 and 2.2 mm, and
+   the wall length with oscillating shear (OSI > 0.1) grows from 0.3 to 1.2 and 3.6 mm.
+2. **Use a vein graft of diameter D3 = √(D1·D2).** It gives both sutures the same
+   diameter ratio and, by the flow physics, the least total disturbed length; a
+   diameter sweep confirmed it. For 1 to 2 mm the backflow drops from 1.64 to
+   0.88 mm (−46 %) and the oscillating-shear length by two thirds.
+3. **Minimum graft length L_min = 0.14·Re_peak·(D3 − D1)**, about 6·(D3 − D1) at
+   the simulated flow: 2.5 mm for 1 to 2 mm, 4.4 mm for 1 to 3 mm. Shorter grafts
+   are worse (up to +76 % backflow), longer ones give no extra benefit.
+4. **One graft has a limit.** If √(D2/D1) > 1.5 (D2 > 2.25·D1, e.g. 1 to 3 mm),
+   both sutures stay above the surgical 3/2 ratio; two grafts in series are needed.
+5. **The recipient vessel itself has low wall shear** (0.11 Pa at 2 mm, 0.03 Pa at
+   3 mm, Poiseuille's law within 1 %). This depends on the vessel size, not on the
+   suture technique.
+
+Details: [Results](STUDY_1_SUDDEN_STEPS.md#results-in-one-view),
+[Why √(D1·D2)](STUDY_1_SUDDEN_STEPS.md#why-the-graft-diameter-should-be-d1d2),
+[Graft sizing rule](STUDY_1_SUDDEN_STEPS.md#graft-sizing-rule).
+
+### Study 2: wedge-excision tapers
+
+1. **A taper of 14° half-angle or less removes the disturbed flow completely.**
+   With a taper length of at least 2·(D2 − D1) there is no backflow and no
+   OSI > 0.1, even for 1 to 3 mm without a graft. The maximum residence time
+   (max RRT) falls 14 to 100 times.
+2. **The flow separates between 14° and 20°** (1 to 2 mm, Re_peak = 44). A steep
+   20° taper still halves the backflow of a sudden step (1.64 → 0.80 mm).
+3. **With gentle tapers the graft rules no longer matter.** Any graft diameter from
+   1 to 1.55 mm and any graft length from 0.6 to 10 mm gives zero backflow at 7°.
+4. **With steep 20° tapers a graft of about √(D1·D2) helps again:** every graft from
+   1.3 to 1.55 mm removes the backflow, already at L = 0.6 mm. The Study 1 length
+   rule stays a safe upper bound.
+5. **The 7° taper is the wedge-excision technique** (a wedge of 2 × the larger
+   diameter, Rickard 2009 [[9]](#ref-9)), not a plain suture.
+
+Details: [Sudden step vs taper](STUDY_2_WEDGE_EXCISION_TAPERS.md#sudden-step-vs-7-taper),
+[Taper angle](STUDY_2_WEDGE_EXCISION_TAPERS.md#how-smooth-is-smooth-enough),
+[Study 1 conclusions revisited](STUDY_2_WEDGE_EXCISION_TAPERS.md#do-the-study-1-conclusions-still-hold).
+
+### Study 3: sutured anastomosis
+
+1. **A usual hand-sewn anastomosis behaves almost like a sudden step.** With the
+   smaller end dilated, the larger end gathered by unequal bites and the suture line
+   narrowing the lumen by 15 %, a direct 1 to 2 mm suture has 1.43 mm backflow
+   (sudden step 1.64 mm, 7° taper 0).
+2. **Here the vein graft of √(D1·D2) helps.** It cuts the backflow for 1 to 2 mm to
+   0.49 mm. For 1 to 3 mm the sutured graft still leaves 0.95 mm backflow and 2.59 mm
+   of oscillating shear; only wedge-excision tapers remove it.
+3. **The narrowing at the suture line decides the outcome.** Without it the sutured
+   graft has no backflow at all; at 25 % it is worse than sudden steps. The suture
+   line alone triples the peak shear rate (above 3800 1/s, platelet activation
+   starts at about 1000 1/s).
+4. **The axisymmetric model draws the suture line as a closed ring,** so the lumen
+   looks pinched in the images; real interrupted stitches make separate dents. The
+   results are an upper estimate of the suture-line effect.
+5. **The graft length rule L_min still holds.** Sutured grafts of 2.5 (= L_min), 3.5,
+   5 and 10 mm all have the same 0.49 mm backflow; a longer graft brings nothing.
+
+Details: [Literature](STUDY_3_SUTURED_ANASTOMOSIS.md#what-the-literature-says),
+[Geometry model](STUDY_3_SUTURED_ANASTOMOSIS.md#the-sutured-geometry-model),
+[Why it looks pinched](STUDY_3_SUTURED_ANASTOMOSIS.md#why-the-suture-line-looks-like-a-pinched-ring),
+[Graft length](STUDY_3_SUTURED_ANASTOMOSIS.md#graft-length),
+[Results](STUDY_3_SUTURED_ANASTOMOSIS.md#results).
+
+### Study 4: compliant walls
+
+1. **A 1 mm artery widens only about 1.2 % per heartbeat.** Literature compliance at
+   arterial pressure: artery 3.0, vein graft 1.5, ePTFE 0.9 %/100 mmHg, with a 40 mmHg
+   pulse that is still undamped at 1 mm [[14]](#ref-14), [[15]](#ref-15), [[16]](#ref-16), [[19]](#ref-19), [[21]](#ref-21), [[25]](#ref-25).
+2. **Elastic walls change the disturbed flow only a little.** The OSI > 0.1 wall length
+   stays the same in every idealised case, the backflow zone changes by −7 to +15 %, max RRT by
+   −12 to +4 %. Even an upper bound of 6 % per beat leaves the OSI unchanged.
+3. **A compliance mismatch does not create disturbed flow on its own.** Even a rigid
+   segment in an elastic 1 mm artery gives no backflow and max OSI 0.0001: the dynamic
+   step at a suture line is about 1 % of the radius.
+4. **The conclusions of Studies 1 to 3 hold:** √(D1·D2), L_min, tapers of 14° or less
+   (7° tested) and the sutured geometry give the same results with elastic walls. In the sutured cases the backflow is
+   unchanged and the graft still cuts it from 1.43 to 0.49 mm; only the OSI > 0.1
+   length grows by 0.1 to 0.5 mm, because the OSI there sits close to the threshold.
+5. **Compliant or stiff graft: almost no difference for the flow.** From ePTFE-stiff to
+   twice as soft as the artery, backflow and OSI do not change, max RRT varies by about
+   15 %. The clinical value of compliance matching lies in the wall mechanics at the
+   suture line, which this flow model does not cover.
+
+Details: [Wall values and sources](STUDY_4_COMPLIANT_WALLS.md#where-the-wall-values-come-from),
+[Wall motion](STUDY_4_COMPLIANT_WALLS.md#how-much-does-the-wall-move),
+[Compliant vs rigid](STUDY_4_COMPLIANT_WALLS.md#compliant-vs-rigid-walls),
+[Videos](STUDY_4_COMPLIANT_WALLS.md#videos).
+
+### Recommendation for the surgeon
+
+| Situation | Recommendation |
+|---|---|
+| Diameter change can be spread over a taper (e.g. wedge excision) | Taper length ≥ 2·(D2 − D1), better 4·(D2 − D1) (half-angle 7°). No graft needed at this flow. |
+| Usual sutured anastomosis (dilation, unequal bites) | Treat it as a steep transition (rows below). Dilate the smaller end and keep the suture line from narrowing the lumen. |
+| Steep or sudden transition, D2/D1 ≤ 1.5 | Direct suture; the disturbed zone stays below 1 mm. |
+| Steep or sudden transition, 1.5 < D2/D1 ≤ 2.25 | Vein graft D3 = √(D1·D2), length L ≥ 6·(D3 − D1). |
+| Steep or sudden transition, D2/D1 > 2.25 | One graft is not enough; consider two grafts in series. |
+
+All results hold for Newtonian blood, straight vessels and one flow (Re_peak = 44); Study 4 shows they also hold with elastic walls. See [Limitations](#limitations).
 
 ---
 
@@ -63,231 +156,17 @@ TAWSS, OSI and RRT are averaged over heartbeats 2 and 3 (heartbeat 1 is the star
 
 ---
 
-## Results in one view
-
-| Case | Recirculation length at peak systole [mm] | Wall length with OSI > 0.1 [mm] | Max OSI [-] | TAWSS in recipient [Pa] | RRT in recipient [1/Pa] | Max RRT [1/Pa] |
-|---|---|---|---|---|---|---|
-| Direct 1 → 1 mm | 0.00 | 0.00 | 0.00 | 0.858 | 1.2 | 1 |
-| Direct 1 → 1.5 mm | 0.60 | 0.32 | 0.40 | 0.255 | 3.9 | 71 |
-| Direct 1 → 2 mm | 1.64 | 1.20 | 0.47 | 0.108 | 9.3 | 275 |
-| Direct 1 → 3 mm | 2.20 | 3.60 | 0.50 | 0.032 | 31.3 | 4121 |
-| Graft 1.41 mm × 2.5 mm, 1 → 2 mm | 0.88 | 0.40 | 0.38 | 0.108 | 9.3 | 170 |
-| Graft 1.41 mm × 5 mm, 1 → 2 mm | 0.88 | 0.40 | 0.38 | 0.108 | 9.3 | 163 |
-| Graft 1.41 mm × 10 mm, 1 → 2 mm | 0.88 | 0.40 | 0.39 | 0.108 | 9.3 | 163 |
-| Graft 1.73 mm × 5 mm, 1 → 3 mm | 1.85 | 1.61 | 0.47 | 0.032 | 31.3 | 2076 |
-
-![Summary of the key metrics](results/img/summary_metrics.png)
-
-### Key findings
-
-1. **The disturbance grows quickly with the diameter ratio.** A direct suture from
-   1 mm to 1.5 mm already creates a 0.6 mm backflow zone; at 2 mm it is 1.6 mm and
-   at 3 mm 2.2 mm long. The wall length where wall shear flips direction during
-   each heartbeat (OSI > 0.1) grows from 0.3 mm to 1.2 mm and then 3.6 mm.
-2. **A vein graft clearly helps.** For a 1 to 2 mm mismatch, a 1.41 mm graft splits
-   one large step into two small ones: the backflow length drops from 1.64 to
-   0.88 mm (−46 %) and the oscillating-shear wall length from 1.2 to 0.4 mm (−67 %).
-   For 1 to 3 mm, one 1.73 mm graft cuts the oscillating-shear length from 3.6 to
-   1.6 mm, but the remaining steps (ratio 1.73 > 1.5) still disturb the flow; two
-   grafts in series would be needed to stay below 3/2.
-3. **Graft length hardly matters between 2.5 and 10 mm.** The disturbed flow after
-   suture 1 settles within a short distance, so the two suture lines do not
-   interact once the graft is longer than that (see the sizing rule below).
-4. **What a graft cannot change:** far downstream, the wall shear in the recipient
-   vessel depends only on its diameter (the flow is set by the 1 mm donor). It
-   falls from 0.86 Pa (1 mm) to 0.11 Pa (2 mm) and 0.03 Pa (3 mm), all below the
-   0.4 Pa threshold, and RRT rises by the same factor. The simulated values match
-   Poiseuille's law (4μQ/πR³) within 1 %, which also validates the model.
-
-> Max RRT is listed for completeness only. It occurs exactly at the corner of the
-> step or at the point where the flow reattaches, where wall shear is close to
-> zero, so its value depends on the mesh. Compare the profiles below instead.
-
-### Why the graft diameter should be √(D1·D2)
-
-Three independent arguments lead to the geometric mean.
-
-**1. Equal suture ratios (the surgical 3/2 rule).** The disturbance at a suture
-line depends on the diameter *ratio*, not the difference. With one graft the two
-ratios multiply to a fixed value:
-
-    (D3 / D1) · (D2 / D3) = D2 / D1
-
-The larger of the two ratios is smallest when both are equal,
-D3 / D1 = D2 / D3, which gives **D3 = √(D1·D2)**. This also gives the widest
-range a single graft can cover while keeping both sutures at or below 3/2: up
-to D2 = 2.25·D1. The arithmetic mean is worse: for 1 to 3 mm it gives D3 = 2 mm,
-with ratios 2.0 and 1.5, while √3 = 1.73 mm gives 1.73 and 1.73.
-
-**2. Flow physics: least total disturbed length.** The verified recovery length
-after a suture step is 0.07·Re_up·(D_down − D_up) (see the
-[graft sizing rule](#graft-sizing-rule)). For a fixed blood flow Q, the Reynolds
-number falls with the vessel diameter: Re_up = Re1·D1/D_up. The total disturbed
-length of both sutures is therefore
-
-    f(D3) = 0.07·Re1·[ (D3 − D1)  +  D1·(D2 − D3)/D3 ]
-                       suture 1      suture 2 (slower flow)
-
-    df/dD3 = 0.07·Re1·(1 − D1·D2/D3²) = 0   →   D3 = √(D1·D2)
-
-A larger graft makes the first step bigger but slows the flow into the second
-step; the two effects balance exactly at the geometric mean, where both sutures
-contribute the same disturbed length (D3 − D1 each).
-
-**3. Simulation check (Step 4).** Grafts from 1.2 to 1.7 mm (1 to 2 mm) and
-1.4 to 2.1 mm (1 to 3 mm) were simulated; D3 = 1.0 is the direct suture.
-
-| D2 [mm] | D3 [mm] | Ratio step 1 / step 2 | Total recovery length, simulated [mm] | predicted [mm] | Recirculation [mm] | OSI > 0.1 wall length [mm] |
-|---|---|---|---|---|---|---|
-| 2 | 1 | 1.00 / 2.00 | 2.92 | 3.09 | 1.64 | 1.20 |
-| 2 | 1.2 | 1.20 / 1.67 | 2.81 | 2.67 | 0.92 | 0.48 |
-| 2 | 1.3 | 1.30 / 1.54 | 2.81 | 2.59 | 0.96 | 0.40 |
-| 2 | 1.41 | 1.41 / 1.42 | 2.81 | 2.56 | 0.88 | 0.40 |
-| 2 | 1.55 | 1.55 / 1.29 | 2.81 | 2.59 | 0.97 | 0.56 |
-| 2 | 1.7 | 1.70 / 1.18 | 2.90 | 2.70 | 1.21 | 0.64 |
-| 3 | 1 | 1.00 / 3.00 | 5.00 | 6.17 | 2.20 | 3.60 |
-| 3 | 1.4 | 1.40 / 2.14 | 4.56 | 4.76 | 1.68 | 2.00 |
-| 3 | 1.73 | 1.73 / 1.73 | 4.58 | 4.52 | 1.85 | 1.61 |
-| 3 | 2.1 | 2.10 / 1.43 | 4.96 | 4.72 | 2.16 | 1.76 |
-
-![Graft diameter sweep](results/img/d3_sweep.png)
-
-- The wall length with oscillating shear (OSI > 0.1) is lowest at √(D1·D2) in both series (0.40 mm and 1.61 mm).
-- The recirculation length is lowest at √(D1·D2) for 1 to 2 mm (0.88 mm); for 1 to 3 mm a smaller graft (1.4 mm) has 9 % less recirculation but 24 % more oscillating shear.
-- Near the optimum the curves are flat, so the closest available vein is fine. In the 1 to 2 mm series a slightly smaller graft (1.3 mm, −8 %) was as good on oscillating shear, while a slightly larger one (1.55 mm, +10 %) raised it by 40 %; if the exact size is not available, prefer the slightly smaller vein.
-- Grafts much larger than √(D1·D2) are clearly worse (1.7 mm for 1 to 2 mm: +38 % recirculation, +60 % oscillating shear).
-
-### Graft sizing rule
-
-**Diameter.** D3 = √(D1·D2) gives both suture lines the same ratio √(D2/D1)
-(see [why](#why-the-graft-diameter-should-be-d1d2)).
-If that ratio is above 1.5 (D2 > 2.25·D1), use two grafts in series with
-diameters D1·k and D1·k², k = (D2/D1)^(1/3) (suggested, not simulated here).
-
-**Length.** The graft only has to be long enough for the flow disturbed at
-suture 1 to settle before it reaches suture 2.
-
-*Where the formula comes from.* It is not taken from a paper: it is fitted to
-these simulations (Step 3, 8 extra cases). For laminar flow through a sudden
-expansion, the classic result is that the disturbed zone grows in proportion to
-the Reynolds number and the step height [5]. We measured, after every suture
-step, the **recovery length**: the distance until the time-averaged wall shear
-is back within 10 % of its fully developed (Poiseuille) value. Then we fitted
-recovery = c · Re_peak · h, with h = (D_down − D_up)/2 the step height and
-Re_peak the peak-systole Reynolds number of the upstream vessel:
-
-> **recovery length ≈ 0.14 · Re_peak · h = 0.07 · Re_peak · (D3 − D1)**
-
-*Verification.* 24 suture steps (diameter ratios 1.18 to 2.14, Re_peak 21 to 88,
-including cases with doubled flow) follow this line with R² = 0.96. At the first
-suture, which sets the graft length, the deviation is at most 10 %. Small steps
-at the second suture (low Re) recover up to 36 % slower than predicted, but they
-lie in the recipient vessel and do not limit the graft length. Doubling the flow
-doubles the recovery length, as the formula predicts. Then grafts shorter than
-the rule were simulated:
-
-- L ≈ 0.5 × recovery: clearly worse. Backflow +51 % (1.41 mm graft) and +76 % (1.73 mm graft) compared with a long graft.
-- L ≈ 1 × recovery: still 20 to 24 % more oscillating-shear wall length.
-- **L ≥ 2 × recovery: no further change** (2.5, 5 and 10 mm give identical results for the 1.41 mm graft).
-
-So the recommended minimum length is twice the recovery length:
-
-> **L_min = 0.14 · Re_peak · (D3 − D1)**, with Re_peak = 4·ρ·Q_peak / (π·μ·D1)
->
-> For the 1 mm donor flow simulated here (Re_peak = 44): **L_min ≈ 6 · (D3 − D1)**
-
-![Length rule: fit and verification](results/img/length_rule.png)
-
-<details>
-<summary>All measured recovery lengths and the graft-length sweep</summary>
-
-Fit: recovery length = 0.141 · Re_peak · h  (R² = 0.979, max deviation 14 %, 14 measurements, steps with ratio <= 2)
-
-| Suture step | h [mm] | Re_peak upstream | Recovery, simulated [mm] | Recovery, formula [mm] |
-|---|---|---|---|---|
-| 1.73 → 3 mm | 0.635 | 25 | 2.36 | 2.28 |
-| 1.41 → 2 mm | 0.295 | 31 | 1.48 | 1.30 |
-| 1 → 1.25 mm | 0.125 | 44 | 0.84 | 0.78 |
-| 1 → 1.41 mm | 0.205 | 44 | 1.32 | 1.28 |
-| 1 → 1.5 mm | 0.250 | 44 | 1.64 | 1.56 |
-| 1 → 1.73 mm | 0.365 | 44 | 2.22 | 2.27 |
-| 1 → 1.75 mm | 0.375 | 44 | 2.28 | 2.33 |
-| 1 → 2 mm | 0.500 | 44 | 2.92 | 3.11 |
-| 1 → 3 mm | 1.000 | 44 | 5.00 | 6.22 |
-| 1.41 → 2 mm | 0.295 | 63 | 2.60 | 2.60 |
-| 1 → 1.41 mm | 0.205 | 88 | 2.52 | 2.55 |
-| 1 → 1.5 mm | 0.250 | 88 | 3.08 | 3.11 |
-
-| Graft | L [mm] | L / recovery length | Recirculation [mm] | OSI > 0.1 wall length [mm] |
-|---|---|---|---|---|
-| 1 → 1.41 → 2 mm | 0.6 | 0.47 | 1.33 | 0.87 |
-| 1 → 1.41 → 2 mm | 1.2 | 0.94 | 1.04 | 0.48 |
-| 1 → 1.41 → 2 mm | 2.5 | 1.96 | 0.88 | 0.40 |
-| 1 → 1.41 → 2 mm | 5 | 3.92 | 0.88 | 0.40 |
-| 1 → 1.41 → 2 mm | 10 | 7.84 | 0.88 | 0.40 |
-| 1 → 1.73 → 3 mm | 1.1 | 0.48 | 3.26 | 2.95 |
-| 1 → 1.73 → 3 mm | 2.2 | 0.97 | 1.90 | 1.99 |
-| 1 → 1.73 → 3 mm | 5 | 2.20 | 1.85 | 1.61 |
-
-</details>
-
-| D1 → D2 | D3 = √(D1·D2) | Ratio per suture | L_min = 6·(D3 − D1) (Re_peak = 44) |
-|---|---|---|---|
-| 1 → 1.5 mm | 1.22 mm | 1.22 | 1.3 mm (graft not needed, ratio ≤ 1.5) |
-| 1 → 2 mm | 1.41 mm | 1.41 | **2.5 mm** |
-| 1 → 2.25 mm | 1.5 mm | 1.5 | 3.0 mm |
-| 1 → 3 mm | 1.73 mm | 1.73 (> 1.5) | 4.4 mm, better two grafts |
-
-Validity: Newtonian blood, rigid straight vessels, sudden steps, biphasic heartbeat.
-A higher flow (higher Re_peak) needs a proportionally longer graft. The rule is
-fitted for step ratios up to 2; for the 1 to 3 mm step it overestimates the
-recovery length, so it stays on the safe side.
-
-### Step 1: direct anastomosis, recipient diameter grows
-
-Velocity at peak systole (heartbeat 3) with streamlines. The white closed loops
-right after the suture line are the recirculation zones.
-
-![1 to 1.5 mm](results/img/step1_direct_D2-1.5mm.png)
-![1 to 2 mm](results/img/step1_direct_D2-2.0mm.png)
-![1 to 3 mm](results/img/step1_direct_D2-3.0mm.png)
-
-Along the wall (x = 0 is the suture line):
-
-![Step 1 wall profiles](results/img/step1_wall_profiles.png)
-
-### Step 2: vein graft
-
-1 to 2 mm with a 1.41 mm × 5 mm graft (compare with the 1 to 2 mm image above):
-
-![Graft 1.41 mm, 5 mm, 1 to 2 mm](results/img/step2_graft_D2-2.0mm_L5mm.png)
-
-1 to 3 mm with a 1.73 mm × 5 mm graft:
-
-![Graft 1.73 mm, 5 mm, 1 to 3 mm](results/img/step2_graft_D2-3.0mm_L5mm.png)
-
-Screenshots of the 2.5 mm and 10 mm grafts are in [results/img](results/img).
-
-![Step 2 wall profiles](results/img/step2_wall_profiles.png)
-
-### Clinical summary
-
-- Up to a ratio of about 1.5, a direct suture leaves only a sub-millimetre disturbed zone.
-- From a ratio of 2, use a graft with diameter D3 = √(D1·D2) and length L ≥ 6·(D3 − D1) (2.5 mm for 1 to 2 mm). Longer grafts gave no extra benefit.
-- From a ratio of 3, one graft is not enough to keep every step below 3/2; consider two grafts in series.
-- In every case the larger recipient vessel itself has low wall shear. This is a property of the vessel size, not of the suture technique.
-
 ---
 
 ## Model
 
 | Item | Choice | Why |
 |---|---|---|
-| Geometry | Straight vessels joined by a **sudden diameter step** at each suture line | Worst-case, simplest suture geometry |
+| Geometry | Straight vessels joined by a **sudden diameter step** at each suture line (Study 2: a conical or S-shaped taper; Study 3: a sutured shape with dilation, waist and gathered end) | Worst-case, simplest suture geometry |
 | Dimensions | Donor 5 mm long, graft L = 2.5 / 5 / 10 mm, recipient 20 mm (30 mm for 3 mm) | Outlet ≥ 10 diameters away from the suture |
 | Model | **2D axisymmetric** (5° wedge) | Exact for straight, round vessels at this low Reynolds number; about 50× cheaper than 3D |
 | Blood | Newtonian, μ = 0.0035 Pa·s, ρ = 1060 kg/m³ | Standard for CFD comparisons |
-| Wall | Rigid, no slip | Standard; gives conservative (slightly worse) results |
+| Wall | Rigid, no slip (Study 4: elastic, prescribed radial motion, 1.2 % diameter change per beat for the artery) | Standard; Study 4 shows elasticity changes the metrics by at most about 15 % |
 | Inlet | Parabolic profile × biphasic heartbeat Q(t), mean 0.024 mL/s, peak 0.114 mL/s, 70 bpm | Holdsworth et al. 1999 carotid waveform scaled to 1 mm by Murray's cube law [1, 3] |
 | Outlet | p = 0 | Flow rate is set by the donor |
 | Solver | `pimpleFoam` (OpenFOAM v2512), 3 heartbeats, adaptive time step (Courant ≤ 1) | |
@@ -308,6 +187,9 @@ experiments/                 OpenFOAM cases (generated, tracked in git)
   step2_graft_D2-<D2>mm_L<L>mm/
   step3_*/                   extra cases that verify the graft length rule
   step4_*/                   graft diameter sweep around √(D1·D2)
+  step5_*/                   Study 2: the key cases again with smooth tapers instead of steps
+  step5_real_*/              Study 3: a realistic sutured geometry (dilation, waist, gathered end)
+  step6_*/                   Study 4: compliant (elastic) walls with prescribed wall motion
 scripts/
   case_template/             shared 0/, constant/, system/ files
   make_cases.py              the list of cases + blockMesh generator
@@ -316,7 +198,19 @@ scripts/
   analyze.py                 metrics table + graphs
   verify_length_rule.py      fit + verification of the graft length rule
   verify_d3.py               graft diameter sweep vs. theory
-results/                     metrics.md, metrics.csv, img/ (tracked)
+  compare_smooth.py          Study 2: tapers vs. sudden steps (results/smooth.md)
+  compare_real.py            Study 3: sutured geometry vs. step and taper (results/real.md)
+  compare_compliant.py       Study 4: compliant vs. rigid walls (results/compliant.md)
+  paraview_video.py          Study 4: 4K MP4 videos of the 3rd heartbeat (results/video/)
+results/                     metrics.md, metrics.csv, smooth.md, real.md, compliant.md, img/, data/
+  video/                     Study 4 videos (not tracked; shared through Google Drive)
+docs/img/                    images for TECHNICAL_SETUP.md
+README.md                    overview and key findings
+TECHNICAL_SETUP.md           installation (macOS, Windows), running cases, ParaView basics
+STUDY_1_SUDDEN_STEPS.md      Study 1 in detail (Steps 1 to 4)
+STUDY_2_WEDGE_EXCISION_TAPERS.md  Study 2 in detail (Step 5, tapers)
+STUDY_3_SUTURED_ANASTOMOSIS.md    Study 3 in detail (Step 5 "real", sutured geometry)
+STUDY_4_COMPLIANT_WALLS.md        Study 4 in detail (Step 6)
 run/                         solver output (not tracked)
 ```
 
@@ -325,15 +219,20 @@ run/                         solver output (not tracked)
 ## How to reproduce
 
 Requirements: Docker (image `opencfd/openfoam-default:2512`), ParaView 6.x,
-Python 3 with numpy and matplotlib.
+Python 3 with numpy and matplotlib, ffmpeg (for the videos). Step-by-step
+installation: [TECHNICAL_SETUP.md](TECHNICAL_SETUP.md).
 
 ```bash
 python3 scripts/make_cases.py        # writes experiments/ (only needed after editing the case list)
-scripts/run_all.sh                    # all 22 cases in parallel, about 2 h on 10 cores
+scripts/run_all.sh                    # all 69 cases in parallel (or pass case names), several hours on 10 cores
 /Applications/ParaView-6.1.0-RC1.app/Contents/bin/pvbatch scripts/paraview_post.py
 python3 scripts/analyze.py
 python3 scripts/verify_length_rule.py
 python3 scripts/verify_d3.py
+python3 scripts/compare_smooth.py
+python3 scripts/compare_real.py
+python3 scripts/compare_compliant.py
+/Applications/ParaView-6.1.0-RC1.app/Contents/bin/pvbatch scripts/paraview_video.py   # Study 4 videos
 ```
 
 Run a single case: `scripts/run_all.sh step1_direct_D2-2.0mm`.
@@ -346,9 +245,10 @@ To add a case (for example another graft length), add one line to `CASES` in
 
 ## Limitations
 
-- Sudden steps are the worst case; a sutured, slightly bevelled or spatulated anastomosis is smoother.
-- Rigid wall, Newtonian blood. Non-Newtonian (Carreau) viscosity would raise viscosity inside the slow recirculation zone.
-- Straight, axisymmetric vessels: no curvature, kinks or end-to-side anastomoses.
+- Study 1 uses sudden steps, the worst case; Study 2 covers smooth tapers, but only at one flow (Re_peak = 44). At higher flow a taper separates at a smaller angle.
+- Newtonian blood. Non-Newtonian (Carreau) viscosity would raise viscosity inside the slow recirculation zone.
+- Studies 1 to 3 use rigid walls. Study 4 adds elastic walls, but as a prescribed motion driven by a fixed pulse pressure (no two-way fluid-structure interaction), only in the anastomosis region, with literature compliance values measured on 2.5 to 7 mm arteries and saphenous vein (no data exist for 1 mm vessels); the suture line itself is not modelled as a stiff ring.
+- Straight, axisymmetric vessels: no curvature, kinks or end-to-side anastomoses. The sutured geometry (Study 3) is axisymmetric too: the waist is a closed ring, not individual stitches, so the lumen looks pinched in the images and the suture-line effect is an upper estimate; its size is taken from OCT images of one sutured mouse artery (about 0.5 mm); the dilation factor and gather length are estimates (varied in a sensitivity study).
 - One flow waveform (carotid-like, no backflow).
 
 ---
@@ -369,3 +269,96 @@ To add a case (for example another graft length), add one line to `CASES` in
 
 <a id="ref-5"></a>
 [5] E. O. Macagno, T.-K. Hung, "Computational and experimental study of a captive annular eddy," *Journal of Fluid Mechanics*, 28(1), 43-64, 1967.
+
+<a id="ref-6"></a>
+[6] N. R. Tai, H. J. Salacinski, A. Edwards, G. Hamilton, A. M. Seifalian, "Compliance properties of conduits used in vascular reconstruction," *British Journal of Surgery*, 87(11), 1516-1524, 2000. https://doi.org/10.1046/j.1365-2168.2000.01566.x
+
+<a id="ref-7"></a>
+[7] W. M. Abbott, J. Megerman, J. E. Hasson, G. L'Italien, D. F. Warnock, "Effect of compliance mismatch on vascular graft patency," *Journal of Vascular Surgery*, 5(2), 376-382, 1987. https://doi.org/10.1016/0741-5214(87)90148-0
+
+<a id="ref-8"></a>
+[8] P. D. Ballyk, C. Walsh, J. Butany, M. Ojha, "Compliance mismatch may promote graft-artery intimal hyperplasia by altering suture-line stresses," *Journal of Biomechanics*, 31(3), 229-237, 1998. https://doi.org/10.1016/s0197-3975(97)00111-5
+
+<a id="ref-9"></a>
+[9] R. F. Rickard, C. Meyer, D. A. Hudson, "Computational modeling of microarterial anastomoses with size discrepancy (small-to-large)," *Journal of Surgical Research*, 153, 1-11, 2009. https://doi.org/10.1016/j.jss.2008.02.038
+
+<a id="ref-10"></a>
+[10] R. Nocini, V. Pinto, L. Contu, G. De Santis, M. Pignatti, "Solving vessel caliber mismatch in microvascular anastomosis: a comprehensive review, novel techniques, and a surgical guide for optimal outcomes," *Journal of Hand and Microsurgery*, 17, 100179, 2025.
+
+<a id="ref-11"></a>
+[11] R. A. J. Wain, J. P. M. Whitty, M. D. Dalal, M. C. Holmes, W. Ahmed, "Blood flow through sutured and coupled microvascular anastomoses: a comparative computational study," *Journal of Plastic, Reconstructive & Aesthetic Surgery*, 67(7), 951-959, 2014.
+
+<a id="ref-12"></a>
+[12] J. Al-Sukhun, C. Lindqvist, N. Ashammakhi, H. Penttilä, "Microvascular stress analysis. Part I: simulation of microvascular anastomoses using finite element analysis," *British Journal of Oral and Maxillofacial Surgery*, 45(2), 130-137, 2007. https://doi.org/10.1016/j.bjoms.2005.11.022
+
+<a id="ref-13"></a>
+[13] Y. Huang et al., Doppler optical coherence tomography imaging of microvascular anastomoses (suture and cuff) in mice, *PLoS ONE*, 9(12), e114215, 2014. https://doi.org/10.1371/journal.pone.0114215
+
+<a id="ref-14"></a>
+[14] N. R. Tai, *Development and Evaluation of a Compliant Polyurethane, Endothelial Cell Seeded Vascular Graft for use in Infrainguinal Arterial Bypass*, MS thesis, University of London, ProQuest 10014901 (published 2016). Table 3.3: compliance of human external iliac artery, saphenous vein, Dacron and ePTFE at mean pressures 30 to 100 mmHg (pulse pressure 60 mmHg); the data behind [6].
+
+<a id="ref-15"></a>
+[15] S. Laurent, X. Girerd, J.-J. Mourad, P. Lacolley, L. Beck, P. Boutouyrie, J.-P. Mignot, M. Safar, "Elastic modulus of the radial artery wall material is not increased in patients with essential hypertension," *Arteriosclerosis and Thrombosis*, 14(7), 1223-1231, 1994. https://doi.org/10.1161/01.atv.14.7.1223
+
+<a id="ref-16"></a>
+[16] L. A. Bortolotto, O. Hanon, G. Franconi, P. Boutouyrie, S. Legrain, X. Girerd, "The aging process modifies the distensibility of elastic but not muscular arteries," *Hypertension*, 34(4), 889-892, 1999. https://doi.org/10.1161/01.hyp.34.4.889
+
+<a id="ref-17"></a>
+[17] R. M. Bruno, N. Di Lascio, S. Vitali, P. Rossi, R. Gherardini, S. Taddei, F. Faita, D. Caramella, L. Ghiadoni, "P41 Increased stiffness in the digital arteries of essential hypertensive women: the FUCHSIA study," *Artery Research*, 24, 90, 2018 (conference abstract). https://doi.org/10.1016/j.artres.2018.10.094
+
+<a id="ref-18"></a>
+[18] K. Shlimon, M. Lindenberger, R. De Basso, M. Cinthio, N. Bjarnegård, "Increased diameter and stiffness of elastic but not muscular arteries in men with abdominal aortic aneurysm," *Journal of Applied Physiology*, 136(6), 1410-1417, 2024. https://doi.org/10.1152/japplphysiol.00875.2023
+
+<a id="ref-19"></a>
+[19] W. J. Bos, J. van Goudoever, G. A. van Montfrans, A. H. van den Meiracker, K. H. Wesseling, "Reconstruction of brachial artery pressure from noninvasive finger pressure measurements," *Circulation*, 94(8), 1870-1875, 1996. https://doi.org/10.1161/01.cir.94.8.1870
+
+<a id="ref-20"></a>
+[20] P. Segers, D. Mahieu, J. Kips, E. Rietzschel, M. De Buyzere, D. De Bacquer, S. Bekaert, G. De Backer et al., "Amplification of the pressure pulse in the upper limb in healthy, middle-aged men and women," *Hypertension*, 54(2), 414-420, 2009. https://doi.org/10.1161/hypertensionaha.109.133009
+
+<a id="ref-21"></a>
+[21] B. W. Zweifach, "Quantitative studies of microcirculatory structure and function. I. Analysis of pressure distribution in the terminal vascular bed in cat mesentery," *Circulation Research*, 34(6), 843-857, 1974. PMID 4832709. https://doi.org/10.1161/01.res.34.6.841
+
+<a id="ref-22"></a>
+[22] G. L. Baumbach, J. E. Siems, D. D. Heistad, "Effects of local reduction in pressure on distensibility and composition of cerebral arterioles," *Circulation Research*, 68(2), 338-351, 1991. https://doi.org/10.1161/01.RES.68.2.338
+
+<a id="ref-23"></a>
+[23] J. Fenger-Gron, M. J. Mulvany, K. L. Christensen, "Mesenteric blood pressure profile of conscious, freely moving rats," *Journal of Physiology*, 488(3), 753-760, 1995. https://doi.org/10.1113/jphysiol.1995.sp021006
+
+<a id="ref-24"></a>
+[24] P. Basu, U. Sen, N. Tyagi, S. C. Tyagi, "Blood flow interplays with elastin:collagen and MMP:TIMP ratios to maintain healthy vascular structure and function," *Vascular Health and Risk Management*, 6, 215-228, 2010. https://doi.org/10.2147/vhrm.s9472
+
+<a id="ref-25"></a>
+[25] R. P. Cambria, J. Megerman, D. C. Brewster, D. F. Warnock, J. Hasson, W. M. Abbott, "The evolution of morphologic and biomechanical changes in reversed and in-situ vein grafts," *Annals of Surgery*, 205(2), 167-174, 1987. https://doi.org/10.1097/00000658-198702000-00011
+
+<a id="ref-26"></a>
+[26] C. D. Owens, N. Wake, J. G. Jacot, M. Gerhard-Herman, P. Gaccione, M. Belkin, M. A. Creager, M. S. Conte, "Early biomechanical changes in lower extremity vein grafts: distinct temporal phases of remodeling and wall stiffness," *Journal of Vascular Surgery*, 44(4), 740-746, 2006. https://doi.org/10.1016/j.jvs.2006.06.005
+
+<a id="ref-27"></a>
+[27] P. B. Dobrin, F. N. Littooy, J. Golan, B. Blakeman, J. Fareed, "Mechanical and histologic changes in canine vein grafts," *Journal of Surgical Research*, 44(3), 259-265, 1988. https://doi.org/10.1016/0022-4804(88)90056-x
+
+<a id="ref-28"></a>
+[28] R. L. Wesly, R. N. Vaishnav, J. C. Fuchs, D. J. Patel, J. C. Greenfield Jr., "Static linear and nonlinear elastic properties of normal and arterialized venous tissue in dog and man," *Circulation Research*, 37(4), 509-520, 1975. https://doi.org/10.1161/01.res.37.4.509
+
+<a id="ref-29"></a>
+[29] R. Walden, G. J. L'Italien, J. Megerman, W. M. Abbott, "Matched elastic properties and successful arterial grafting," *Archives of Surgery*, 115(10), 1166-1169, 1980. https://doi.org/10.1001/archsurg.1980.01380100018004
+
+<a id="ref-30"></a>
+[30] D. B. Camasão, D. Mantovani, "The mechanical characterization of blood vessels and their substitutes in the continuous quest for physiological-relevant performances. A critical review," *Materials Today Bio*, 10, 100106, 2021. https://doi.org/10.1016/j.mtbio.2021.100106
+
+<a id="ref-31"></a>
+[31] J. E. Hasson, J. Megerman, W. M. Abbott, "Increased compliance near vascular anastomoses," *Journal of Vascular Surgery*, 2(3), 419-423, 1985. https://doi.org/10.1016/0741-5214(85)90095-3
+
+<a id="ref-32"></a>
+[32] S. Laurent, J. Cockcroft, L. Van Bortel, P. Boutouyrie, C. Giannattasio, D. Hayoz, B. Pannier, C. Vlachopoulos et al., "Expert consensus document on arterial stiffness: methodological issues and clinical applications," *European Heart Journal*, 27(21), 2588-2605, 2006. https://doi.org/10.1093/eurheartj/ehl254
+
+<a id="ref-33"></a>
+[33] L. H. Peterson, R. E. Jensen, J. Parnell, "Mechanical properties of arteries in vivo," *Circulation Research*, 8(3), 622-639, 1960. https://doi.org/10.1161/01.res.8.3.622
+
+<a id="ref-34"></a>
+[34] K. Rhee, J. M. Tarbell, "A study of the wall shear rate distribution near the end-to-end anastomosis of a rigid graft and a compliant artery," *Journal of Biomechanics*, 27(3), 329-338, 1994. https://doi.org/10.1016/0021-9290(94)90009-4
+
+<a id="ref-35"></a>
+[35] M. W. Weston, K. Rhee, J. M. Tarbell, "Compliance and diameter mismatch affect the wall shear rate distribution near an end-to-end anastomosis," *Journal of Biomechanics*, 29(2), 187-198, 1996. https://doi.org/10.1016/0021-9290(95)00028-3
+
+<a id="ref-36"></a>
+[36] Y. Qiu, J. M. Tarbell, "Computational simulation of flow in the end-to-end anastomosis of a rigid graft and a compliant artery," *ASAIO Journal*, 42(5), M702-M709, 1996. https://doi.org/10.1097/00002480-199609000-00078

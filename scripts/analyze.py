@@ -23,9 +23,57 @@ T = 0.857
 COS_A = math.cos(math.radians(2.5))
 
 
-def sections(case):
+def pieces(case):
+    """(length, d_start, d_end, shape) of every piece: cylinders ("cyl") and tapers."""
     txt = (RUN / case / "system" / "blockMeshDict").read_text()
-    return [(float(l), float(d)) for d, l in re.findall(r"D=([\d.]+) mm, L=([\d.]+) mm", txt)]
+    out = []
+    for d0, d1, shape, d, l in re.findall(
+            r"(?:taper ([\d.]+)-([\d.]+) mm ([\w.:]+)|D=([\d.]+) mm), L=([\d.]+) mm", txt):
+        out.append((float(l), float(d), float(d), "cyl") if d else (float(l), float(d0), float(d1), shape))
+    return out
+
+
+def sections(case):
+    """(length, diameter) of the cylindrical sections only."""
+    return [(l, d0) for l, d0, _, shape in pieces(case) if shape == "cyl"]
+
+
+def is_smooth(case):
+    return any(p[3] != "cyl" for p in pieces(case))
+
+
+def wall_radius(x, pcs):
+    """Wall radius [mm] at axial positions x [mm] (cylinders and tapers)."""
+    edges = np.cumsum([0] + [p[0] for p in pcs])
+    idx = np.minimum(np.searchsorted(edges[1:], x), len(pcs) - 1)
+    R = np.empty(len(x))
+    for i, (l, d0, d1, shape) in enumerate(pcs):
+        m = idx == i
+        if shape.startswith("suture"):
+            import make_cases as mc
+            R[m] = [mc.taper_radius(0, l, d0 / 2, d1 / 2, shape, xx - edges[i]) for xx in x[m]]
+            continue
+        s = np.clip((x[m] - edges[i]) / l, 0, 1)
+        if shape == "cosine":
+            s = (1 - np.cos(np.pi * s)) / 2
+        R[m] = (d0 + (d1 - d0) * s) / 2
+    return R
+
+
+def wall_strain(case, x, t):
+    """Radial wall strain Cd(x)*dp(t) of a compliant (step6) case, x in mm, t in s."""
+    import make_cases as mc
+    xk, ck = (np.array(v) for v in zip(*mc.compliance_knots(*mc.COMPLIANT[case])))
+    i = np.clip(np.searchsorted(xk, x) - 1, 0, len(xk) - 2)
+    s = np.clip((x - xk[i]) / np.maximum(xk[i + 1] - xk[i], 1e-12), 0, 1)
+    cd = ck[i] + (ck[i + 1] - ck[i]) * (1 - np.cos(np.pi * s)) / 2
+    return cd * mc.PULSE_MMHG * np.interp(t % T, mc.P_TT, mc.P_PHI)
+
+
+def tag_time(case, tag):
+    """Time of the mean / peak export (same choice as paraview_post.py)."""
+    times = sorted(float(p.name) for p in (RUN / case).iterdir() if re.fullmatch(r"[\d.e+-]+", p.name))
+    return times[-1] if tag == "mean" else min(times, key=lambda t: abs(t - (2 * T + 0.157)))
 
 
 def load(case, tag):
@@ -33,6 +81,8 @@ def load(case, tag):
         rows = list(csv.DictReader(f))
     col = lambda k: np.array([float(r[k]) for r in rows])
     d = {"x": col("Points:0") * 1e3, "r": col("Points:1") / COS_A * 1e3}
+    if case.startswith("step6"):   # moving wall: back to the undeformed radius
+        d["r"] /= 1 + wall_strain(case, d["x"], tag_time(case, tag))
     for k in ("wallShearStress", "wallShearStressMean"):
         if f"{k}:0" in rows[0]:
             d[k] = np.stack([col(f"{k}:{i}") for i in range(3)], axis=1) * RHO
@@ -41,32 +91,39 @@ def load(case, tag):
     return d
 
 
-def lateral(d, secs):
-    """Mask of faces on the cylindrical walls (not on the annular step faces)."""
-    edges = np.cumsum([0] + [l for l, _ in secs])
-    idx = np.searchsorted(edges[1:], d["x"])
-    R = np.array([secs[min(i, len(secs) - 1)][1] / 2 for i in idx])
-    return np.abs(d["r"] - R) < 0.01
+def lateral(d, pcs):
+    """Mask of faces on the lateral wall (cylinders and tapers), not on the annular step faces."""
+    return np.abs(d["r"] - wall_radius(d["x"], pcs)) < 0.01
 
 
-def recirculation_length(x, wss_x, secs):
-    """Sum over suture lines of the wall length with reversed flow (wss_x > 0)."""
+def recirculation_length(x, wss_x, pcs):
+    """Sum over suture lines of the wall length with reversed flow (wss_x > 0).
+
+    Sudden step: measured from the suture line. Taper: the bubble may start
+    anywhere on the taper, so it is measured from its first reversed point.
+    """
     total, xs = 0.0, 0.0
-    for (l, d), (_, d_next) in zip(secs[:-1], secs[1:]):
-        xs += l
-        if d_next <= d:
+    for k, (l, d0, d1, shape) in enumerate(pcs):
+        x0, xs = xs, xs + l
+        if shape != "cyl":
+            if d1 <= d0:
+                continue
+            start, x_from, x_to = None, x0, xs + 0.3
+        elif k + 1 < len(pcs) and pcs[k + 1][3] == "cyl" and pcs[k + 1][1] > d0:
+            start, x_from, x_to = xs, xs, xs + 0.3
+        else:
             continue
-        m = x > xs
+        m = x > x_from
         xx, rev = x[m], wss_x[m] > 0      # OpenFOAM sign: forward flow gives wss_x < 0
         order = np.argsort(xx)
         xx, rev = xx[order], rev[order]
         # A tiny counter-rotating corner vortex can sit in the first cells, so
         # the main bubble may start up to 0.3 mm after the suture line.
         first = np.argmax(rev)
-        if rev.any() and xx[first] - xs < 0.3:
+        if rev.any() and xx[first] < x_to:
             after = ~rev[first:]
             end = first + (np.argmax(after) if after.any() else len(after) - 1)
-            total += xx[end] - xs
+            total += xx[end] - (xx[first] if start is None else start)
     return total
 
 
@@ -78,11 +135,55 @@ def pressure_drop(case):
     return np.trapezoid(p[m], t[m]) / (t[m][-1] - t[m][0])
 
 
+def taper_text(case):
+    """e.g. ", taper 7°" or ", S-taper 7°" (half-angle of the first taper)."""
+    t = next((p for p in pieces(case) if p[3] != "cyl"), None)
+    if t is None:
+        return ""
+    if t[3].startswith("suture"):
+        return ", sutured"
+    ang =math.degrees(math.atan((t[2] - t[1]) / 2 / t[0]))
+    return f", {'S-' if t[3] == 'cosine' else ''}taper {ang:.3g}°"
+
+
 def label(case):
     secs = sections(case)
     if len(secs) == 2:
-        return f"Direct 1 → {secs[1][1]:g} mm"
-    return f"Graft {secs[1][1]:g} mm × {secs[1][0]:g} mm, 1 → {secs[2][1]:g} mm"
+        return f"Direct 1 → {secs[1][1]:g} mm" + taper_text(case)
+    return f"Graft {secs[1][1]:g} mm × {secs[1][0]:g} mm, 1 → {secs[2][1]:g} mm" + taper_text(case)
+
+
+def case_metrics(c):
+    """Metrics row and sorted wall profiles (x, TAWSS, OSI, RRT, sections) of one case."""
+    secs, pcs = sections(c), pieces(c)
+    mean, peak = load(c, "mean"), load(c, "peak")
+    lat = lateral(mean, pcs)
+    x = mean["x"][lat]
+    tawss = mean["magWSSMean"][lat]
+    vmean = np.linalg.norm(mean["wallShearStressMean"][lat], axis=1)
+    osi = np.clip(0.5 * (1 - vmean / tawss), 0, 0.5)
+    rrt = 1 / vmean
+    o = np.argsort(x)
+
+    latp = lateral(peak, pcs)
+    rec = recirculation_length(peak["x"][latp], peak["wallShearStress"][latp, 0], pcs)
+    dp = pressure_drop(c)
+    x_out = sum(p[0] for p in pcs) - 2
+    far = np.abs(x - x_out) < 0.5
+    D2 = secs[-1][1]
+    row = {
+        "case": c, "label": label(c),
+        "ratio": D2 / 1.0,
+        "recirc_mm": rec,
+        "max_osi": osi.max(),
+        "osi_len_mm": float(np.sum(np.diff(x[o]) * (osi[o][1:] > 0.1))),
+        "tawss_recipient": tawss[far].mean(),
+        "tawss_poiseuille": 4 * MU * Q_MEAN / (math.pi * (D2 / 2e3) ** 3),
+        "rrt_recipient": rrt[far].mean(),
+        "max_rrt": rrt.max(),
+        "dp_pa": dp, "dp_mmhg": dp / 133.322,
+    }
+    return row, (x[o], tawss[o], osi[o], rrt[o], secs)
 
 
 def main():
@@ -90,35 +191,8 @@ def main():
                    key=lambda c: (c[:5], sections(c)[-1][1], sections(c)[1][0]))
     rows, prof = [], {}
     for c in cases:
-        secs = sections(c)
-        mean, peak = load(c, "mean"), load(c, "peak")
-        lat = lateral(mean, secs)
-        x = mean["x"][lat]
-        tawss = mean["magWSSMean"][lat]
-        vmean = np.linalg.norm(mean["wallShearStressMean"][lat], axis=1)
-        osi = np.clip(0.5 * (1 - vmean / tawss), 0, 0.5)
-        rrt = 1 / vmean
-        o = np.argsort(x)
-        prof[c] = (x[o], tawss[o], osi[o], rrt[o], secs)
-
-        latp = lateral(peak, secs)
-        rec = recirculation_length(peak["x"][latp], peak["wallShearStress"][latp, 0], secs)
-        dp = pressure_drop(c)
-        x_out = sum(l for l, _ in secs) - 2
-        far = np.abs(x - x_out) < 0.5
-        D2 = secs[-1][1]
-        rows.append({
-            "case": c, "label": label(c),
-            "ratio": D2 / 1.0,
-            "recirc_mm": rec,
-            "max_osi": osi.max(),
-            "osi_len_mm": float(np.sum(np.diff(x[o]) * (osi[o][1:] > 0.1))),
-            "tawss_recipient": tawss[far].mean(),
-            "tawss_poiseuille": 4 * MU * Q_MEAN / (math.pi * (D2 / 2e3) ** 3),
-            "rrt_recipient": rrt[far].mean(),
-            "max_rrt": rrt.max(),
-            "dp_pa": dp, "dp_mmhg": dp / 133.322,
-        })
+        row, prof[c] = case_metrics(c)
+        rows.append(row)
 
     with open(RES / "metrics.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=rows[0].keys())
