@@ -1,5 +1,6 @@
 # OpenFOAM simulation outputs
 run/
+run_video/
 
 # Rendered videos (large; shared via Google Drive)
 results/video/

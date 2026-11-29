@@ -5,17 +5,38 @@
 > **AI model:** the cases, scripts, analysis and write-up of this study were produced
 > with **Claude Opus 5.5** (Anthropic) in Claude Code, under the author's direction.
 
+## Summary for clinicians
+
+- **Question:** what does a usual hand-sewn end-to-end anastomosis with a size mismatch
+  (smaller end dilated, larger end gathered with unequal bites) do to the blood flow,
+  compared with an abrupt step ([Study 1](STUDY_1_SUDDEN_STEPS.md)) and a gentle wedge-excision
+  taper ([Study 2](STUDY_2_WEDGE_EXCISION_TAPERS.md))?
+- **What was simulated:** a lumen shape built from published measurements: a dilated
+  smaller end, a 15 % narrowing at the suture line, and a short, steep gathered larger
+  end; 12 cases, with and without a vein graft, plus variations of the uncertain parts.
+- **Sutured direct 1:2 anastomosis:** behaves almost like an abrupt step (backflow zone
+  1.43 mm vs 1.64 mm); a gentle taper has none.
+- **Vein graft of √(D1·D2):** cuts the backflow zone by about two thirds (to 0.49 mm).
+  For 1:3, one sutured graft is not enough.
+- **The narrowing at the suture line matters most.** Without it the graft case had no
+  backflow; with 25 % narrowing it was worse than an abrupt step. The suture line alone
+  tripled the peak shear rate, well above the level at which platelets are activated.
+- **Practical take-away:** dilate the smaller end and avoid bites and knots that pull
+  the wall into the lumen; with dilation and unequal bites, a vein graft of √(D1·D2) is worth it.
+
 [Study 2](STUDY_2_WEDGE_EXCISION_TAPERS.md) showed that a gentle 7° taper removes
 the disturbed flow completely. That taper is the wedge-excision technique, a
 deliberately built gradual transition. Most anastomoses with a size mismatch are
 sewn differently: the smaller end is dilated and the larger end is gathered with
 unequal suture bites. This study builds that geometry from the literature and
 compares it with the sudden step of [Study 1](STUDY_1_SUDDEN_STEPS.md) and the
-7° taper of Study 2. Model, metrics and references are described in the
+7° taper of Study 2. Model and metrics are described in the
 [README](README.md#model).
 
 ## Contents
 
+- [Summary for clinicians](#summary-for-clinicians)
+- [Terms](#terms)
 - [What the literature says](#what-the-literature-says)
 - [The sutured geometry model](#the-sutured-geometry-model)
 - [Why the suture line looks like a pinched ring](#why-the-suture-line-looks-like-a-pinched-ring)
@@ -24,9 +45,38 @@ compares it with the sudden step of [Study 1](STUDY_1_SUDDEN_STEPS.md) and the
 - [Graft length](#graft-length)
 - [With elastic walls](#with-elastic-walls)
 - [Clinical meaning](#clinical-meaning)
+- [Video](#video)
+- [Limitations](#limitations)
 - [Numerical notes](#numerical-notes)
+- [References](#references)
 
 ---
+
+## Terms
+
+- **D1, D2, D3, L:** donor diameter (1 mm), recipient diameter, vein graft diameter, graft length.
+- **Dilation, waist, gather:** the three parts of the modelled suture line: the
+  mechanically dilated end of the smaller vessel, the narrowing ("waist") of the lumen
+  right at the suture line where each stitch draws in the wall, and the larger vessel's
+  end gathered by unequal bites into a short, steep funnel.
+- **Axisymmetric model:** the vessel is treated as perfectly round, so every feature runs
+  all the way round the circumference. Individual stitches cannot be represented (see
+  [below](#why-the-suture-line-looks-like-a-pinched-ring)).
+- **Recirculation (backflow) zone:** a slow eddy just past a widening where blood near the
+  wall flows backwards; trapped blood (stasis) favours thrombosis (Virchow's triad).
+- **Wall shear stress (WSS):** the frictional drag of the flowing blood on the
+  endothelium, in Pa. Below about 0.4 Pa it is associated with atherosclerosis [[1]](#ref-1).
+- **Shear rate:** how fast the blood velocity changes from the wall inwards, in 1/s
+  (WSS = blood viscosity × shear rate). Very high shear rates, as at a narrowing, can
+  activate platelets directly [[2]](#ref-2).
+- **Oscillatory shear index (OSI):** how much the wall shear reverses direction during the
+  heartbeat, from 0 to 0.5 [[3]](#ref-3). Low and oscillating WSS is linked to intimal
+  thickening [[4]](#ref-4) and to intimal hyperplasia at graft anastomoses [[5]](#ref-5).
+- **Relative residence time (RRT):** how long blood stays near the wall, from TAWSS and OSI [[6]](#ref-6).
+- **Min shear ratio:** the lowest time-averaged WSS divided by the value for undisturbed
+  (Poiseuille) flow of the same size: 1 means undisturbed, near 0 means the flow detaches.
+- **Re_peak, L_min:** the peak-systole Reynolds number (44 here, smooth laminar flow) and the
+  minimum graft length rule from [Study 1](STUDY_1_SUDDEN_STEPS.md#graft-sizing-rule).
 
 ## What the literature says
 
@@ -36,11 +86,11 @@ size mismatch look like?
 
 | Source | What it gives for the geometry |
 |---|---|
-| Rickard et al. 2009 [[9]](README.md#ref-9) (CFD of 1:2 and 1:3 microarterial anastomoses) | Four mismatch techniques. The **wedge excision** of the larger vessel with a wedge length of 2 × its diameter gives a 7.1° half-angle, 1 × its diameter gives 14°. No separation at 1:2 with the long wedge. |
-| Nocini et al. 2025 [[10]](README.md#ref-10) (review of 14 mismatch techniques) | For moderate mismatch the usual way is to **dilate the smaller end** mechanically and to **gather the excess circumference of the larger end with unequal suture bites**; a vein graft is placed in the same way. |
-| Wain et al. 2014 [[11]](README.md#ref-11) (CFD of sutured vs coupled anastomoses) | 10-0 nylon suture 0.03 mm thick, about 10 sutures for a 1 mm artery, wall 0.1 mm; sutured anastomoses raise the shear rate locally; above about 1000 1/s platelets activate directly. |
-| Al-Sukhun et al. 2007 [[12]](README.md#ref-12) (finite elements of microvascular anastomoses) | Wall thickness of a small artery is about 1/10 of the lumen, a vein about 0.05 mm. |
-| Huang et al. 2014 [[13]](README.md#ref-13) (Doppler optical coherence tomography, OCT, of a sutured mouse femoral artery, about 0.5 mm) | Right after suturing with 6 to 8 interrupted 11-0 sutures, the lumen area near the suture line is **28 to 39 % smaller** than upstream, that is 15 to 22 % in diameter. One animal, so an indication rather than a statistic. |
+| Rickard et al. 2009 [[7]](#ref-7) (CFD of 1:2 and 1:3 microarterial anastomoses) | Four mismatch techniques. For 1:2, the **wedge excision** of the larger vessel works best with a wedge length of 2 × its diameter (least flow separation); a shorter wedge or a 1:3 mismatch separates more. By our geometric conversion the long wedge is a 7.1° half-angle, a wedge of 1 × the diameter about 14°. |
+| Nocini et al. 2025 [[8]](#ref-8) (review of 14 mismatch techniques) | For moderate mismatch the usual way is to **dilate the smaller end** mechanically and to **gather the excess circumference of the larger end with unequal suture bites**; a vein graft is placed in the same way. (The authors' own preference is dilation plus an oblique cut of the smaller end for a mismatch below about one third, and end-to-side above it.) |
+| Wain et al. 2014 [[2]](#ref-2) (CFD of sutured vs coupled anastomoses) | 10-0 nylon suture 0.03 mm thick, about 10 sutures for a 1 mm artery, wall 0.1 mm; sutured anastomoses raise the shear rate locally; above about 1000 1/s platelets activate directly. |
+| Al-Sukhun et al. 2007 [[9]](#ref-9) (finite elements of microvascular anastomoses) | Wall thickness of a small artery is about 1/10 of the lumen, a vein about 0.05 mm. |
+| Huang et al. 2014 [[10]](#ref-10) (Doppler optical coherence tomography, OCT, of a sutured mouse femoral artery, about 0.5 mm) | Right after suturing with 6 to 8 interrupted 11-0 sutures, the lumen area near the suture line is **28 to 39 % smaller** than in an unoperated reference segment, that is 15 to 22 % in diameter. One animal, so an indication rather than a statistic. |
 
 The other papers in the folder (blood flow rate measurements, a Windkessel model
 of the aorta, McDonald's *Blood Flow in Arteries*) have no data on the sutured
@@ -86,7 +136,7 @@ This look comes from the model, and it is worth knowing why:
   therefore a closed ring that pinches the whole circumference, like a thread
   tied around a hose.
 - **A real anastomosis is closed with about 8 to 10 separate stitches**
-  [[11]](README.md#ref-11). Each stitch pulls the wall inwards only where it
+  [[2]](#ref-2). Each stitch pulls the wall inwards only where it
   passes, and between the stitches the wall stays round or bulges slightly. The
   real narrowing is a row of local dents, not a continuous ring, and blood can
   pass between them.
@@ -99,7 +149,7 @@ This look comes from the model, and it is worth knowing why:
 - **The bulge before each neck is the dilated smaller end** (×1.15) and the funnel
   after it is the gathered larger end, so the shape reads bulge, neck, funnel.
 
-The 15 % waist comes from the OCT measurement [[13]](README.md#ref-13), which is a
+The 15 % waist comes from the OCT measurement [[10]](#ref-10), which is a
 lumen area, that is an average around the circumference. The ring is therefore an
 average equivalent of the real narrowing: it blocks the right area, but all the
 way round at once. The small backflow zones right behind each suture line are
@@ -246,6 +296,57 @@ the vein graft of √(D1·D2) cuts its backflow by about two thirds. In practice
 
 All tables: [results/real.md](results/real.md).
 
+## Video
+
+A side-by-side video compares the two cases during one heartbeat (the 3rd), in slow
+motion: 0.857 s of real time is shown in 5 s, first for the whole anastomosis and then
+zoomed on the upper wall at the first suture line. 4K (3840 × 2160), 30 fps, H.264.
+
+How to read it:
+
+- **Top (A) and middle (B):** a lengthwise cut through the vessel. Colour is the blood
+  speed (dark: slow, red: fast). White arrows show the direction in which the blood moves;
+  arrows pointing back (to the left) mark backflow. The **black line** is the edge of the
+  **backflow zone**: between it and the wall the blood flows backwards.
+- **Top right:** the time in the heartbeat and whether the heart is in systole
+  (contracting) or diastole (filling).
+- **Bottom left:** blood flow from the 1 mm donor artery over the heartbeat, with a marker
+  at the current moment.
+- **Bottom right:** wall shear stress along the upper wall of both cases at that moment.
+  Below zero (red band) the blood flows backwards along the wall. The title gives the
+  current length of the backflow zone of A and B.
+
+| Video | Compares | Length | Size |
+|---|---|---|---|
+| [study3_sutured_direct_vs_graft.mp4](https://drive.google.com/file/d/1t-r3IeWWbPtzIya8yfLCNOrC6cayBSkV/view) | A: hand-sewn direct suture 1 → 2 mm. B: hand-sewn vein graft 1.41 mm × 5 mm in between | 10 s (overview + zoom) | 13.3 MB |
+
+**What to look for:** in A the blood jets through the narrowed suture line and a long vortex (arrows pointing backwards) forms over the gathered wall of the larger vessel (backflow zone up to about 1.9 mm shortly after peak flow; 1.43 mm at the moment of peak flow used in the tables). In B the vortices behind both suture lines stay small (about 0.6 mm). In the wall shear stress plot the sharp spike is the narrowed suture line, where the shear is several times higher than in the vessel (it runs off the top of the scale). Here the distance is measured from the start of the suture zone; the narrowest point lies about 1 mm downstream.
+
+The link opens the video on Google Drive (all videos: [shared folder](https://drive.google.com/drive/folders/16dngKU7HhURb8KmF1R8l4wt8pDQRjPmd)); it is not
+in git (`results/video/` is ignored). To render it again, re-run the 3rd heartbeat
+of both cases with `scripts/run_video_case.sh` and then run `scripts/paraview_compare_video.py`
+(see the [README](README.md#how-to-reproduce)).
+
+Still frame at peak flow (whole anastomosis):
+
+![Video frame](results/img/study3_sutured_direct_vs_graft_frame.png)
+
+## Limitations
+
+- **The suture-line shape is a model, not a measurement.** No published source gives the
+  measured 3D lumen of a sutured mismatch anastomosis. The narrowing comes from OCT of one
+  sutured mouse artery; the dilation factor and gather length are estimates (varied above).
+- **Ring instead of stitches.** The axisymmetric model draws the suture line as a closed
+  ring; real interrupted stitches make separate dents. The results are an upper estimate
+  of the suture-line effect. Folds (pleats) of the gathered end, everted edges and knots
+  are not represented.
+- **Same simplifications as Study 1:** constant blood viscosity (Newtonian), straight
+  vessels, one flow (Re_peak = 44) and one carotid-like waveform; rigid walls except for
+  the two elastic cases above.
+- **Flow markers, not outcomes.** High shear rate, backflow and OSI are surrogate markers
+  of platelet activation, thrombosis and intimal hyperplasia; the model does not simulate
+  platelets, clotting or healing of the suture line.
+
 ## Numerical notes
 
 <details>
@@ -273,5 +374,37 @@ All tables: [results/real.md](results/real.md).
 </details>
 
 ---
+
+## References
+
+<a id="ref-1"></a>
+1. Malek AM, Alper SL, Izumo S. Hemodynamic shear stress and its role in atherosclerosis. JAMA. 1999;282(21):2035-42. doi:[10.1001/jama.282.21.2035](https://doi.org/10.1001/jama.282.21.2035)
+
+<a id="ref-2"></a>
+2. Wain RAJ, Whitty JPM, Dalal MD, Holmes MC, Ahmed W. Blood flow through sutured and coupled microvascular anastomoses: a comparative computational study. J Plast Reconstr Aesthet Surg. 2014;67(7):951-9. doi:[10.1016/j.bjps.2014.03.016](https://doi.org/10.1016/j.bjps.2014.03.016)
+
+<a id="ref-3"></a>
+3. He X, Ku DN. Pulsatile flow in the human left coronary artery bifurcation: average conditions. J Biomech Eng. 1996;118(1):74-82. doi:[10.1115/1.2795948](https://doi.org/10.1115/1.2795948)
+
+<a id="ref-4"></a>
+4. Ku DN, Giddens DP, Zarins CK, Glagov S. Pulsatile flow and atherosclerosis in the human carotid bifurcation. Positive correlation between plaque location and low oscillating shear stress. Arteriosclerosis. 1985;5(3):293-302. doi:[10.1161/01.ATV.5.3.293](https://doi.org/10.1161/01.ATV.5.3.293)
+
+<a id="ref-5"></a>
+5. Haruguchi H, Teraoka S. Intimal hyperplasia and hemodynamic factors in arterial bypass and arteriovenous grafts: a review. J Artif Organs. 2003;6(4):227-35. doi:[10.1007/s10047-003-0232-x](https://doi.org/10.1007/s10047-003-0232-x)
+
+<a id="ref-6"></a>
+6. Himburg HA, Grzybowski DM, Hazel AL, LaMack JA, Li XM, Friedman MH. Spatial comparison between wall shear stress measures and porcine arterial endothelial permeability. Am J Physiol Heart Circ Physiol. 2004;286(5):H1916-22. doi:[10.1152/ajpheart.00897.2003](https://doi.org/10.1152/ajpheart.00897.2003)
+
+<a id="ref-7"></a>
+7. Rickard RF, Meyer C, Hudson DA. Computational modeling of microarterial anastomoses with size discrepancy (small-to-large). J Surg Res. 2009;153(1):1-11. doi:[10.1016/j.jss.2008.02.038](https://doi.org/10.1016/j.jss.2008.02.038)
+
+<a id="ref-8"></a>
+8. Nocini R, Pinto V, Contu L, De Santis G, Pignatti M. Solving vessel caliber mismatch in microvascular anastomosis: a comprehensive review, novel techniques, and a surgical guide for optimal outcomes. J Hand Microsurg. 2025;17(1):100179. doi:[10.1016/j.jham.2024.100179](https://doi.org/10.1016/j.jham.2024.100179)
+
+<a id="ref-9"></a>
+9. Al-Sukhun J, Lindqvist C, Ashammakhi N, Penttilä H. Microvascular stress analysis. Part I: simulation of microvascular anastomoses using finite element analysis. Br J Oral Maxillofac Surg. 2007;45(2):130-7. doi:[10.1016/j.bjoms.2005.11.022](https://doi.org/10.1016/j.bjoms.2005.11.022)
+
+<a id="ref-10"></a>
+10. Huang Y, Furtmüller GJ, Tong D, Zhu S, Lee WPA, Brandacher G, et al. MEMS-based handheld Fourier domain Doppler optical coherence tomography for intraoperative microvascular anastomosis imaging. PLoS One. 2014;9(12):e114215. doi:[10.1371/journal.pone.0114215](https://doi.org/10.1371/journal.pone.0114215)
 
 [Overview (README)](README.md) · [Study 1: sudden steps](STUDY_1_SUDDEN_STEPS.md) · [Study 2: wedge-excision tapers](STUDY_2_WEDGE_EXCISION_TAPERS.md) · **Study 3: sutured anastomosis** · [Study 4: compliant walls](STUDY_4_COMPLIANT_WALLS.md)

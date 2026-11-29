@@ -5,14 +5,36 @@
 > **AI model:** the cases, scripts, analysis and write-up of this study were produced
 > with **Claude Opus 5.5** (Anthropic) in Claude Code, under the author's direction.
 
+## Summary for clinicians
+
+- **Question:** a 1 mm donor artery is joined end to end to a larger recipient
+  vessel (1 to 3 mm). How much does the size mismatch disturb the blood flow, and
+  does a vein graft interposition help? If so, how wide and how long should the graft be?
+- **What was simulated:** computer flow simulations (CFD) of pulsatile blood flow
+  through straight, round vessels, with an abrupt change of diameter at every suture
+  line. This abrupt "step" is the worst case; smoother transitions are covered in
+  [Study 2](STUDY_2_WEDGE_EXCISION_TAPERS.md) and [Study 3](STUDY_3_SUTURED_ANASTOMOSIS.md).
+- **Mismatch:** up to a diameter ratio of about 1.5 the disturbed zone after the suture
+  line is shorter than 1 mm. At 1:2 the backflow zone is 1.6 mm long, at 1:3 2.2 mm.
+- **Vein graft:** a graft of diameter √(D1·D2) (1.41 mm for a 1 to 2 mm mismatch)
+  splits one large step into two small ones and roughly halves the backflow zone. A
+  length of about 6·(D3 − D1) is enough (2.5 mm for 1 to 2 mm); longer grafts gave no
+  extra benefit.
+- **Limit:** for 1 to 3 mm, one graft still leaves both suture lines above the 3/2
+  ratio; two grafts in series would be needed (suggested, not simulated).
+- **What no technique changes:** the wide recipient vessel itself has low wall shear
+  stress, simply because the same small donor flow passes through a wider tube.
+
 Steps 1 to 4 of the project: a 1 mm donor artery is joined to a larger recipient
 vessel by a **sudden diameter step** at the suture line, directly or through a vein
-graft. Model, metrics and references are described in the [README](README.md#model);
+graft. Model and metrics are described in the [README](README.md#model);
 the follow-ups are [Study 2](STUDY_2_WEDGE_EXCISION_TAPERS.md) (smooth tapers,
 wedge excision) and [Study 3](STUDY_3_SUTURED_ANASTOMOSIS.md) (a real sutured anastomosis).
 
 ## Contents
 
+- [Summary for clinicians](#summary-for-clinicians)
+- [Terms](#terms)
 - [Research question](#research-question)
 - [Results in one view](#results-in-one-view)
 - [Why the graft diameter should be √(D1·D2)](#why-the-graft-diameter-should-be-d1d2)
@@ -20,8 +42,48 @@ wedge excision) and [Study 3](STUDY_3_SUTURED_ANASTOMOSIS.md) (a real sutured an
 - [Step 1: direct anastomosis](#step-1-direct-anastomosis-recipient-diameter-grows)
 - [Step 2: vein graft](#step-2-vein-graft)
 - [Clinical summary](#clinical-summary)
+- [Video](#video)
+- [Limitations](#limitations)
+- [References](#references)
 
 ---
+
+## Terms
+
+- **D1, D2, D3, L:** diameter of the donor artery (1 mm), of the recipient vessel, and
+  of the interposed vein graft; L is the graft length.
+- **Axisymmetric model:** the vessels are treated as perfectly round and straight, so
+  the flow is the same all the way round the circumference and only one slice has to be
+  computed. This is fast and accurate for straight round vessels, but it cannot show
+  individual stitches, kinks or end-to-side anastomoses.
+- **Peak systole:** the moment of highest flow in each heartbeat.
+- **Recirculation (backflow) zone:** just past a sudden widening, blood near the wall
+  turns round and flows backwards in a slow eddy. Blood is trapped there (stasis), one
+  element of Virchow's triad for thrombosis. The *recirculation length* is the length of
+  this zone along the wall at peak systole.
+- **Wall shear stress (WSS):** the frictional drag that flowing blood exerts on the
+  endothelium, in pascal (Pa). *TAWSS* is its average over the heartbeat. Arterial WSS of
+  about 1.5 Pa or more protects the endothelium; values below about 0.4 Pa are
+  associated with atherosclerosis [[1]](#ref-1).
+- **Oscillatory shear index (OSI):** how much the wall shear reverses direction during
+  a heartbeat, from 0 (always forward) to 0.5 (forward and backward equally) [[2]](#ref-2).
+  Here OSI > 0.1 marks a disturbed wall. Sites with low and oscillating WSS develop
+  intimal thickening and plaque [[3]](#ref-3); at bypass and vein graft anastomoses
+  they are linked to intimal hyperplasia [[4]](#ref-4).
+- **Relative residence time (RRT):** combines TAWSS and OSI into one number for how long
+  blood stays near the wall; higher is worse [[5]](#ref-5).
+- **Reynolds number (Re):** the ratio of the momentum of the blood to its viscous
+  friction. Low values mean smooth (laminar) flow; here Re is 44 at peak systole in the
+  donor, far below turbulence. The higher Re, the longer the disturbed zone after a step.
+- **Womersley number:** how strongly the pulsation shapes the velocity profile [[6]](#ref-6).
+  Values of about 1 (0.75 to 2.2 here) mean the flow is nearly steady at each instant.
+- **Poiseuille flow:** the steady, parabolic flow in a long straight tube. Its WSS is
+  4μQ/(πR³) (μ blood viscosity, Q flow, R radius): for the same flow, WSS falls with the
+  cube of the radius. It is the reference value for "undisturbed" flow.
+- **Recovery length:** distance after a suture line until the wall shear is back within
+  10 % of its Poiseuille value, that is, until the flow has settled.
+- **Inflow:** a carotid-like pulsatile waveform [[7]](#ref-7) scaled to a 1 mm artery;
+  blood is modelled as a fluid of constant viscosity (Newtonian, 3.5 mPa·s).
 
 ## Research question
 
@@ -40,8 +102,8 @@ have the same ratio (1.41 for D2 = 2 mm, 1.73 for D2 = 3 mm).
 Step 3 verifies the graft length rule with shorter grafts and doubled flow;
 Step 4 sweeps the graft diameter around √(D1·D2).
 
-The metrics (recirculation length, TAWSS, OSI, RRT) are explained in the
-[README](README.md#the-metrics-only-the-important-ones).
+The metrics (recirculation length, TAWSS, OSI, RRT) are explained under
+[Terms](#terms) and in the [README](README.md#the-metrics-only-the-important-ones).
 
 ---
 
@@ -80,7 +142,7 @@ Click a case to see its velocity and streamlines at peak systole.
 4. **What a graft cannot change:** far downstream, the wall shear in the recipient
    vessel depends only on its diameter (the flow is set by the 1 mm donor). It
    falls from 0.86 Pa (1 mm) to 0.11 Pa (2 mm) and 0.03 Pa (3 mm), all below the
-   0.4 Pa threshold, and RRT rises by the same factor. The simulated values match
+   0.4 Pa threshold [[1]](#ref-1), and RRT rises by the same factor. The simulated values match
    Poiseuille's law (4μQ/πR³) within 1 %, which also validates the model.
 
 > Max RRT is listed for completeness only. It occurs exactly at the corner of the
@@ -154,7 +216,7 @@ suture 1 to settle before it reaches suture 2.
 *Where the formula comes from.* It is not taken from a paper: it is fitted to
 these simulations (Step 3, 8 extra cases). For laminar flow through a sudden
 expansion, the classic result is that the disturbed zone grows in proportion to
-the Reynolds number and the step height [[5]](README.md#ref-5). We measured, after every suture
+the Reynolds number and the step height [[8]](#ref-8). We measured, after every suture
 step, the **recovery length**: the distance until the time-averaged wall shear
 is back within 10 % of its fully developed (Poiseuille) value. Then we fitted
 recovery = c · Re_peak · h, with h = (D_down − D_up)/2 the step height and
@@ -261,8 +323,85 @@ The [2.5 mm](results/img/step2_graft_D2-2.0mm_L2.5mm.png) and [10 mm](results/im
 - From a ratio of 3, one graft is not enough to keep every step below 3/2; consider two grafts in series.
 - In every case the larger recipient vessel itself has low wall shear. This is a property of the vessel size, not of the suture technique.
 
+## Video
+
+A side-by-side video compares the two cases during one heartbeat (the 3rd), in slow
+motion: 0.857 s of real time is shown in 5 s, first for the whole anastomosis and then
+zoomed on the upper wall at the first suture line. 4K (3840 × 2160), 30 fps, H.264.
+
+How to read it:
+
+- **Top (A) and middle (B):** a lengthwise cut through the vessel. Colour is the blood
+  speed (dark: slow, red: fast). White arrows show the direction in which the blood moves;
+  arrows pointing back (to the left) mark backflow. The **black line** is the edge of the
+  **backflow zone**: between it and the wall the blood flows backwards.
+- **Top right:** the time in the heartbeat and whether the heart is in systole
+  (contracting) or diastole (filling).
+- **Bottom left:** blood flow from the 1 mm donor artery over the heartbeat, with a marker
+  at the current moment.
+- **Bottom right:** wall shear stress along the upper wall of both cases at that moment.
+  Below zero (red band) the blood flows backwards along the wall. The title gives the
+  current length of the backflow zone of A and B.
+
+| Video | Compares | Length | Size |
+|---|---|---|---|
+| [study1_direct_vs_graft.mp4](https://drive.google.com/file/d/1oP0opi_i4lBVQqdwpnZv22QqGGprtYWy/view) | A: direct suture 1 → 2 mm with a sudden step. B: vein graft 1.41 mm × 5 mm in between | 10 s (overview + zoom) | 9.6 MB |
+
+**What to look for:** in A a large vortex (arrows turning back towards the step) fills the corner behind the step during systole; its backflow zone grows to about 2 mm just after peak flow (1.64 mm at the moment of peak flow used in the tables). In B the same step is split into two smaller ones, and each leaves only a small vortex (together about 1 mm). In diastole both almost disappear.
+
+The link opens the video on Google Drive (all videos: [shared folder](https://drive.google.com/drive/folders/16dngKU7HhURb8KmF1R8l4wt8pDQRjPmd)); it is not
+in git (`results/video/` is ignored). To render it again, re-run the 3rd heartbeat
+of both cases with `scripts/run_video_case.sh` and then run `scripts/paraview_compare_video.py`
+(see the [README](README.md#how-to-reproduce)).
+
+Still frame at peak flow (whole anastomosis):
+
+![Video frame](results/img/study1_direct_vs_graft_frame.png)
+
+## Limitations
+
+- **Idealized geometry.** Straight, perfectly round vessels joined by abrupt steps: the
+  worst case of a transition. Real anastomoses are smoother ([Study 2](STUDY_2_WEDGE_EXCISION_TAPERS.md))
+  or have their own suture-line shape ([Study 3](STUDY_3_SUTURED_ANASTOMOSIS.md)).
+  Curvature, kinks, vessel twisting and end-to-side anastomoses are not modelled.
+- **Blood as a simple fluid.** Constant viscosity (Newtonian); in reality blood becomes
+  more viscous where it flows slowly, for example inside a recirculation zone.
+- **Rigid walls.** The vessel wall does not move with the pulse here; [Study 4](STUDY_4_COMPLIANT_WALLS.md)
+  shows that wall elasticity changes the results only a little.
+- **One flow condition.** One carotid-like waveform at one flow (Re_peak = 44). Higher
+  flow gives longer disturbed zones and needs a proportionally longer graft.
+- **The length rule is fitted to these simulations**, not taken from the literature or
+  from clinical data. The two-graft suggestion for large mismatch was not simulated.
+- **Flow markers, not outcomes.** WSS, OSI, RRT and backflow are surrogate markers
+  associated with thrombosis and intimal hyperplasia. The model contains no platelets,
+  clotting or vessel-wall biology and does not predict patency.
+
 ---
 
-References [1] to [5] are listed in the [README](README.md#references).
+## References
+
+<a id="ref-1"></a>
+1. Malek AM, Alper SL, Izumo S. Hemodynamic shear stress and its role in atherosclerosis. JAMA. 1999;282(21):2035-42. doi:[10.1001/jama.282.21.2035](https://doi.org/10.1001/jama.282.21.2035)
+
+<a id="ref-2"></a>
+2. He X, Ku DN. Pulsatile flow in the human left coronary artery bifurcation: average conditions. J Biomech Eng. 1996;118(1):74-82. doi:[10.1115/1.2795948](https://doi.org/10.1115/1.2795948)
+
+<a id="ref-3"></a>
+3. Ku DN, Giddens DP, Zarins CK, Glagov S. Pulsatile flow and atherosclerosis in the human carotid bifurcation. Positive correlation between plaque location and low oscillating shear stress. Arteriosclerosis. 1985;5(3):293-302. doi:[10.1161/01.ATV.5.3.293](https://doi.org/10.1161/01.ATV.5.3.293)
+
+<a id="ref-4"></a>
+4. Haruguchi H, Teraoka S. Intimal hyperplasia and hemodynamic factors in arterial bypass and arteriovenous grafts: a review. J Artif Organs. 2003;6(4):227-35. doi:[10.1007/s10047-003-0232-x](https://doi.org/10.1007/s10047-003-0232-x)
+
+<a id="ref-5"></a>
+5. Himburg HA, Grzybowski DM, Hazel AL, LaMack JA, Li XM, Friedman MH. Spatial comparison between wall shear stress measures and porcine arterial endothelial permeability. Am J Physiol Heart Circ Physiol. 2004;286(5):H1916-22. doi:[10.1152/ajpheart.00897.2003](https://doi.org/10.1152/ajpheart.00897.2003)
+
+<a id="ref-6"></a>
+6. Womersley JR. Method for the calculation of velocity, rate of flow and viscous drag in arteries when the pressure gradient is known. J Physiol. 1955;127(3):553-63. doi:[10.1113/jphysiol.1955.sp005276](https://doi.org/10.1113/jphysiol.1955.sp005276)
+
+<a id="ref-7"></a>
+7. Holdsworth DW, Norley CJD, Frayne R, Steinman DA, Rutt BK. Characterization of common carotid artery blood-flow waveforms in normal human subjects. Physiol Meas. 1999;20(3):219-40. doi:[10.1088/0967-3334/20/3/301](https://doi.org/10.1088/0967-3334/20/3/301)
+
+<a id="ref-8"></a>
+8. Macagno EO, Hung TK. Computational and experimental study of a captive annular eddy. J Fluid Mech. 1967;28(1):43-64. doi:[10.1017/S0022112067001892](https://doi.org/10.1017/S0022112067001892)
 
 [Overview (README)](README.md) · **Study 1: sudden steps** · [Study 2: wedge-excision tapers](STUDY_2_WEDGE_EXCISION_TAPERS.md) · [Study 3: sutured anastomosis](STUDY_3_SUTURED_ANASTOMOSIS.md) · [Study 4: compliant walls](STUDY_4_COMPLIANT_WALLS.md)

@@ -37,7 +37,7 @@ Disk and time:
 - All cases together need about **19 GB** in `run/`. `scripts/run_all.sh` runs every
   case it is given in parallel, one core each.
 - Neither `run/` (solver output) nor `results/video/` is in git. The videos are
-  shared through Google Drive.
+  shared through Google Drive ([shared folder](https://drive.google.com/drive/folders/16dngKU7HhURb8KmF1R8l4wt8pDQRjPmd)).
 
 ## macOS setup
 

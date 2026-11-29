@@ -31,6 +31,22 @@ surgeons: how much does a diameter mismatch disturb the flow, and does a graft h
 
 ---
 
+## Videos
+
+Slow-motion 4K videos of one heartbeat (0.857 s shown in 5 s), with plain-language labels.
+Studies 1 to 3 compare two cases side by side; Study 4 shows the moving vessel wall. The
+files are not in git; the links below open them on Google Drive, and all of them are in this
+[shared folder](https://drive.google.com/drive/folders/16dngKU7HhURb8KmF1R8l4wt8pDQRjPmd). How to read them is explained in each study's "Video" section.
+
+| Study | Video | Compares | Size |
+|---|---|---|---|
+| 1 | [study1_direct_vs_graft.mp4](https://drive.google.com/file/d/1oP0opi_i4lBVQqdwpnZv22QqGGprtYWy/view) | Direct suture 1 → 2 mm vs vein graft 1.41 mm × 5 mm ([how to read](STUDY_1_SUDDEN_STEPS.md#video)) | 9.6 MB |
+| 2 | [study2_step_vs_taper.mp4](https://drive.google.com/file/d/1Be42kNxXBt_tp67cVkszkQfEpcbauPbB/view) | Sudden step vs 7° taper (wedge excision), 1 → 2 mm ([how to read](STUDY_2_WEDGE_EXCISION_TAPERS.md#video)) | 9.7 MB |
+| 3 | [study3_sutured_direct_vs_graft.mp4](https://drive.google.com/file/d/1t-r3IeWWbPtzIya8yfLCNOrC6cayBSkV/view) | Hand-sewn direct suture vs hand-sewn vein graft, 1 → 2 mm ([how to read](STUDY_3_SUTURED_ANASTOMOSIS.md#video)) | 13.3 MB |
+| 4 | [step6_direct_D2-2.0mm.mp4](https://drive.google.com/file/d/1JK9pH2RM7NYPAJVuCbhjrx-opwrftdpV/view), [step6_graft_D2-2.0mm_L5mm_vein.mp4](https://drive.google.com/file/d/19xG4v2HRE9QyuEEiVdfPx3El8sqHZJFy/view), [step6_graft_D2-2.0mm_L5mm_vein_taper.mp4](https://drive.google.com/file/d/11aV1_coRSyzgxdFASkzkFrtEbmp75D_9/view) | Elastic walls: direct suture, vein graft, vein graft with 7° tapers ([how to read](STUDY_4_COMPLIANT_WALLS.md#videos)) | 60.1 MB |
+
+---
+
 ## Key findings
 
 ### Study 1: sudden steps
@@ -125,6 +141,31 @@ Details: [Wall values and sources](STUDY_4_COMPLIANT_WALLS.md#where-the-wall-val
 [Compliant vs rigid](STUDY_4_COMPLIANT_WALLS.md#compliant-vs-rigid-walls),
 [Videos](STUDY_4_COMPLIANT_WALLS.md#videos).
 
+### Do the two graft formulas hold in all four studies?
+
+Study 1 derived two rules for a vein graft between a donor artery of diameter D1 and a
+recipient vessel of diameter D2. Studies 2 to 4 tested them with smooth, hand-sewn and
+elastic geometries. Short answer: **both rules hold wherever a graft is needed**; with
+gentle tapers (wedge excision) a graft is simply no longer necessary.
+
+| Study (geometry) | Graft diameter **D3 = √(D1·D2)** | Graft length **L_min = 0.14·Re_peak·(D3 − D1)** |
+|---|---|---|
+| **1. Sudden steps** | ✅ **Derived and confirmed.** A diameter sweep (1.2 to 1.7 mm for 1 → 2 mm) gives the shortest backflow at √(D1·D2) = 1.41 mm (1.64 → 0.88 mm); the optimum is flat between 1.2 and 1.55 mm. | ✅ **Derived and confirmed.** 2.5 mm for 1 → 2 mm, 4.4 mm for 1 → 3 mm. Shorter grafts: up to +76 % backflow; longer ones: no extra benefit. |
+| **2. Wedge-excision tapers** | ✅ **Holds, but matters less.** With 7° tapers every graft (and no graft) has zero backflow. With steep 20° tapers every graft from 1.3 to 1.55 mm removes the backflow, and √(D1·D2) splits the disturbance equally between the two sutures. | ✅ **Safe upper bound.** After a taper the flow recovers within 3 to 75 % of the sudden-step length; no graft from 0.6 to 10 mm shows backflow. With tapers of 14° or less the length is a surgical choice. |
+| **3. Sutured anastomosis** | ✅ **Holds and is needed.** The √(D1·D2) graft cuts the backflow of a sutured 1 → 2 mm joint from 1.43 to 0.49 mm. For 1 → 3 mm one graft still leaves 0.95 mm (two grafts or tapers needed). | ✅ **Sufficient.** Grafts of 2.5 (= L_min), 3.5, 5 and 10 mm all give the same 0.49 mm backflow. Wall shear recovers more slowly behind the narrowed suture line, but without backflow, so short grafts are not worse. |
+| **4. Compliant (elastic) walls** | ✅ **Unchanged.** Elastic artery / vein / artery grafts keep the rigid-wall backflow (0.88 to 0.96 mm vs 1.88 mm for the direct suture) and OSI length; the sutured graft still cuts 1.43 → 0.49 mm. | ✅ **Unchanged.** The wall moves only about 1 % of the radius per beat, far less than the 40 to 200 % geometric step that sets the recovery length. Tested with a 5 mm graft (2 × L_min). |
+
+What the rules mean in practice (1 mm donor, Re_peak = 44):
+
+- **D3 = √(D1·D2)** is the geometric mean: both suture lines get the same size ratio
+  (1 → 1.41 → 2 mm: 1.41× each). Each stays below the 3/2 ratio accepted for a direct
+  suture as long as D2 ≤ 2.25·D1.
+- **L_min ≈ 6·(D3 − D1)** keeps the disturbed zones of the two suture lines apart:
+  2.5 mm for 1 → 2 mm, 4.4 mm for 1 → 3 mm. In a sutured anastomosis the shortest graft
+  that can be sewn already meets it.
+- **Limits:** one flow rate (Re_peak = 44), Newtonian blood, straight round vessels.
+  At higher flow L_min grows in proportion to Re_peak.
+
 ### Recommendation for the surgeon
 
 | Situation | Recommendation |
@@ -202,8 +243,10 @@ scripts/
   compare_real.py            Study 3: sutured geometry vs. step and taper (results/real.md)
   compare_compliant.py       Study 4: compliant vs. rigid walls (results/compliant.md)
   paraview_video.py          Study 4: 4K MP4 videos of the 3rd heartbeat (results/video/)
+  run_video_case.sh          Studies 1 to 3: re-run the 3rd heartbeat with 150 writes for a video (run_video/)
+  paraview_compare_video.py  Studies 1 to 3: side-by-side 4K MP4 videos (results/video/)
 results/                     metrics.md, metrics.csv, smooth.md, real.md, compliant.md, img/, data/
-  video/                     Study 4 videos (not tracked; shared through Google Drive)
+  video/                     videos of all four studies (not tracked; shared through Google Drive)
 docs/img/                    images for TECHNICAL_SETUP.md
 README.md                    overview and key findings
 TECHNICAL_SETUP.md           installation (macOS, Windows), running cases, ParaView basics
@@ -212,6 +255,7 @@ STUDY_2_WEDGE_EXCISION_TAPERS.md  Study 2 in detail (Step 5, tapers)
 STUDY_3_SUTURED_ANASTOMOSIS.md    Study 3 in detail (Step 5 "real", sutured geometry)
 STUDY_4_COMPLIANT_WALLS.md        Study 4 in detail (Step 6)
 run/                         solver output (not tracked)
+run_video/                   3rd heartbeat re-run for the Study 1 to 3 videos (not tracked)
 ```
 
 ---
@@ -233,6 +277,10 @@ python3 scripts/compare_smooth.py
 python3 scripts/compare_real.py
 python3 scripts/compare_compliant.py
 /Applications/ParaView-6.1.0-RC1.app/Contents/bin/pvbatch scripts/paraview_video.py   # Study 4 videos
+# Study 1 to 3 videos: re-run the 3rd heartbeat of the compared cases with 150 writes, then render
+docker run --rm -u "$(id -u)":"$(id -g)" -v "$PWD":/work --entrypoint /bin/bash opencfd/openfoam-default:2512 -c \
+  'for c in step1_direct_D2-2.0mm step2_graft_D2-2.0mm_L5mm step5_direct_D2-2.0mm step5_real_D2-2.0mm step5_real_graft_D2-2.0mm_L5mm; do bash /work/scripts/run_video_case.sh $c & done; wait'
+/Applications/ParaView-6.1.0-RC1.app/Contents/bin/pvbatch scripts/paraview_compare_video.py
 ```
 
 Run a single case: `scripts/run_all.sh step1_direct_D2-2.0mm`.
@@ -256,19 +304,19 @@ To add a case (for example another graft length), add one line to `CASES` in
 ## References
 
 <a id="ref-1"></a>
-[1] D. W. Holdsworth, C. J. D. Norley, R. Frayne, D. A. Steinman, B. K. Rutt, "Characterization of common carotid artery blood-flow waveforms in normal human subjects," *Physiological Measurement*, 20(2), 219-240, 1999. https://doi.org/10.1088/0967-3334/20/2/301
+[1] D. W. Holdsworth, C. J. D. Norley, R. Frayne, D. A. Steinman, B. K. Rutt, "Characterization of common carotid artery blood-flow waveforms in normal human subjects," *Physiological Measurement*, 20(3), 219-240, 1999. https://doi.org/10.1088/0967-3334/20/3/301
 
 <a id="ref-2"></a>
 [2] D. N. Ku, D. P. Giddens, C. K. Zarins, S. Glagov, "Pulsatile flow and atherosclerosis in the human carotid bifurcation," *Arteriosclerosis*, 5(3), 293-302, 1985. https://doi.org/10.1161/01.ATV.5.3.293
 
 <a id="ref-3"></a>
-[3] M. S. Olufsen et al., "Numerical simulation and experimental validation of blood flow in arteries with structured-tree outflow conditions," *Annals of Biomedical Engineering*, 28(11), 1281-1299, 2000. https://doi.org/10.1114/1.1326031
+[3] C. D. Murray, "The physiological principle of minimum work: I. The vascular system and the cost of blood volume," *Proceedings of the National Academy of Sciences of the USA*, 12(3), 207-214, 1926. https://doi.org/10.1073/pnas.12.3.207
 
 <a id="ref-4"></a>
 [4] H. A. Himburg, D. M. Grzybowski, A. L. Hazel, J. A. LaMack, X.-M. Li, M. H. Friedman, "Spatial comparison between wall shear stress measures and porcine arterial endothelial permeability," *Am. J. Physiol. Heart Circ. Physiol.*, 286(5), H1916-H1922, 2004. https://doi.org/10.1152/ajpheart.00897.2003
 
 <a id="ref-5"></a>
-[5] E. O. Macagno, T.-K. Hung, "Computational and experimental study of a captive annular eddy," *Journal of Fluid Mechanics*, 28(1), 43-64, 1967.
+[5] E. O. Macagno, T.-K. Hung, "Computational and experimental study of a captive annular eddy," *Journal of Fluid Mechanics*, 28(1), 43-64, 1967. https://doi.org/10.1017/S0022112067001892
 
 <a id="ref-6"></a>
 [6] N. R. Tai, H. J. Salacinski, A. Edwards, G. Hamilton, A. M. Seifalian, "Compliance properties of conduits used in vascular reconstruction," *British Journal of Surgery*, 87(11), 1516-1524, 2000. https://doi.org/10.1046/j.1365-2168.2000.01566.x
@@ -280,28 +328,28 @@ To add a case (for example another graft length), add one line to `CASES` in
 [8] P. D. Ballyk, C. Walsh, J. Butany, M. Ojha, "Compliance mismatch may promote graft-artery intimal hyperplasia by altering suture-line stresses," *Journal of Biomechanics*, 31(3), 229-237, 1998. https://doi.org/10.1016/s0197-3975(97)00111-5
 
 <a id="ref-9"></a>
-[9] R. F. Rickard, C. Meyer, D. A. Hudson, "Computational modeling of microarterial anastomoses with size discrepancy (small-to-large)," *Journal of Surgical Research*, 153, 1-11, 2009. https://doi.org/10.1016/j.jss.2008.02.038
+[9] R. F. Rickard, C. Meyer, D. A. Hudson, "Computational modeling of microarterial anastomoses with size discrepancy (small-to-large)," *Journal of Surgical Research*, 153(1), 1-11, 2009. https://doi.org/10.1016/j.jss.2008.02.038
 
 <a id="ref-10"></a>
-[10] R. Nocini, V. Pinto, L. Contu, G. De Santis, M. Pignatti, "Solving vessel caliber mismatch in microvascular anastomosis: a comprehensive review, novel techniques, and a surgical guide for optimal outcomes," *Journal of Hand and Microsurgery*, 17, 100179, 2025.
+[10] R. Nocini, V. Pinto, L. Contu, G. De Santis, M. Pignatti, "Solving vessel caliber mismatch in microvascular anastomosis: a comprehensive review, novel techniques, and a surgical guide for optimal outcomes," *Journal of Hand and Microsurgery*, 17(1), 100179, 2025. https://doi.org/10.1016/j.jham.2024.100179
 
 <a id="ref-11"></a>
-[11] R. A. J. Wain, J. P. M. Whitty, M. D. Dalal, M. C. Holmes, W. Ahmed, "Blood flow through sutured and coupled microvascular anastomoses: a comparative computational study," *Journal of Plastic, Reconstructive & Aesthetic Surgery*, 67(7), 951-959, 2014.
+[11] R. A. J. Wain, J. P. M. Whitty, M. D. Dalal, M. C. Holmes, W. Ahmed, "Blood flow through sutured and coupled microvascular anastomoses: a comparative computational study," *Journal of Plastic, Reconstructive & Aesthetic Surgery*, 67(7), 951-959, 2014. https://doi.org/10.1016/j.bjps.2014.03.016
 
 <a id="ref-12"></a>
 [12] J. Al-Sukhun, C. Lindqvist, N. Ashammakhi, H. Penttilä, "Microvascular stress analysis. Part I: simulation of microvascular anastomoses using finite element analysis," *British Journal of Oral and Maxillofacial Surgery*, 45(2), 130-137, 2007. https://doi.org/10.1016/j.bjoms.2005.11.022
 
 <a id="ref-13"></a>
-[13] Y. Huang et al., Doppler optical coherence tomography imaging of microvascular anastomoses (suture and cuff) in mice, *PLoS ONE*, 9(12), e114215, 2014. https://doi.org/10.1371/journal.pone.0114215
+[13] Y. Huang, G. J. Furtmüller, D. Tong, S. Zhu, W. P. A. Lee, G. Brandacher et al., "MEMS-based handheld Fourier domain Doppler optical coherence tomography for intraoperative microvascular anastomosis imaging," *PLoS ONE*, 9(12), e114215, 2014. https://doi.org/10.1371/journal.pone.0114215
 
 <a id="ref-14"></a>
-[14] N. R. Tai, *Development and Evaluation of a Compliant Polyurethane, Endothelial Cell Seeded Vascular Graft for use in Infrainguinal Arterial Bypass*, MS thesis, University of London, ProQuest 10014901 (published 2016). Table 3.3: compliance of human external iliac artery, saphenous vein, Dacron and ePTFE at mean pressures 30 to 100 mmHg (pulse pressure 60 mmHg); the data behind [6].
+[14] N. R. Tai, *Development and Evaluation of a Compliant Polyurethane, Endothelial Cell Seeded Vascular Graft for use in Infrainguinal Arterial Bypass*, Master of Surgery thesis, University of London (Royal Free Hospital and Medical School, University College London), ProQuest 10014901 (published 2016). Table 3.3: compliance of human external iliac artery, saphenous vein, Dacron and ePTFE at mean pressures 30 to 100 mmHg (pulse pressure 60 mmHg); the data behind [6].
 
 <a id="ref-15"></a>
 [15] S. Laurent, X. Girerd, J.-J. Mourad, P. Lacolley, L. Beck, P. Boutouyrie, J.-P. Mignot, M. Safar, "Elastic modulus of the radial artery wall material is not increased in patients with essential hypertension," *Arteriosclerosis and Thrombosis*, 14(7), 1223-1231, 1994. https://doi.org/10.1161/01.atv.14.7.1223
 
 <a id="ref-16"></a>
-[16] L. A. Bortolotto, O. Hanon, G. Franconi, P. Boutouyrie, S. Legrain, X. Girerd, "The aging process modifies the distensibility of elastic but not muscular arteries," *Hypertension*, 34(4), 889-892, 1999. https://doi.org/10.1161/01.hyp.34.4.889
+[16] L. A. Bortolotto, O. Hanon, G. Franconi, P. Boutouyrie, S. Legrain, X. Girerd, "The aging process modifies the distensibility of elastic but not muscular arteries," *Hypertension*, 34(4 Pt 2), 889-892, 1999. https://doi.org/10.1161/01.hyp.34.4.889
 
 <a id="ref-17"></a>
 [17] R. M. Bruno, N. Di Lascio, S. Vitali, P. Rossi, R. Gherardini, S. Taddei, F. Faita, D. Caramella, L. Ghiadoni, "P41 Increased stiffness in the digital arteries of essential hypertensive women: the FUCHSIA study," *Artery Research*, 24, 90, 2018 (conference abstract). https://doi.org/10.1016/j.artres.2018.10.094
@@ -316,7 +364,7 @@ To add a case (for example another graft length), add one line to `CASES` in
 [20] P. Segers, D. Mahieu, J. Kips, E. Rietzschel, M. De Buyzere, D. De Bacquer, S. Bekaert, G. De Backer et al., "Amplification of the pressure pulse in the upper limb in healthy, middle-aged men and women," *Hypertension*, 54(2), 414-420, 2009. https://doi.org/10.1161/hypertensionaha.109.133009
 
 <a id="ref-21"></a>
-[21] B. W. Zweifach, "Quantitative studies of microcirculatory structure and function. I. Analysis of pressure distribution in the terminal vascular bed in cat mesentery," *Circulation Research*, 34(6), 843-857, 1974. PMID 4832709. https://doi.org/10.1161/01.res.34.6.841
+[21] B. W. Zweifach, "Quantitative studies of microcirculatory structure and function. I. Analysis of pressure distribution in the terminal vascular bed in cat mesentery," *Circulation Research*, 34(6), 841-857, 1974. PMID 4832709. https://doi.org/10.1161/01.res.34.6.841
 
 <a id="ref-22"></a>
 [22] G. L. Baumbach, J. E. Siems, D. D. Heistad, "Effects of local reduction in pressure on distensibility and composition of cerebral arterioles," *Circulation Research*, 68(2), 338-351, 1991. https://doi.org/10.1161/01.RES.68.2.338
