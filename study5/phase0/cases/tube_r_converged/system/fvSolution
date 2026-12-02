@@ -1,0 +1,25 @@
+FoamFile
+{
+    version 2.0;
+    format  ascii;
+    class   dictionary;
+    object  fvSolution;
+}
+
+solvers
+{
+    p      { solver GAMG; smoother DIC; nCellsInCoarsestLevel 50; tolerance 1e-06; relTol 0.05; }
+    pFinal { $p; relTol 0; }
+    U      { solver smoothSolver; smoother symGaussSeidel; tolerance 1e-07; relTol 0; }
+    UFinal { $U; }
+}
+
+relaxationFactors { fields { p 0.3; pFinal 1; } equations { U 0.7; UFinal 1; } }
+
+PIMPLE
+{
+    nOuterCorrectors         30;
+    nCorrectors              2;
+    outerCorrectorResidualControl { p { tolerance 1e-6; relTol 0; } U { tolerance 1e-8; relTol 0; } }
+    nNonOrthogonalCorrectors 0;
+}

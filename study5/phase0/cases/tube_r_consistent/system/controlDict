@@ -1,0 +1,100 @@
+FoamFile
+{
+    version 2.0;
+    format  ascii;
+    class   dictionary;
+    object  controlDict;
+}
+
+// 3 heartbeats (T = 0.857 s). Cycle 1 is start-up; hemodynamic averages
+// (TAWSS, OSI, RRT) use cycles 2-3 (t = 0.857 ... 2.571 s).
+application     pimpleFoam;
+startFrom       latestTime;
+startTime       0;
+stopAt          endTime;
+endTime         0.03;
+deltaT          1e-05;
+adjustTimeStep  yes;
+maxCo           1.0;
+maxDeltaT       1e-03;
+writeControl    adjustableRunTime;
+writeInterval   0.01571;     // T_peak/10 -> a write at peak flow
+purgeWrite      0;
+writeFormat     ascii;
+writePrecision  8;
+writeCompression off;
+timeFormat      general;
+timePrecision   6;
+runTimeModifiable false;
+
+functions
+{
+    wallShearStress
+    {
+        type            wallShearStress;
+        libs            (fieldFunctionObjects);
+        patches         (wall);
+        executeControl  timeStep;
+        writeControl    writeTime;
+        log             false;
+    }
+    magWSS
+    {
+        type            mag;
+        libs            (fieldFunctionObjects);
+        field           wallShearStress;
+        result          magWSS;
+        executeControl  timeStep;
+        writeControl    writeTime;
+    }
+    wssAverage
+    {
+        type            fieldAverage;
+        libs            (fieldFunctionObjects);
+        timeStart       0.857;
+        restartOnRestart false;
+        executeControl  timeStep;
+        writeControl    writeTime;
+        fields
+        (
+            wallShearStress { mean on; prime2Mean off; base time; }
+            magWSS          { mean on; prime2Mean off; base time; }
+        );
+    }
+    wssWall
+    {
+        type            surfaceFieldValue;
+        libs            (fieldFunctionObjects);
+        regionType      patch;
+        name            wall;
+        operation       areaAverage;
+        fields          (wallShearStress);
+        writeFields     false;
+        writeControl    timeStep;
+        log             false;
+    }
+    flowIn
+    {
+        type            surfaceFieldValue;
+        libs            (fieldFunctionObjects);
+        regionType      patch;
+        name            inlet;
+        operation       sum;
+        fields          (phi);
+        writeFields     false;
+        writeControl    timeStep;
+        log             false;
+    }
+    pInlet
+    {
+        type            surfaceFieldValue;
+        libs            (fieldFunctionObjects);
+        regionType      patch;
+        name            inlet;
+        operation       areaAverage;
+        fields          (p);
+        writeFields     false;
+        writeControl    timeStep;
+        log             false;
+    }
+}

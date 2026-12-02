@@ -1,7 +1,12 @@
 # Study 5 plan: do the graft rules hold for 0.1 to 0.9 mm vessels?
 
-> **Status:** draft for review by Emre Dağlı and Ahmet Biçer (2 December 2026). No simulation
-> has been run for this plan yet. Branch: `study-05-diameter-range`.
+> **Status:** draft for review by Emre Dağlı and Ahmet Biçer (2 December 2026). Phase 0
+> (numerics at 0.1 mm) has been run; Series A and B have not. Branch: `study-05-diameter-range`.
+
+**Related documents:**
+
+- [Phase 0 findings: why 0.1 mm was slow, and how to fix it](../study5/phase0/PHASE0_FINDINGS.md)
+  (numerical notes, all test results, the Study 3 side finding, how to reproduce)
 
 ## Contents
 
@@ -116,6 +121,40 @@ experience.
 Each remedy is checked against a straight 0.1 mm tube, where the exact (Poiseuille and
 Womersley) solution is known, and against an existing 1 mm case, which the new generator
 must reproduce.
+
+### Phase 0 result (2 December 2026)
+
+Phase 0 has been run; details, all tables and the scripts are in
+[study5/phase0/PHASE0_FINDINGS.md](../study5/phase0/PHASE0_FINDINGS.md). In short:
+
+- **The real cause is a numerical oscillation.** With the Studies 1 to 4 solver setting
+  (PISO, momentum predictor on) the flow oscillates once ν·Δt/Δr² goes above about 5. At
+  0.1 mm the time step the flow itself allows is far beyond that. The oscillation creates
+  fake velocities up to 50 times the real ones, and the adaptive time step shrinks to follow
+  them (about 1e-6 s in the sutured case). That is the "10 times slower" run; when the time
+  step cannot follow, the run fails. Cause B above is only half the story: even the
+  viscous-limited Study 3 setting still oscillates at 0.1 mm.
+- **Cause A is confirmed too:** the millimetre-fixed mesh (2 radial cells) runs fast but
+  gives a wall shear 11 % too low.
+- **Remedy 2 as written (outer correctors) does not work**: 3 outer correctors still
+  oscillate; 30 converged outer iterations are stable but 13 times more expensive. Of six
+  remedies tried, **`momentumPredictor no`** is the cheapest stable one.
+- **With the momentum predictor off and a scaled mesh:** straight 0.1 mm tube within 0.1 % of
+  Poiseuille (Courant 0.25); sutured 0.1 → 0.2 mm anastomosis 134 times faster (1.2 h instead
+  of about 166 h for 3 heartbeats) and independent of the time step within 0.2 %.
+- **Remedy 3 (tolerances) was not needed;** remedy 4 (steady fallback) works (0.5 %) but is
+  not needed either.
+- **At 1 mm the setting matters:** with the momentum predictor off, Courant 1 is too coarse at
+  1 mm (17 % on the reversed wall shear at peak); Courant 0.25 brings it to 5 %. So Study 5
+  uses one setting for all cases (predictor off, Courant 0.25) and reruns its 1 mm reference
+  cases with it (question Q9).
+- **First physics hint:** at 0.1 mm the sutured 1:2 anastomosis shows no backflow at peak flow
+  (1.43 mm at 1 mm), as the creeping-flow theory of section 2 predicts for a smooth opening.
+- **Side finding for Study 3:** the original 1 mm sutured run has wall-shear spikes (up to about
+  28 Pa where the real value is about 1 Pa) in the slow-flow part of the heartbeat; the new
+  setting removes them. Peak-systole results (backflow length) agree within 1 to 5 %, but the
+  time-averaged OSI and RRT of the sutured cases in Studies 3 and 4 should be rechecked with the
+  new setting.
 
 ## 4. How to make it a controlled experiment
 
@@ -234,6 +273,13 @@ profile is unnecessary.
 
 **Done when:** a 0.1 mm sutured case runs stably in under about 1 hour and the straight
 tube matches Poiseuille wall shear within 1 %.
+
+**Status (2 December 2026): steps 3 to 5 done** ([findings](../study5/phase0/PHASE0_FINDINGS.md)).
+The tube matches Poiseuille within 0.1 %; the sutured case runs stably in 1.2 h (Courant 1)
+on a shared machine, so the 1 hour target is about met. Step 2 was done for the mesh only
+(the scaled generator reproduces the 1 mm `blockMeshDict` files exactly). Still open: step
+1, moving the scaling into `scripts/make_cases.py` itself (Phase 0 used a separate
+`study5/phase0/make_phase0.py`).
 
 ### Phase 1: Series A, controlled Re sweep
 
@@ -459,8 +505,8 @@ say so if one of them looks wrong.
 
 | # | Assumption | Why | Asked? |
 |---|---|---|---|
-| A17 | The earlier 0.1 mm problems came from the **millimetre-fixed mesh** and the **viscous time-step limit** (section 3). | Both are visible in the current generator, but the earlier 0.1 mm settings were not saved, so this is a hypothesis that Phase 0 tests first. | no |
-| A18 | Phase 0 can bring a 0.1 mm sutured case to **under about 1 hour**. | Without the viscous limit, the Courant limit gives the same number of steps as at 1 mm. If not, the quasi-steady fallback is used. | no |
+| A17 | The earlier 0.1 mm problems came from the **millimetre-fixed mesh** and the **viscous time-step limit** (section 3). | **Checked in Phase 0:** the mesh part is confirmed; the time-step part is really a solver oscillation above ν·Δt/Δr² ≈ 5 (section 3, Phase 0 result). The earlier 0.1 mm settings were not saved, so the match with the old runs is still an inference. | no |
+| A18 | Phase 0 can bring a 0.1 mm sutured case to **under about 1 hour**. | **Checked:** 1.2 h with the momentum predictor off (Courant 1), about 4 h with Courant 0.25. | Q9 |
 | A19 | Series A Re values **0.2, 1, 3, 10, 20** (plus existing 44 and 88). | They cover the Re_peak range of 0.1 to 0.9 mm (0.2 to 15) with about 2 points per decade. | no |
 | A20 | A formula "**holds**" if it is within **15 %**. | 15 % is about the scatter of the Study 1 length-rule fit. | no |
 | A21 | Run order **0.1, 0.5, 0.9 mm first**, then the other 6 diameters. | Catches a model error before it spreads to 45 cases. | Q1 |
@@ -477,7 +523,7 @@ say so if one of them looks wrong.
 cases. 0.1 mm is the hardest numerically; 0.3 to 0.5 mm is the typical
 perforator-to-perforator size.
 
-- [ ] Every 0.1 mm from 0.1 to 0.9 mm (9 diameters, 45 cases), run 0.1, 0.5 and 0.9 mm first (Suggested)
+- [x] Every 0.1 mm from 0.1 to 0.9 mm (9 diameters, 45 cases), run 0.1, 0.5 and 0.9 mm first (Suggested)
 - [ ] 0.1, 0.3, 0.5, 0.7, 0.9 mm (5 diameters, 25 cases)
 - [ ] 0.1, 0.3, 0.5, 0.9 mm (4 diameters, 20 cases)
 
@@ -544,3 +590,14 @@ numerical work of Phase 0 (fast, stable runs at 0.1 to 0.5 mm) is needed for it 
 - [ ] English, like Studies 1 to 4 (Suggested)
 - [ ] Turkish
 - [ ] English, plus a short Turkish summary for clinicians
+
+### Q9: Which solver setting should Study 5 use?
+
+**Context:** Phase 0 showed that the Studies 1 to 4 setting oscillates below about 0.5 mm.
+With the momentum predictor off it is stable and fast, but at 1 mm it then needs a 4 times
+smaller time step (Courant 0.25) to stay within about 5 % of the reference. One setting for
+all cases keeps the comparison between diameters clean.
+
+- [ ] Momentum predictor off and Courant 0.25 for every Study 5 case; rerun the 1 mm reference cases with it (Suggested)
+- [ ] Momentum predictor off below 0.5 mm only; the Studies 1 to 4 setting from 0.5 mm up
+- [ ] Momentum predictor off with Courant 1 below 0.3 mm (accurate there, 3 times faster), Courant 0.25 above
