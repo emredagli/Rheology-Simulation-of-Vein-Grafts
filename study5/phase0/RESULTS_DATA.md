@@ -82,6 +82,9 @@ Inlet pressure, heartbeats 2 and 3 only (t > 0.857 s):
 
 ## 1 mm study metrics (scripts/analyze.py definitions)
 
+Max RRT is listed for completeness only: it depends on how close a cell centre lies to the
+point where the mean wall shear changes sign, not on the flow.
+
 | Run | Backflow length at peak [mm] | OSI > 0.1 length [mm] | Max OSI | TAWSS recipient [Pa] | RRT recipient [1/Pa] | Max RRT [1/Pa] |
 |---|---|---|---|---|---|---|
 | Studies 1 to 4 setting (pred. on, Co 1) | 1.64 | 1.20 | 0.472 | 0.108 | 9.30 | 274.8 |

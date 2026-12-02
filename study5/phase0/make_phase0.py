@@ -9,7 +9,7 @@ diameter the viscous time-step limit nu*dt/dr^2 <= 3.5 makes the time step
 It reuses the mesh code of scripts/make_cases.py; only the mesh constants are
 scaled with the donor diameter. The inlet is the first-draft Study 5 Q(t):
     Qmean = 0.024 * D^2.76 mL/s, pulse amplitude M(D) = 1.3*sqrt(D) (peak/mean 1.33 at 0.1 mm).
-The plan has since replaced M(D) by two pulse scenarios (peak/mean 2.05 and 4.75).
+The plan has since replaced M(D) by two pulse scenarios (peak/mean 2.63 and 4.75).
 
 Usage:  python3 study5/phase0/make_phase0.py      (writes study5/phase0/cases/)
 """

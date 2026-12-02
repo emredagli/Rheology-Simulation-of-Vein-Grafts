@@ -184,49 +184,55 @@ def main():
             ("reference (pred. on, Co 0.25)", REF_1MM),
             ("pred. off, Co 1", RUN / "reg_step1_direct_D2-2.0mm_nomp"),
             ("pred. off, Co 0.25", RUN / "reg_step1_direct_D2-2.0mm_nomp_co025")]
-    missing = [d.name for _, d in runs if not d.exists() or not log_info(d)["ended"]]
+    sutured_runs = [("Study 3 sutured, original run", ORIG / "step5_real_D2-2.0mm"),
+                    ("Study 3 sutured, pred. off, Co 1", RUN / "reg_step5_real_D2-2.0mm_nomp")]
+    missing = [d.name for _, d in runs + sutured_runs if not d.exists() or not log_info(d)["ended"]]
     if missing:
         raise SystemExit(f"1 mm comparison: runs missing or unfinished: {', '.join(missing)}")
-    if True:
-        ext = {lab: wss_extremes(d) for lab, d in runs}
-        ref = ext["reference (pred. on, Co 0.25)"]
-        phases = [0.857 + p for p in (0.0979, 0.1469, 0.2449, 0.2938, 0.3673, 0.3918, 0.6000)]
-        phases = [min(ref, key=lambda t: abs(t - p)) for p in phases]
-        out += ["", "## 1 mm direct 1 -> 2 mm step: wall-shear extremes over the heartbeat (beat 2)", "",
-                "Most negative (forward) and most positive (reversed) wall shear x-component [Pa] at write times.",
-                "Peak systole is at about 1.004 s; the dicrotic notch at about 1.224 s.", "",
-                "| Run | " + " | ".join(f"{t:.4f}" for t in phases) + " |",
-                "|---|" + "---|" * len(phases)]
-        for lab, _ in runs:
-            out.append(f"| {lab} | " + " | ".join(f"{ext[lab][t][0]:.3f} / {ext[lab][t][1]:.3f}" for t in phases) + " |")
+    need = [RUN / "_wall" / f"{d.name}_wall_{t}.csv" for _, d in runs + sutured_runs for t in ("mean", "peak")]
+    stale = [f.name for f in need if not f.exists() or
+             f.stat().st_mtime < log_file(ORIG / f.name.rsplit("_wall_", 1)[0]
+                                          if (ORIG / f.name.rsplit("_wall_", 1)[0]).exists()
+                                          else RUN / f.name.rsplit("_wall_", 1)[0]).stat().st_mtime]
+    if stale:
+        raise SystemExit("1 mm metrics: wall export missing or older than its run: " + ", ".join(stale) +
+                         "; run study5/phase0/export_wall_1mm.py with pvbatch")
 
-        out += ["", "Inlet pressure, heartbeats 2 and 3 only (t > 0.857 s):", "",
-                "| Run | Max inlet pressure [Pa] | Cycle-mean inlet pressure [Pa] | Max difference to reference [Pa] |",
-                "|---|---|---|---|"]
-        pr = series(REF_1MM, "pInlet")
-        pr = pr[pr[:, 0] > T]
-        for lab, d in runs:
-            p = series(d, "pInlet")
-            p = p[p[:, 0] > T]
-            if p[0, 0] > pr[0, 0] + 1e-3 or p[-1, 0] < pr[-1, 0] - 1e-3:
-                raise SystemExit(f"{d.name}: inlet pressure does not cover beats 2 and 3")
-            diff = np.max(np.abs(np.interp(pr[:, 0], p[:, 0], p[:, 1]) - pr[:, 1])) * RHO
-            mean = np.trapezoid(p[:, 1], p[:, 0]) / (p[-1, 0] - p[0, 0]) * RHO
-            out.append(f"| {lab} | {np.max(np.abs(p[:, 1])) * RHO:.1f} | {mean:.2f} | {diff:.1f} |")
+    ext = {lab: wss_extremes(d) for lab, d in runs}
+    ref = ext["reference (pred. on, Co 0.25)"]
+    phases = [0.857 + p for p in (0.0979, 0.1469, 0.2449, 0.2938, 0.3673, 0.3918, 0.6000)]
+    phases = [min(ref, key=lambda t: abs(t - p)) for p in phases]
+    out += ["", "## 1 mm direct 1 -> 2 mm step: wall-shear extremes over the heartbeat (beat 2)", "",
+            "Most negative (forward) and most positive (reversed) wall shear x-component [Pa] at write times.",
+            "Peak systole is at about 1.004 s; the dicrotic notch at about 1.224 s.", "",
+            "| Run | " + " | ".join(f"{t:.4f}" for t in phases) + " |",
+            "|---|" + "---|" * len(phases)]
+    for lab, _ in runs:
+        out.append(f"| {lab} | " + " | ".join(f"{ext[lab][t][0]:.3f} / {ext[lab][t][1]:.3f}" for t in phases) + " |")
 
-        need = [RUN / "_wall" / f"{d.name}_wall_{t}.csv" for _, d in runs for t in ("mean", "peak")]
-        if any(not f.exists() for f in need):
-            raise SystemExit("1 mm metrics: wall export missing; run study5/phase0/export_wall_1mm.py with pvbatch")
-        if True:
-            out += ["", "## 1 mm study metrics (scripts/analyze.py definitions)", "",
-                    "| Run | Backflow length at peak [mm] | OSI > 0.1 length [mm] | Max OSI | TAWSS recipient [Pa] | RRT recipient [1/Pa] | Max RRT [1/Pa] |",
-                    "|---|---|---|---|---|---|---|"]
-            more = [("Study 3 sutured, original run", ORIG / "step5_real_D2-2.0mm"),
-                    ("Study 3 sutured, pred. off, Co 1", RUN / "reg_step5_real_D2-2.0mm_nomp")]
-            for lab, d in runs + more:
-                m = metrics_1mm(d)
-                out.append(f"| {lab} | {m['recirc_mm']:.2f} | {m['osi_len_mm']:.2f} | {m['max_osi']:.3f} | "
-                           f"{m['tawss_recipient']:.3f} | {m['rrt_recipient']:.2f} | {m['max_rrt']:.1f} |")
+    out += ["", "Inlet pressure, heartbeats 2 and 3 only (t > 0.857 s):", "",
+            "| Run | Max inlet pressure [Pa] | Cycle-mean inlet pressure [Pa] | Max difference to reference [Pa] |",
+            "|---|---|---|---|"]
+    pr = series(REF_1MM, "pInlet")
+    pr = pr[pr[:, 0] > T]
+    for lab, d in runs:
+        p = series(d, "pInlet")
+        p = p[p[:, 0] > T]
+        if p[0, 0] > pr[0, 0] + 1e-3 or p[-1, 0] < pr[-1, 0] - 1e-3:
+            raise SystemExit(f"{d.name}: inlet pressure does not cover beats 2 and 3")
+        diff = np.max(np.abs(np.interp(pr[:, 0], p[:, 0], p[:, 1]) - pr[:, 1])) * RHO
+        mean = np.trapezoid(p[:, 1], p[:, 0]) / (p[-1, 0] - p[0, 0]) * RHO
+        out.append(f"| {lab} | {np.max(np.abs(p[:, 1])) * RHO:.1f} | {mean:.2f} | {diff:.1f} |")
+
+    out += ["", "## 1 mm study metrics (scripts/analyze.py definitions)", "",
+            "Max RRT is listed for completeness only: it depends on how close a cell centre lies to the",
+            "point where the mean wall shear changes sign, not on the flow.", "",
+            "| Run | Backflow length at peak [mm] | OSI > 0.1 length [mm] | Max OSI | TAWSS recipient [Pa] | RRT recipient [1/Pa] | Max RRT [1/Pa] |",
+            "|---|---|---|---|---|---|---|"]
+    for lab, d in runs + sutured_runs:
+        m = metrics_1mm(d)
+        out.append(f"| {lab} | {m['recirc_mm']:.2f} | {m['osi_len_mm']:.2f} | {m['max_osi']:.3f} | "
+                   f"{m['tawss_recipient']:.3f} | {m['rrt_recipient']:.2f} | {m['max_rrt']:.1f} |")
 
     (HERE / "RESULTS_DATA.md").write_text("\n".join(out) + "\n")
     print("\n".join(out))

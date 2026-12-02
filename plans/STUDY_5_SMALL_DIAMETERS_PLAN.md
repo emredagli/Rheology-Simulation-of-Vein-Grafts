@@ -2,7 +2,7 @@
 
 > **Status:** draft for review by Emre Dağlı and Ahmet Biçer (2 December 2026). Phase 0
 > (numerics at 0.1 mm) has been run; Phase 0b, Series A and Series B have not.
-> Revised the same day after two review rounds by four other AI models (Claude Fable 5.2,
+> Revised the same day after three review rounds by four other AI models (Claude Fable 5.2,
 > Codex GPT-6.2-Sol, Ergo 1.0, GLM 5). Branch: `study-05-diameter-range`.
 
 **Related documents:**
@@ -61,7 +61,7 @@ diameter itself:
 
 | Number | Meaning | 1 mm, Studies 1 to 4 | 0.1 mm, perforator pulse (section 5) |
 |---|---|---|---|
-| Re_peak = ρ·U·D/μ | inertia vs viscosity: how strongly the jet keeps going after a step | 44 | 0.33 |
+| Re_peak = ρ·U·D/μ | inertia vs viscosity: how strongly the jet keeps going after a step | 44 | 0.42 |
 | Womersley α = (D/2)·√(ωρ/μ) | how much the pulse shapes the velocity profile | 0.75 | 0.075 |
 | D2/D1, D3/D1, L/D1, taper angle | the geometry | | |
 
@@ -69,7 +69,7 @@ Consequences:
 
 - **Below about 0.3 mm the flow is almost "creeping" (Stokes) flow.** It has hardly any
   inertia, so the jet behind a suture line does not shoot far and the disturbed zones are
-  much shorter than at 1 mm. Between 0.3 and 0.9 mm (Re_peak about 2 to 16) inertia still
+  much shorter than at 1 mm. Between 0.3 and 0.9 mm (Re_peak about 3 to 20) inertia still
   matters: at Re 5 a backflow bubble is already 40 % longer than in creeping flow [R1].
 - **Three lengths must be kept apart.**
   - The **backflow (reattachment) length** behind a sudden step. In creeping flow it does
@@ -88,7 +88,7 @@ Consequences:
   fixed in advance: Series A is fitted with both `h·(a + b·Re_peak)` and a form with a
   diameter-scaled floor, `a·D_down + b·Re_peak·h`.
 - **"6·(D3 − D1)" is only the Studies 1 to 4 value.** With the perforator pulse it is
-  0.14·Re_peak, about 2.7·(D3 − D1) at 1 mm and 0.8·(D3 − D1) at 0.5 mm.
+  0.14·Re_peak, about 3.4·(D3 − D1) at 1 mm and 1.0·(D3 − D1) at 0.5 mm.
 - **D3 = √(D1·D2) may stop mattering.** In the inertial regime each suture line contributes
   about Re_local·h, and Re falls behind the first step, so the geometric mean minimises the
   total. In creeping flow each line contributes about a·h, and h1 + h2 = (D2 − D1)/2 is the
@@ -185,12 +185,12 @@ diameter ratios**, not on the diameter itself. So the study has two series:
 
 **Series A: controlled Reynolds sweep.** Everything fixed except the flow:
 - D1 = 1 mm, period 0.857 s, μ = 3.5 mPa·s, one waveform (the perforator pulse of section 5,
-  peak/mean 2.05), the Studies 1 to 4 solver setting with the viscous limit (all Series A
-  meshes are non-sutured), geometry in units of D1.
+  peak/mean 2.63), the Studies 1 to 4 solver setting with the viscous limit (all Series A
+  meshes are non-sutured; provisional until Phase 0b step 2 passes), geometry in units of D1.
 - Only the flow is scaled (the existing `FLOW_FACTOR` mechanism of `make_cases.py`), so only
   Re changes; α stays 0.75.
-- Re_peak = **0.33, 1, 3, 10.15, 19 and 44**. 19 is the unscaled 1 mm flow with the
-  perforator pulse; 0.33 and 10.15 are the Re_peak values of the 0.1 mm and 0.7 mm cases of
+- Re_peak = **0.42, 1, 3, 13, 24 and 44**. 24 is the unscaled 1 mm flow with the
+  perforator pulse; 0.42 and 13 are the Re_peak values of the 0.1 mm and 0.7 mm cases of
   Series B (see below). The existing Studies 1 to 4 cases at Re 44 and 88 used another
   waveform and stay as historical context only.
 
@@ -203,11 +203,12 @@ the clinical question ("what happens at 0.3 mm?"). Each case is placed on the Re
 Series A.
 
 **The link between the two series is tested, not assumed.** Two "twin" pairs have the same
-Re_peak, geometry, waveform and solver setting but a different α and size: Re 0.33 (1 mm in
-Series A against 0.1 mm in Series B) and Re 10.15 (1 mm against 0.7 mm). Wall shear is
-compared in dimensionless form (divided by μU/D), lengths in units of D1. Agreement shows
-that α does not matter at these two points for the perforator pulse, for the step and graft
-geometries; between the points it is an interpolation. The low-Re twin also checks the whole
+Re_peak, geometry, waveform and solver setting but a different α and size: Re 0.42 (1 mm in
+Series A against 0.1 mm in Series B) and Re 13 (1 mm against 0.7 mm). Each twin pair
+compares the direct sudden step and a graft of the same length (3·D1 at Re 0.42). Wall shear
+is compared in dimensionless form (divided by μU/D), lengths in units of D1. Agreement shows
+that α does not matter at these two points, for the perforator pulse and these geometries;
+the two points do not prove it between them. The low-Re twin also checks the whole
 scaled pipeline (generator, inlet, analysis) end to end.
 
 ## 5. Inflow Q(t) for each diameter
@@ -223,11 +224,13 @@ scaled pipeline (generator, inlet, analysis) end to end.
 - **Our 1 mm anchor is plausible but not measured.** Murray scaling of our 1 mm flow
   (0.024 mL/s) to 1.65 mm gives about 6.5 mL/min. For ALT and SCIP perforators of 1.65 mm,
   Kehrer 2020 [B10] reports peak systolic velocity (PSV) 17.0 cm/s, end-diastolic velocity
-  5.0 cm/s and forward flow throughout diastole, but no volume flow. **Our estimate:** PSV is
-  the centreline velocity at peak; with a time-averaged peak/mean of about 2 the time-averaged
-  centreline velocity is about 8.5 cm/s, the cross-section mean of a Poiseuille profile is
-  half of that (4.25 cm/s), and Q = 0.0214 cm² × 4.25 cm/s × 60 s/min ≈ 5.5 mL/min. The
-  peak/mean of 2 is itself an assumption about the waveform shape. In rat femoral anastomoses
+  5.0 cm/s (resistance index RI 0.70) and forward flow throughout diastole, but no volume
+  flow. **Our estimate:** PSV is the centreline velocity at peak. Our carotid shape matches
+  RI 0.70 at peak/mean 2.63 (see the perforator scenario), so the time-averaged centreline
+  velocity is about 6.5 cm/s, the cross-section mean of a Poiseuille profile is half of that
+  (3.2 cm/s), and Q = 0.0214 cm² × 3.2 cm/s × 60 s/min ≈ 4.2 mL/min. This assumes the
+  velocity ratio equals the flow ratio (quasi-steady profile) and the carotid shape. Murray
+  scaling of our anchor (6.5 mL/min) is within a factor of about 1.5 of this. In rat femoral anastomoses
   of 0.6 to 1.2 mm a flow above 0.3 mL/min predicts patency (Shaughness 2017 [B13]).
 - **Flow versus diameter:** Q ∝ D^n with n = 3.01 in rat cremaster arterioles of 6 to 108 µm
   (Mayrovitz and Roy 1983 [B3]) and n = 2.76 ± 0.16 in human retinal arteries of 39 to
@@ -238,7 +241,8 @@ scaled pipeline (generator, inlet, analysis) end to end.
   Gaehtgens 1995 [B6]). So the real flow at 0.1 mm is more likely above the base case than
   below it.
 - **How pulsatile the flow is depends on the vessel bed.**
-  - Flap perforators of about 1.65 mm: peak/mean about 2 (our estimate from [B10]).
+  - Flap perforators of about 1.65 mm: RI 0.70, which our waveform reproduces at peak/mean
+    2.63 (our estimate from [B10]).
   - Digital arteries of about 1 mm: peak systolic 21 to 30 cm/s against a time-averaged
     mean of 5.7 to 9.7 cm/s, so peak/mean about 3 to 5 (Billig 2024 [B11]). The Studies 1 to 4
     pulse (peak/mean 4.75) is close to this.
@@ -248,8 +252,8 @@ scaled pipeline (generator, inlet, analysis) end to end.
   - No study shows backflow at ≤ 1 mm.
 - **The vessel bed also changes the mean flow.** Digital arteries carry more than our 1 mm
   anchor (1.44 mL/min): medians of 2.8 and 3.6 mL/min in uninjured digital arteries
-  (Osterloh 2026 [B14]), and 11 to 19 mL/min in Billig 2024 [B11] (its abstract gives
-  inconsistent diameters, so this value is not verified). Emre noted earlier that the donor's
+  (Osterloh 2026 [B14]). Billig 2024 [B11] reports 11 to 19 mL/min, but its abstract gives
+  inconsistent diameters, so this value is not used. Emre noted earlier that the donor's
   location changes Q(t); the data agree. Section 11 lists this as the main uncertainty.
 
 ### Proposed model
@@ -264,15 +268,17 @@ Waveform: the carotid shape f(t) of Studies 1 to 4 (cycle mean 1, Holdsworth 199
 used in two scenarios at the same mean flow, both reported as results:
 
 > **Q(t) = Q̄(D) · [1 + s · (f(t) − 1)]**
-> - **Perforator scenario** (main case, flap surgery): s = 0.279, peak/mean **2.05** at every
->   diameter (the perforator estimate above).
+> - **Perforator scenario** (main case, flap surgery): s = 0.434, peak/mean **2.63** at every
+>   diameter. This reproduces the end-diastolic to peak-systolic velocity ratio measured in
+>   perforators (RI 0.70, Kehrer 2020 [B10]).
 > - **High-pulsatility scenario** (digital-like, fingertip replantation): s = 1, peak/mean
 >   **4.75**, the Studies 1 to 4 pulse. It changes only the pulse, not the mean flow, so for
 >   real digital arteries, which carry more flow, its Re_peak is a lower estimate.
 > - **Steady flow** (s = 0) as the lower bound of pulsatility.
 
-Because the final results are given against Re_peak (section 9), a vessel with more flow than
-modelled is read off at its own, higher Re_peak; the existing full-pulse cases reach Re 88.
+The final results are given against Re_peak (section 9). A vessel with more flow than
+modelled can be read off at its own Re_peak only within the simulated range of waveform,
+geometry and Re; outside it the result is an extrapolation.
 
 An earlier draft let the pulse amplitude fall with diameter (M(D) = 1.3·√D). It was dropped:
 it did not pass through either of its two data points at their real diameters, and the
@@ -282,19 +288,19 @@ Resulting values (n = 2.76, 70 bpm; Re_peak for both scenarios):
 
 | D1 | Q̄ [µL/min] | Re_mean | Re_peak perforator | Re_peak high-pulsatility | α | Wall shear (Poiseuille) [Pa] | 0.14·Re_peak, perforator |
 |---|---|---|---|---|---|---|---|
-| 1.0 mm | 1440 | 9.3 | 19 | 44 | 0.75 | 0.86 | 2.7 |
-| 0.9 mm | 1077 | 7.7 | 15.8 | 36.6 | 0.67 | 0.88 | 2.2 |
-| 0.8 mm | 778 | 6.3 | 12.9 | 29.8 | 0.60 | 0.91 | 1.8 |
-| 0.7 mm | 538 | 5.0 | 10.2 | 23.5 | 0.52 | 0.94 | 1.4 |
-| 0.6 mm | 352 | 3.8 | 7.7 | 17.9 | 0.45 | 0.97 | 1.1 |
-| 0.5 mm | 213 | 2.7 | 5.6 | 13.0 | 0.37 | 1.02 | 0.8 |
-| 0.4 mm | 115 | 1.9 | 3.8 | 8.8 | 0.30 | 1.07 | 0.5 |
-| 0.3 mm | 52 | 1.1 | 2.3 | 5.3 | 0.22 | 1.15 | 0.3 |
-| 0.2 mm | 17 | 0.55 | 1.1 | 2.6 | 0.15 | 1.27 | 0.16 |
-| 0.1 mm | 2.5 | 0.16 | 0.33 | 0.76 | 0.075 | 1.49 | 0.05 |
+| 1.0 mm | 1440 | 9.3 | 24.4 | 44 | 0.75 | 0.86 | 3.4 |
+| 0.9 mm | 1077 | 7.7 | 20.3 | 36.6 | 0.67 | 0.88 | 2.8 |
+| 0.8 mm | 778 | 6.3 | 16.5 | 29.8 | 0.60 | 0.91 | 2.3 |
+| 0.7 mm | 538 | 5.0 | 13.0 | 23.5 | 0.52 | 0.94 | 1.8 |
+| 0.6 mm | 352 | 3.8 | 9.9 | 17.9 | 0.45 | 0.97 | 1.4 |
+| 0.5 mm | 213 | 2.7 | 7.2 | 13.0 | 0.37 | 1.02 | 1.0 |
+| 0.4 mm | 115 | 1.9 | 4.9 | 8.8 | 0.30 | 1.07 | 0.7 |
+| 0.3 mm | 52 | 1.1 | 2.9 | 5.3 | 0.22 | 1.15 | 0.4 |
+| 0.2 mm | 17 | 0.55 | 1.4 | 2.6 | 0.15 | 1.27 | 0.2 |
+| 0.1 mm | 2.5 | 0.16 | 0.42 | 0.76 | 0.075 | 1.49 | 0.06 |
 
-At 0.1 mm the flow is 4.6 µL/min with n = 2.5 (Re_peak 0.60 perforator) and 1.4 µL/min with
-n = 3 (Re_peak 0.19). The final table of Study 5 is given against Re_peak, with the diameter
+At 0.1 mm the flow is 4.6 µL/min with n = 2.5 (Re_peak 0.77 perforator) and 1.4 µL/min with
+n = 3 (Re_peak 0.24). The final table of Study 5 is given against Re_peak, with the diameter
 range per row for the three n values, so a surgeon with a measured flow can use it directly.
 
 Inlet profile: parabolic (instantaneous Poiseuille) as before; for α ≤ 0.75 a Womersley
@@ -340,63 +346,80 @@ peak flow and within 1.5 % between 0.05 and 0.3 s (Courant 0.25), not within 1 %
 **Tolerance**, fixed now so that it is not fitted to the results: lengths (backflow,
 recovery, OSI > 0.1, mean reattachment point) within 5 % or one cell, whichever is larger;
 TAWSS within 5 %. Max RRT is not used: it is infinite where the mean wall shear changes sign,
-so it only measures how close a cell centre lies to that point. Instead the wall length with
-RRT above 50 1/Pa is reported.
+so it only measures how close a cell centre lies to that point.
 
-**Solver setting by mesh type** (question Q9):
+**Solver setting by mesh type** (question Q9; provisional until step 2 passes, because the
+straight tube is the only non-sutured geometry run at 0.1 mm so far):
 - non-sutured meshes (sudden step, graft, 7° taper; all of Series A): the Studies 1 to 4
-  setting with the viscous limit, at every diameter. It is stable and accurate on the
-  straight 0.1 mm mesh; its cost there is about 6 CPU-h for a step case and about 40 CPU-h
-  for a taper case at 0.1 mm, well under 1 CPU-h from 0.5 mm up (estimates from the measured
-  1 mm run times);
+  setting with the viscous limit `maxDeltaT = min(1 ms, 3.5·(Δr·D1)²/ν)`, at every diameter
+  and for every case (today `make_cases.py` sets the limit only for tapers). Stable and
+  accurate on the straight 0.1 mm mesh. Estimated cost (from the measured 1 mm run times,
+  one core per case): a step or graft case about 6 CPU-h at 0.1 mm and 0.25 CPU-h at 0.5 mm;
+  a taper case about 40 CPU-h at 0.1 mm, 1.7 at 0.5 mm, 0.5 at 0.9 mm. The 0.1 mm tapers are
+  started first. If the taper oscillates in step 2, it moves to the sutured class;
 - sutured meshes: the momentum predictor off, qualified at every diameter, 1 mm included.
 
 Steps:
 
 1. **Scale with `scale <D1>`:** build every geometry at D1 = 1 mm as today and set
-   `scale <D1 in mm>;` in `blockMeshDict`, so the geometry is exactly similar. `scripts/analyze.py`
-   reads the geometry from the header comments of `blockMeshDict`, so the header must state
-   physical lengths (or the shared reader applies the scale exactly once). Only `R0`, `Qmean`
-   and the pulse amplitude in `scripts/case_template/0/U` depend on D1. Scale the inlet profile
-   to the target flow; make every text replacement in the generator fail loudly if it finds
-   nothing. Check the first 0.1 mm case end to end: inlet diameter, step position, wall mask,
-   recipient sampling window.
+   `scale <D1 in mm>;` in `blockMeshDict`, so the geometry is exactly similar. D1-dependent
+   values: `R0`, `Qmean` and the pulse amplitude in `scripts/case_template/0/U`, and the
+   viscous `maxDeltaT` above. The `blockMeshDict` header stays in 1 mm units; the analysis
+   divides the exported coordinates by D1 once (in `analyze.load()`) and multiplies the
+   reported lengths by D1, so the existing millimetre windows of `analyze.py` and
+   `verify_length_rule.py` keep working. Also make these case parameters instead of
+   constants: `Q_MEAN`, the ratio `D2/1.0` and the labels in `analyze.py`, and
+   `PEAK_OVER_MEAN = 4.75` in `verify_length_rule.py` (with the perforator pulse it would
+   overstate Re_peak 2.3 times). Scale the inlet profile to the target flow; make every text
+   replacement in the generator fail loudly if it finds nothing. End-to-end test: a 0.5 mm
+   case scaled from a 1 mm case at the same Re must reproduce its dimensionless metrics;
+   check inlet diameter, step position, wall mask and recipient sampling window.
 2. **Non-sutured setting at 0.1 mm:** one sudden step and one 7° taper with the Studies 1 to 4
    setting and the viscous limit (stability and cost). No step or taper case has been run at
    0.1 mm yet.
 3. **Time step at 1 mm:** one more refinement level on `step1_direct_D2-2.0mm` (Courant 0.0625
    and `maxDeltaT` 2.5e-4 s) for the predictor-on setting, and the errors against the
-   extrapolated value; a further level if the trend does not support an extrapolation. Write
-   a field exactly at peak flow.
+   extrapolated value; a further level if the trend does not support an extrapolation. On the
+   same case, the predictor-off setting with `maxDeltaT` T/4000, with and without
+   `nCorrectors 4`, judged against that extrapolated value (the only independent check of the
+   sutured setting at Re 24 to 44). The same checks on one sharp graft (the Series A sentinel
+   geometry at Re 1). Write a field exactly at peak flow.
 4. **Sutured setting:** the momentum predictor off with a `maxDeltaT` that follows the waveform
-   (T/4000), with and without `nCorrectors 4`, on the sutured 1 mm and 0.1 mm cases, each at
-   two time steps. Absolute reference for the 0.1 mm case: steady solutions, converged this
-   time, at the flow rates of t = 0.10, 0.13, 0.157 and 0.21 s (quasi-steady at α = 0.075).
-   Where both settings meet, one case is run with both.
+   (T/4000), with and without `nCorrectors 4`, on the sutured 1 mm case at three time-step
+   levels and the sutured 0.1 mm case at two. Absolute reference for the 0.1 mm case: steady
+   solutions, converged this time, at the flow rates of t = 0.10, 0.13, 0.157 and 0.21 s
+   (quasi-steady at α = 0.075). Cases run with both settings: `step1_direct_D2-2.0mm` (step 3)
+   and the 0.1 mm sudden step (step 2).
 5. **Whole-heartbeat check at 0.1 mm:** straight tube with the perforator and the
    high-pulsatility pulse, error against Poiseuille at every step over a full heartbeat;
    successive heartbeats compared before cycle averages are used.
-6. **Mesh convergence:** cells halved in both directions, once with the refined time step and
-   once with the coarse one, at Re_peak 0.33, 3 and 19, on the sudden step and on the sutured
-   case. At Re 3 both the standard and the refined step mesh of step 7 are run, so a mesh
+6. **Mesh convergence:** cells halved in both directions at Re_peak 0.42, 3 and 24, on the
+   sudden step and on the sutured case. To separate mesh and time-step error: for the sutured
+   (predictor-off) case the fine mesh is also run with the coarse time step; for the
+   non-sutured case the coarse mesh is run with the fine time step instead (the other way
+   round would raise ν·Δt/Δr² to about 15). At Re 3 both the standard and the refined step mesh of step 7 are run, so a mesh
    change inside the Re sweep is visible.
 7. **Low-Re sudden step against a benchmark:** steady 1:2 and 1:1.5 expansions at Re 0.5, 1,
    2 and 5 (mean velocity, D1) against Oliveira 1998 Table 3 [R1] (x_R/h = 0.529, 0.549, 0.592,
    0.746 for ratio 2; 0.603, 0.615, 0.642, 0.736 for ratio 1.5; the table has no 1:1.41
    value). For Re_peak ≤ 3 refine the axial cells near the step to about h/20; the current
    0.08·D1 gives only 1.5 to 3 cells over the creeping-flow bubble. The same measurement code
-   (backflow and recovery length, scaled with D1) is used later in Series A and B.
+   (backflow and recovery length, scaled with D1) is used later in Series A and B. The
+   recovery length is measured after the last suture line into the recipient for every case,
+   also behind short grafts (today `verify_length_rule.py` skips a suture line with less than
+   4 mm of vessel upstream); where the graft is too short for developed inflow it is marked
+   "inflow not developed".
 8. **Recheck the sutured cases of Studies 3 and 4** with the qualified sutured setting. Start
    with the three cases behind the published conclusions (`step5_real_D2-2.0mm`,
    `step5_real_graft_D2-2.0mm_L5mm`, `step5_real_D2-1.5mm`) and extend to all 14 sutured cases
    only if they move. If the published numbers change, add a short correction note to Study 3
    and Study 4 and to the README (decision D8, section 14); old results are not deleted.
-9. **Solver tolerances:** at Re 0.33 and D1 = 1 mm the pressure scale is about 4e-4 m²/s², so
+9. **Solver tolerances:** at Re 0.42 and D1 = 1 mm the pressure scale is about 4e-4 m²/s², so
    the absolute pressure tolerance (1e-6) is scaled with the flow.
 
 ### Phase 1: Series A, controlled Re sweep
 
-D1 = 1 mm, perforator pulse, flow scaled, Re_peak 0.33, 1, 3, 10.15, 19 and 44 (section 4),
+D1 = 1 mm, perforator pulse, flow scaled, Re_peak 0.42, 1, 3, 13, 24 and 44 (section 4),
 non-sutured solver setting.
 
 Per Re:
@@ -408,13 +431,15 @@ Per Re:
   - Re ≤ 3: one realistic length, 3·D1 (the predicted L_min is below one diameter there); at
     Re 1 also the predicted L_min and a long control, as a sentinel that tests the low-Re
     length prediction,
-- graft diameter: D3 = 1.3, 1.41 and 1.55 at Re 1 and Re 10.15, all at the same long length
-  (beyond the interaction of the two suture lines). Ranking by the recovery length, then the
+- graft diameter: D3 = 1.3 and 1.55 at Re 1 and Re 13, at the length of the long control of
+  that Re (beyond the interaction of the two suture lines), compared with the long control
+  (D3 = 1.41). Ranking by the recovery length, then the
   backflow length; candidates within the tolerance count as tied, and the result is reported
   as a range of good diameters. The claim is limited to these two Re values and D2/D1 = 2.
 
 Output: backflow and recovery length against Re, the corrected length rule (both fit forms
-of section 2), the D3 ranking at two Re values, and the two twin comparisons with Series B.
+of section 2), the D3 ranking at two Re values, and the two twin comparisons with Series B
+(at Re 0.42 the graft twin uses 3·D1 in both series).
 
 ### Phase 2: Series B, realistic diameters
 
@@ -430,7 +455,7 @@ study:
 | 3 | sutured graft, L = max(corrected L_min, about 1.9·D1) | does the graft still help? |
 
 The 1 mm anchor needs three of these cases in addition to Series A (7° taper, sutured direct,
-sutured graft); the step and graft cases at 1 mm are the Series A point Re 19.
+sutured graft); the step and graft cases at 1 mm are the Series A point Re 24.
 
 The suture zones alone take about 1.9·D1 of graft length (`make_cases.py`), so a sutured
 graft cannot be shorter than that; where the rule gives less, the shortest sewable graft is
@@ -465,29 +490,39 @@ pair at 0.9 mm, and a video.
 | Phase | Cases | Estimated run time (10 cores) |
 |---|---|---|
 | 0 numerics | 23 (done) | 1 day (done) |
-| 0b qualification | about 30 (scaling check 1, non-sutured 0.1 mm 2, 1 mm time step 2, sutured setting about 8 plus 4 steady, tube 2, mesh about 8, benchmark 8 steady, Studies 3 and 4 recheck 3 to 14) | 2 to 3 days |
-| A Re sweep | 6 Re × 2 steps + 3 Re × 4 grafts + 3 Re × 1 graft + 2 sentinel + 6 D3 cases = 35 | about 1 day |
+| 0b qualification | 42 to 53, see below | 3 to 4 days (the 0.1 mm taper alone about 40 h on one core) |
+| A Re sweep | 6 Re × 2 steps + 3 Re × 4 grafts + 3 Re × 1 graft + 2 sentinel + 4 D3 cases = 33 | about 1 day |
 | B realistic, perforator | 9 × 5 = 45, plus 3 cases at 1 mm | about 2 days (sutured cases dominate) |
 | B realistic, high-pulsatility | 3 × 5 = 15 | about 1 day |
-| Sensitivity | n = 2.5 and n = 3 at 0.1 and 0.5 mm (8), μ = 2.7 at 0.1 mm (2), steady at 0.5 mm (2) = 12 | a few hours |
+| Sensitivity | n = 2.5 and n = 3 at 0.1 and 0.5 mm (8), μ = 2.7 at 0.1 mm (2), steady at 0.5 mm (2) = 12 | about 1.5 days (the 0.1 mm cases take about 6 CPU-h each) |
 | Gated | elastic (1 + rigid twin), Carreau (2), video | only if needed |
-| **New cases** | **about 140** | **about 7 to 8 days of machine time** |
+| **New cases** | **about 150 to 160** | **about 9 to 10 days of machine time** |
 
-Most cases (steps, grafts) take minutes at 0.5 mm and above; the taper cases at 0.1 to
-0.3 mm (viscous limit) and the sutured cases take hours.
+Phase 0b cases per step: scaling check 1; non-sutured at 0.1 mm 2; time step at 1 mm 2
+(predictor on) + 2 (predictor off) + 2 (graft); sutured setting 2 × 3 at 1 mm + 2 × 2 at
+0.1 mm + 4 steady; whole-heartbeat tube 2; mesh about 8; benchmark 8 steady; Studies 3 and 4
+recheck 3 (up to 14). Total about 42, or 53 with the full recheck; Phase 0 cases are not reused.
+
+Step and graft cases take minutes at 0.5 mm and above; the taper cases at 0.1 to 0.3 mm
+(viscous limit) and the sutured cases take hours.
 
 ## 9. Outcome and how we judge the formulas
 
 **Metrics.** The Studies 1 to 4 metrics (backflow length at peak flow, OSI > 0.1 length,
-TAWSS, RRT in the recipient, the wall length with RRT above 50 1/Pa), plus the **recovery
-length** of Study 1 (largest value per case), which stays non-zero at every Re. Lengths are
-also given in units of D1. No new metric is added unless it is first tested on the existing
+TAWSS and RRT in the recipient), plus the **recovery length** of Study 1 after the last suture
+line, which stays non-zero at every Re. Lengths are given in units of D1 and in µm. An
+absolute RRT threshold is not used to compare diameters: at equal Re the developed-flow RRT
+of a 0.1 mm vessel is 100 times lower than that of a 1 mm vessel. No new metric is added unless it is first tested on the existing
 1 mm wall data and grows with the diameter mismatch and ranks a direct joint above a graft,
 as the Studies 1 to 4 conclusions do (a low-TAWSS length was tried and failed this test).
 
-**When is no graft needed?** When the direct joint's backflow length is within one cell of the
-creeping-flow value for its diameter ratio (from the Phase 0b benchmark) **and** its
-OSI > 0.1 length is zero.
+**When is no graft needed?** For a sudden step: when the direct joint's backflow length is at
+most 15 % above the creeping-flow value for its diameter ratio (from the Phase 0b benchmark)
+**and** its OSI > 0.1 length is below 0.1·D1, each with one cell as the resolution floor. Zero
+backflow passes. For tapered and sutured direct joints: when their matched graft brings no
+material improvement in backflow, OSI > 0.1 and recovery length. The 15 % and 0.1·D1
+thresholds are a clinical choice (Q10). The lengths themselves are always printed next to
+the yes or no.
 
 For each formula, Study 5 reports one of:
 
@@ -526,8 +561,8 @@ Outline only; Study 6 gets its own plan and literature check.
   measurements in other vessel beds and species. Series A is designed so the main result
   (the formulas against Re) does not depend on it. Series B is bracketed with n = 2.5 to 3
   and with the perforator, high-pulsatility and steady scenarios.
-- **The donor's location changes the flow** at the same diameter: digital arteries carry 2 to
-  13 times our 1 mm anchor in the cited studies, and pulsatility differs too. A surgeon can
+- **The donor's location changes the flow** at the same diameter: uninjured digital arteries
+  carry about 2 to 2.5 times our 1 mm anchor (Osterloh 2026), and pulsatility differs too. A surgeon can
   still use the result through Re_peak, which can be estimated from a measured flow.
 - **The suture geometry at 0.1 to 0.3 mm is not measured.** The Study 3 shape comes from OCT
   of one 0.5 mm mouse artery.
@@ -623,7 +658,7 @@ fairly sure of; say so if one of them looks wrong.
 | # | Assumption | Why | Asked? |
 |---|---|---|---|
 | A4 | The 1 mm mean flow of Studies 1 to 4 (0.024 mL/s) stays the anchor, and smaller vessels follow **Q̄ ∝ D^2.76**, bracketed by D^2.5 and D^3. | Murray scaling of this anchor is consistent with our estimate for perforators of 1.65 mm [B10]; 2.76 is the only human small-vessel exponent found [B4]; 2.5 and 3 bracket it on both sides. | Q2 |
-| A5 | Two pulse scenarios at the same mean flow: **perforator** (peak/mean 2.05) and **high pulsatility** (peak/mean 4.75, digital-like), plus steady flow as a lower bound. | The pulse depends more on the vessel bed than on the diameter (section 5); a higher real mean flow is covered by reading the results at its Re_peak. | decided (D19) |
+| A5 | Two pulse scenarios at the same mean flow: **perforator** (peak/mean 2.63, matching the measured RI 0.70) and **high pulsatility** (peak/mean 4.75, digital-like), plus steady flow as a lower bound. | The pulse depends more on the vessel bed than on the diameter (section 5); a higher real mean flow can be read at its Re_peak only within the simulated range. | decided (D19, F8) |
 | A6 | Same **heart rate (70 bpm)** and the same carotid **shape**; **no backflow** in the inflow. | No small-artery waveform shape has been published; no study shows reverse flow at ≤ 1 mm. | no |
 | A7 | **Parabolic inlet profile** (instantaneous Poiseuille), scaled to the exact target flow. | Womersley number ≤ 0.75, so the profile is quasi-steady. | no |
 | A8 | **p = 0 at the outlet**; the donor sets the flow (no windkessel or flap resistance). | Same as Studies 1 to 4; the flow, not the pressure level, decides the disturbed zones. | no |
@@ -652,12 +687,12 @@ fairly sure of; say so if one of them looks wrong.
 | # | Assumption | Why | Asked? |
 |---|---|---|---|
 | A18 | The earlier 0.1 mm problems came from the **millimetre-fixed mesh** and a **solver oscillation** at high viscous numbers. | Both reproduced in Phase 0; the earlier settings were not saved, so this is a plausible mechanism, not a proven cause. | no |
-| A19 | Series A at **D1 = 1 mm** with the flow scaled, Re_peak **0.33, 1, 3, 10.15, 19, 44**. | One variable (Re); the values cover the Re_peak range of Series B, about 2 points per decade, and 0.33 and 10.15 double as twin points. | no |
+| A19 | Series A at **D1 = 1 mm** with the flow scaled, Re_peak **0.42, 1, 3, 13, 24, 44**. | One variable (Re); the values cover the Re_peak range of Series B, about 2 points per decade, and 0.42 and 13 double as twin points. | no |
 | A20 | A formula "**holds**" if it is within **15 % or one cell**, whichever is larger; numerical qualification within **5 % or one cell** (Phase 0b). | 15 % is about the RMS scatter of the Study 1 fit; one cell is the measurement resolution; the numerical error must be well below the physical tolerance. | no |
 | A21 | Run order **0.1, 0.5, 0.9 mm first**, then the other 6 diameters. | Catches a model error before it spreads to 45 cases. | decided |
-| A22 | Metrics: the Studies 1 to 4 metrics without max RRT, plus the recovery length and the wall length with RRT above 50 1/Pa, lengths also in units of D1. | OSI and backflow can be zero at low Re; max RRT is set by the mesh, not the flow (section 7). | no |
+| A22 | Metrics: the Studies 1 to 4 metrics without max RRT, plus the recovery length after the last suture line, lengths in units of D1 and µm. | OSI and backflow can be zero at low Re; max RRT is set by the mesh, not the flow; an absolute RRT threshold is not comparable across diameters (section 9). | no |
 | A23 | Write-up in **English**, same style as Studies 1 to 4. | Repository convention. | decided |
-| A24 | Non-sutured cases use the **Studies 1 to 4 solver setting with the viscous limit**; sutured cases a qualified predictor-off setting. | Phase 0: the first is stable and accurate on the straight 0.1 mm mesh; only the sutured mesh needs the second. | Q9 |
+| A24 | Non-sutured cases use the **Studies 1 to 4 solver setting with the viscous limit** (scaled with D1², for every case); sutured cases a qualified predictor-off setting. **Provisional** until Phase 0b step 2 runs a step and a taper at 0.1 mm. | Phase 0: the first is stable and accurate on the straight 0.1 mm mesh; only the sutured mesh is known to need the second. | Q9 |
 
 ---
 
@@ -672,11 +707,15 @@ fairly sure of; say so if one of them looks wrong.
   add a short correction note to Study 3 and Study 4 and to the README; old results are not
   deleted.
 - **D15 (review):** the 7° taper stays at every Series B diameter; graft lengths at Re ≤ 3 are
-  reduced to one (plus the sentinel at Re 1); the 1 mm anchor and the Series A point Re 19 are
+  reduced to one (plus the sentinel at Re 1); the 1 mm anchor and the Series A point Re 24 are
   one case for the step and graft; elastic, Carreau and video are gated on the pilot.
 - **Round 2 review (E1 to E21, 2 December 2026):** solver setting by mesh type (A24), fixed
   Phase 0b tolerance, no low-TAWSS metric and no max RRT, benchmark at 1:1.5 and 1:2, n
   bracketed by 2.5 and 3.
+- **Round 3 review (F1 to F12, 2 December 2026):** viscous limit scaled with D1² for every
+  non-sutured case, analysis scaled through `analyze.load()`, no absolute RRT threshold,
+  one-sided "no graft needed" rule, perforator pulse matched to the measured RI 0.70
+  (peak/mean 2.63, Re_peak 24 at 1 mm).
 
 ## 15. Questions
 
@@ -692,7 +731,7 @@ than that (n = 2.5), Murray to less (n = 3). Both brackets are run as sensitivit
 ### Q4: Should Series A (controlled Re sweep) be part of Study 5?
 
 **Context:** it is the controlled experiment that makes the result independent of the
-uncertain Q(t), and it gives the corrected length rule. About 35 cheap cases at 1 mm.
+uncertain Q(t), and it gives the corrected length rule. About 33 cheap cases at 1 mm.
 
 - [ ] Yes, Series A and Series B (Suggested)
 - [ ] Only Series B (realistic diameters)
@@ -720,7 +759,8 @@ compliance data exist below 1 mm.
 ### Q9: Which solver setting should Study 5 use?
 
 **Context:** on the straight 0.1 mm mesh the Studies 1 to 4 setting with the viscous limit is
-stable and the most accurate run of Phase 0, and affordable for non-sutured cases. On the
+stable and the most accurate run of Phase 0, and affordable for non-sutured cases (provisional:
+no step or taper has been run at 0.1 mm yet). On the
 sutured mesh it oscillates at every size tested, 1 mm included; there the momentum predictor
 off is stable, but at 1 mm it changed the Study 1 backflow length by 10 % and the OSI length
 by 20 %. Both are qualified in Phase 0b against the fixed tolerance.
@@ -728,3 +768,13 @@ by 20 %. Both are qualified in Phase 0b against the fixed tolerance.
 - [ ] By mesh type: non-sutured cases with the Studies 1 to 4 setting and the viscous limit; sutured cases with the predictor off, qualified at every diameter (Suggested)
 - [ ] Predictor off for every case, with whatever time step Phase 0b shows is needed
 - [ ] Decide after Phase 0b without a preference now
+
+### Q10: When is a graft "not needed" at small diameters?
+
+**Context:** the rule in section 9 needs two thresholds. Backflow length at most X % above the
+creeping-flow value for the diameter ratio (the smallest possible backflow behind a sharp
+step), and an OSI > 0.1 length below Y·D1. These are clinical choices; Ahmet's view would help.
+
+- [ ] X = 15 %, Y = 0.1·D1 (Suggested)
+- [ ] Stricter: X = 5 %, Y = 0 (no oscillating shear at all)
+- [ ] Ahmet proposes values from clinical experience

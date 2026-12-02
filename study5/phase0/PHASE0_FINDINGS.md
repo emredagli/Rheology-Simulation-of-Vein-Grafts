@@ -125,8 +125,8 @@ at 15.7 ms for the 30 ms runs):
 - At peak flow the wall shear along the whole wall differs by at most **0.23 %** between
   Courant 1 and 0.25, and by **0.47 %** between the transient and the steady solution. The
   steady run stopped at its 5000-iteration limit, above its residual targets.
-- Even the viscous-limited Study 3 setting oscillates here, so the earlier 0.1 mm failures
-  are explained by the oscillation, not only by the small time step.
+- Even the viscous-limited Study 3 setting oscillates here, which makes the oscillation a
+  plausible mechanism for the earlier 0.1 mm failures, not only the small time step.
 - **First physics hint (not a Study 5 result yet):** at 0.1 mm (Re_peak 0.2) the sutured
   1:2 anastomosis has **no backflow** at peak flow. At 1 mm the same geometry had 1.43 mm
   of backflow. This is what the creeping-flow theory predicts for a smooth (gathered)
@@ -198,12 +198,14 @@ original: 26,518 steps, 1.8 h).
   D1 = 1 mm as today and set `scale <D1 in mm>;` in `blockMeshDict`; that also removes the
   rounding difference above.
 - Choose the solver setting by mesh type: the Studies 1 to 4 setting with the viscous limit
-  for non-sutured cases (stable and accurate on the straight 0.1 mm mesh), and for sutured
+  for non-sutured cases (stable and accurate on the straight 0.1 mm mesh, the only non-sutured
+  geometry run at 0.1 mm so far; step, graft and taper are tested in Phase 0b), and for sutured
   cases a predictor-off setting qualified in Phase 0b (plan section 7) against a fixed
   tolerance: `maxDeltaT` tied to the waveform, `nCorrectors 4`, steady reference solutions,
   mesh refinement, and a low-Re sudden step against the Oliveira 1998 benchmark.
-- Expected cost of a sutured case at 0.1 mm: 1.2 h (Courant 1) to 4.2 h (Courant 0.25); the
-  straight and step cases take minutes.
+- Expected cost at 0.1 mm: a sutured case 1.2 h (Courant 1) to 4.2 h (Courant 0.25) with the
+  predictor off; with the viscous limit a step or graft case about 6 CPU-h and a taper case
+  about 40 CPU-h (estimates from the 1 mm run times).
 - The steady `simpleFoam` fallback agrees at peak flow (0.5 %) but was not run to convergence.
 
 ## How to reproduce
@@ -273,6 +275,9 @@ On 2 December 2026 the first version of this file was reviewed by Claude Fable 5
 - Round 2: the time error was first called a lag; it is a lead (the shear runs ahead of the
   flow). Max RRT is no longer used. "Studies 1 to 4 hold up" was narrowed to the Study 1 step
   case. The Study 3 first look was too optimistic. The causal wording was softened.
+- Round 3: the viscous limit must scale with D1² and apply to every non-sutured case; the
+  non-sutured setting is provisional until a step and a taper run at 0.1 mm; run-time
+  estimates corrected for the viscous limit.
 - "Oscillates above about 5" was the level the time step settled at, not a measured onset.
 - "134 times faster" is an extrapolation from a 5 ms run; "about 100 times" is what the data
   support.
