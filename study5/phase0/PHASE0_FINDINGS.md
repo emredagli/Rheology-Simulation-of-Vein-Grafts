@@ -2,46 +2,69 @@
 
 Part of the [Study 5 plan](../../plans/STUDY_5_SMALL_DIAMETERS_PLAN.md) (section 3 and Phase 0).
 Run on 2 December 2026, OpenFOAM v2512 in Docker, up to 10 cases in parallel on 10 cores
-(so the CPU times below are slower than a single run on an idle machine).
+(so the CPU times below are slower than a single run on an idle machine). Revised the same
+day after two review rounds by four other AI models (see "Review notes" at the end).
 
 ## Short answer
 
-1. **The cause is a numerical oscillation, not the physics.** With the solver setting of
-   Studies 1 to 4 (`pimpleFoam`, PISO mode, momentum predictor on), the flow oscillates as
-   soon as the viscous number ν·Δt/Δr² goes above about 5. At 1 mm that never happens; at
-   0.1 mm it happens at any time step the flow itself would allow. The oscillation creates
-   fake velocities up to 50 times the real ones (0.56 m/s instead of 0.01 m/s in a straight
-   tube). The adaptive time step then shrinks to follow these fake velocities. That is the
-   "10 times slower" experience; when the time step cannot follow, the run fails.
+1. **Phase 0 reproduces a plausible mechanism: a numerical oscillation, not the physics.**
+   The settings of the earlier 0.1 mm attempt were not saved, so this is not a proven cause.
+   With the solver setting of
+   Studies 1 to 4 (`pimpleFoam`, PISO mode, momentum predictor on), the straight 0.1 mm tube
+   is stable at a viscous number ν·Δt/Δr² of 3.7 and oscillates well before 39 (the exact
+   onset was not measured). At 0.1 mm the time step the flow itself allows is far beyond that.
+   The oscillation creates fake velocities up to 50 times the real ones (0.56 m/s instead of
+   0.01 m/s), and the adaptive time step shrinks to follow them. That is the "10 times
+   slower" experience; when the time step cannot follow, the run fails. The sutured mesh
+   oscillates even at 3.5, at 0.1 mm and also at 1 mm (see the Study 3 side finding), so the
+   limit depends on the mesh.
 2. **The mesh of the case generator is in absolute millimetres**, so at 0.1 mm the vessel
    radius gets only 2 cells: the wall shear is then 11 % too low. This case runs fast and
    stable but gives wrong numbers.
-3. **Fix: switch the momentum predictor off** (`momentumPredictor no;` in `PIMPLE`), keep the
-   mesh scaled to the diameter, and let only the Courant number set the time step.
-   - Straight 0.1 mm tube: wall shear within **0.1 %** of the exact Poiseuille value at peak
-     flow (Courant 0.25), stable.
-   - Sutured 0.1 to 0.2 mm anastomosis (the hardest mesh): **134 times faster** than with the
-     viscous time-step limit (1.2 h instead of about 166 h for 3 heartbeats), and the time
-     step barely matters (0.2 % difference between Courant 1 and 0.25).
-   - A steady solution at peak flow (`simpleFoam`) gives the same wall shear within 0.5 %:
-     at 0.1 mm the flow is quasi-steady (Womersley 0.075), as expected.
-4. **At 1 mm the fix changes the results a little**, so Study 5 should use one setting for
-   all cases and rerun its 1 mm reference with it (see "1 mm check").
+3. **Switching the momentum predictor off** (`momentumPredictor no;` in `PIMPLE`), with the
+   mesh scaled to the diameter and only the Courant number setting the time step, makes the
+   0.1 mm cases stable and about 100 times faster (an extrapolation from a 5 ms run).
+   - Its error follows the rate of change of the flow: small at peak flow, larger while the
+     flow rises or falls. Straight 0.1 mm tube against the exact Poiseuille value, between 0.05
+     and 0.3 s, with the damped first-draft pulse (peak/mean 1.33): 0.8 % at peak and up to
+     5.4 % at Courant 1; 0.1 % and 1.5 % at Courant 0.25. The pulses Study 5 now uses change
+     faster, so their error will be larger.
+   - Sutured 0.1 to 0.2 mm anastomosis: Courant 1 and 0.25 agree within 0.23 % at peak flow.
+     Away from the peak this was not compared.
+4. **At 1 mm the predictor-off setting is not good enough as it is.** Measured with the
+   Studies 1 to 4 metrics on the 1 → 2 mm step: backflow length 1.40 mm instead of 1.56 mm,
+   OSI > 0.1 length 1.44 instead of 1.20 mm (Courant 0.25, against a run with the predictor
+   on and Courant 0.25). Max RRT also differs (534 against 283 1/Pa), but it is not a usable
+   measure: RRT is infinite where the mean wall shear changes sign, and the maximum only
+   shows how close a cell centre lies to that point. In the slow part of
+   the heartbeat the time step is set by `maxDeltaT` (1 ms), not by the Courant number, so
+   Courant 0.25 does not help there.
+5. **The Study 1 step case holds up:** against the same predictor-on Courant 0.25 run, its
+   published metrics differ by 5 % (backflow length) or less. Studies 2 and 4 were not
+   rechecked; Study 3 is open (see the side finding).
+6. **On the straight mesh the Studies 1 to 4 setting with the viscous limit works at 0.1 mm**
+   (`tube_visc`: stable, within 0.05 % of Poiseuille). Only the sutured mesh needs another
+   setting.
+
+So the plan now chooses the solver setting by mesh type (plan Q9 and Phase 0b): the Studies
+1 to 4 setting with the viscous limit for non-sutured cases, a qualified predictor-off
+setting for sutured cases.
 
 ## What was run
 
 All cases: `study5/phase0/cases/`, generated by `make_phase0.py`; run with `run.sh`;
-analysed with `analyze_phase0.py` (raw tables in [RESULTS_DATA.md](RESULTS_DATA.md)).
-The inflow is the Study 5 base case for 0.1 mm: mean 2.5 µL/min (Q ∝ D^2.76), pulse
-amplitude M = 1.3·√D. Runs end at 0.3 s, after peak flow at 0.157 s. At 0.1 mm the
-start-up from rest lasts R²/ν ≈ 0.8 ms, so the first heartbeat is already periodic.
+analysed with `analyze_phase0.py` (raw tables in [RESULTS_DATA.md](RESULTS_DATA.md)). 23 cases
+in total; some were stopped by hand (see "How to reproduce").
+The inflow of the 0.1 mm cases is the first-draft Study 5 base case: mean 2.5 µL/min
+(Q ∝ D^2.76) and a damped pulse (peak/mean 1.33). Runs end at 0.3 s, after peak flow at
+0.157 s. At 0.1 mm the start-up from rest lasts R²/ν ≈ 0.8 ms.
 
 | Case | Geometry | Mesh | Solver setting |
 |---|---|---|---|
 | tube_absmesh | straight 0.1 mm | millimetre-fixed (2 radial cells) | Studies 1 to 4 |
 | tube_visc | straight 0.1 mm | scaled (17 radial cells) | Studies 1 to 4 + viscous limit ν·Δt/Δr² ≤ 3.5 |
 | tube_piso_co | straight 0.1 mm | scaled | Studies 1 to 4, Courant limit only |
-| tube_pimple_co | straight 0.1 mm | scaled | 3 outer correctors, Courant limit only |
+| tube_pimple_co | straight 0.1 mm | scaled | 3 outer correctors, Courant limit only (stopped) |
 | tube_r_* | straight 0.1 mm, 30 ms | scaled | six remedies, one at a time |
 | tube_nomp, tube_nomp_fine | straight 0.1 mm | scaled | momentum predictor off, Courant 1 / 0.25 |
 | sut_visc | sutured 0.1 → 0.2 mm, 5 ms | scaled | Study 3 setting + viscous limit (timing only) |
@@ -51,22 +74,33 @@ start-up from rest lasts R²/ν ≈ 0.8 ms, so the first heartbeat is already pe
 | reg_* | existing 1 mm cases | unchanged | momentum predictor off and/or Courant 0.25 |
 
 The scaled generator reproduces the existing 1 mm `blockMeshDict` files exactly when the
-scale is 1 (checked for `step1_direct_D2-2.0mm` and `step5_real_D2-2.0mm`).
+scale is 1 (checked for `step1_direct_D2-2.0mm` and `step5_real_D2-2.0mm`, not for a graft
+case). At 0.1 mm the sutured geometry is not an exact scaled copy: `real()` in
+`make_cases.py` rounds the gather length to 0.01 mm (0.07 instead of 0.0668 mm). Not checked
+in Phase 0: mesh convergence, and any sudden-step case at 0.1 mm.
 
 ## Results
 
 ### Straight 0.1 mm tube
 
-| Case | Wall shear at peak vs Poiseuille | Max error after 50 ms | Steps for 0.3 s | Stable? |
-|---|---|---|---|---|
-| tube_absmesh (2 radial cells) | −10.7 % | 10.8 % | 325 | yes, but inaccurate |
-| tube_visc (viscous limit) | −0.02 % | 0.05 % | 31,413 | yes, accurate, slow |
-| tube_piso_co (Courant only) | +4640 % | | 17,604 | **no**: fake velocities 0.56 m/s |
-| tube_pimple_co (3 outer correctors) | | | stopped | **no**: fake velocities 0.20 m/s |
-| tube_nomp (predictor off, Courant 1) | +0.8 % | 5.4 % | 448 | yes |
-| tube_nomp_fine (predictor off, Courant 0.25) | +0.1 % | 1.5 % | 1,723 | yes |
+Wall shear against the exact Poiseuille value (with each run's own inlet flow):
 
-Remedies tried on the oscillating case (30 ms runs; real peak velocity about 0.010 m/s):
+| Case | t = 0.10 s | 0.13 s | 0.157 s (peak) | 0.21 s | Max after 50 ms | Steps for 0.3 s | Stable? |
+|---|---|---|---|---|---|---|---|
+| tube_absmesh (2 radial cells) | −10.7 % | −10.6 % | −10.7 % | −10.8 % | 10.8 % | 325 | yes, but inaccurate |
+| tube_visc (viscous limit) | −0.02 % | −0.03 % | −0.02 % | −0.01 % | 0.05 % | 31,413 | yes, accurate, slow |
+| tube_piso_co (Courant only) | +2531 % | +3187 % | +4639 % | +4134 % | | 17,604 | **no** |
+| tube_nomp (predictor off, Courant 1) | +2.7 % | +5.4 % | +0.8 % | −3.2 % | 5.4 % | 448 | yes |
+| tube_nomp_fine (predictor off, Courant 0.25) | +0.75 % | +1.45 % | +0.12 % | −0.77 % | 1.5 % | 1,723 | yes |
+
+The predictor-off error is positive while the flow rises and negative while it falls: the
+wall shear runs ahead of the Poiseuille value, by about 6 ms at Courant 1 and 2 ms at Courant
+0.25 (fitted over 0.075 to 0.23 s). It shrinks with the time step. It was measured only with
+the damped pulse; a fuller pulse changes faster and would give a larger error.
+
+Remedies tried on the oscillating case (30 ms runs; real peak velocity about 0.010 m/s; the
+velocity column is the largest axial velocity in a written field: at 78.6 ms for tube_piso_co,
+at 15.7 ms for the 30 ms runs):
 
 | Remedy | Max velocity in the field | Steps for 30 ms | Result |
 |---|---|---|---|
@@ -74,94 +108,119 @@ Remedies tried on the oscillating case (30 ms runs; real peak velocity about 0.0
 | `consistent yes` (SIMPLEC) | 0.13 m/s | 523 | oscillates |
 | Euler time scheme | 0.77 m/s | 2,889 | oscillates |
 | Euler + consistent | 0.24 m/s | 842 | oscillates |
-| 4 pressure correctors | 0.0102 m/s | 88 | almost stable: Courant 1 is reached at a time step of 1e-4 s, 8 times below the real flow's, so some fake velocity remains |
-| 30 converged outer iterations | 0.0102 m/s | 56 | stable, about 13 times the CPU time |
+| 4 pressure correctors (predictor on) | 0.0102 m/s | 88 | almost stable: Courant 1 is reached at a time step of 1e-4 s, 8 times below the real flow's, so some fake velocity remains |
+| 30 outer iterations with residual control and relaxation | 0.0102 m/s | 56 | stable, about 13 times the CPU time |
 | **momentum predictor off** | **0.0101 m/s** | **56** | **stable and cheapest** |
 
 ### Sutured 0.1 → 0.2 mm direct anastomosis (Study 3 geometry, scaled)
 
 | Case | Time step | CPU for 3 heartbeats (extrapolated) | Max wall shear at peak | Inlet pressure at peak | Backflow at peak |
 |---|---|---|---|---|---|
-| sut_visc (viscous limit) | 1.8e-6 s, and still Courant 0.9 from fake velocities | about 166 h | | | |
+| sut_visc (viscous limit) | 1.8e-6 s, and still Courant 0.9 from fake velocities | about 166 h (from 5 ms) | | | |
 | sut_co, sut_co_fine, sut_co_outer3 | about 1e-6 s (fake velocities) | 150 to 230 h, stopped | | | |
-| **sut_nomp** (predictor off, Courant 1) | about 1.4e-4 s | **1.2 h** | 4.13 Pa | 51.2 Pa | none |
-| sut_nomp_fine (Courant 0.25) | about 3.5e-5 s | 4.2 h | 4.12 Pa | 51.1 Pa | none |
+| **sut_nomp** (predictor off, Courant 1) | about 1.4e-4 s | **1.2 h** (from 0.3 s) | 4.13 Pa | 51.2 Pa | none |
+| sut_nomp_fine (Courant 0.25) | about 3.5e-5 s | 4.2 h (from 0.3 s) | 4.12 Pa | 51.1 Pa | none |
 | sut_steady (peak flow, steady) | | 5 min | 4.12 Pa | 51.0 Pa | none |
 
-- The wall shear along the whole wall differs by at most **0.23 %** between Courant 1 and
-  0.25, and by **0.47 %** between the transient and the steady solution.
-- Even the viscous-limited Study 3 setting oscillates here (Courant 0.9 at Δt = 1.8e-6 s,
-  where the real flow gives about 0.02), so the earlier 0.1 mm failures are explained by
-  the oscillation, not only by the small time step.
+- At peak flow the wall shear along the whole wall differs by at most **0.23 %** between
+  Courant 1 and 0.25, and by **0.47 %** between the transient and the steady solution. The
+  steady run stopped at its 5000-iteration limit, above its residual targets.
+- Even the viscous-limited Study 3 setting oscillates here, so the earlier 0.1 mm failures
+  are explained by the oscillation, not only by the small time step.
 - **First physics hint (not a Study 5 result yet):** at 0.1 mm (Re_peak 0.2) the sutured
   1:2 anastomosis has **no backflow** at peak flow. At 1 mm the same geometry had 1.43 mm
   of backflow. This is what the creeping-flow theory predicts for a smooth (gathered)
   opening; a sudden step would still keep a small corner vortex.
 
-### 1 mm check: does the new setting change the existing results?
+### 1 mm check: does the predictor-off setting change the existing results?
 
-Wall-shear extremes over the wall at every write time of heartbeats 2 and 3, compared with
-a reference run with a 4 times smaller time step (`step1_direct_D2-2.0mm`, momentum
-predictor on, Courant 0.25):
+Four runs of the Study 1 case `step1_direct_D2-2.0mm` (1 → 2 mm step): the original run, a
+reference with the predictor on and a 4 times smaller Courant number, and two predictor-off
+runs. The reference is not proven converged either: in the slow phases it uses the same 1 ms
+step as the others. Metrics as defined in `scripts/analyze.py` (backflow at peak systole of
+beat 3, time averages over beats 2 and 3):
 
-| Run | Steps | Forward shear, worst moment | Reversed shear, worst moment | At peak systole (forward / reversed) | Inlet pressure |
-|---|---|---|---|---|---|
-| Studies 1 to 4 setting (Courant 1) | 3,134 | 6.1 % | 11.9 % | 0.2 % / 0.6 % | 0.9 % |
-| predictor off, Courant 1 | 3,173 | 9.4 % | 39.1 % | 4.2 % / 17 % | 0.4 % |
-| predictor off, Courant 0.25 | 8,019 | 2.9 % | 15.9 % | 0.3 % / 5.4 % | 0.4 % |
+| Run | Steps | Backflow length [mm] | OSI > 0.1 length [mm] | Max OSI | TAWSS recipient [Pa] | RRT recipient [1/Pa] | Max RRT [1/Pa] (not a usable measure, see above) |
+|---|---|---|---|---|---|---|---|
+| Studies 1 to 4 setting (predictor on, Courant 1) | 3,134 | 1.64 | 1.20 | 0.472 | 0.108 | 9.30 | 275 |
+| reference (predictor on, Courant 0.25) | 7,950 | 1.56 | 1.20 | 0.475 | 0.107 | 9.31 | 283 |
+| predictor off, Courant 1 | 3,173 | 0.92 | 2.80 | 0.491 | 0.106 | 9.72 | 462 |
+| predictor off, Courant 0.25 | 8,019 | 1.40 | 1.44 | 0.488 | 0.107 | 9.46 | 534 |
 
-- The Studies 1 to 4 results at **peak systole** (where the backflow length is measured) are
-  accurate to better than 1 %. During the fast acceleration and deceleration of the pulse
-  their wall-shear extremes carry a time-step error of 6 to 12 %.
-- With the predictor off, Courant 1 is not accurate enough at 1 mm (17 % on the reversed
-  shear at peak). With Courant 0.25 it is within 0.3 % / 5.4 % at peak.
-- At 0.1 mm the predictor-off setting is accurate already at Courant 1 (0.2 %), because the
-  flow has almost no inertia.
+The first row reproduces the published Study 1 values. Backflow and peak values are taken at
+the write time closest to peak flow (1.861 s; the inflow peaks at 1.871 s), as in Studies 1
+to 4. Where the difference comes from:
+
+| Moment in beat 2 | Reference: most negative / most positive wall shear [Pa] | Predictor off, Courant 0.25 |
+|---|---|---|
+| upstroke, 0.955 s | −1.370 / 0.014 | −1.479 / 0.007 |
+| peak systole, 1.004 s | −4.337 / 0.423 | −4.351 / 0.445 |
+| deceleration, 1.102 s | −1.175 / 0.068 | −1.127 / 0.093 |
+| dicrotic notch, 1.224 s | −0.189 / −0.003 | −0.063 / 0.064 |
+
+At the dicrotic notch, where the wall shear changes sign and OSI is decided, the predictor-off
+runs differ strongly, and Courant 0.25 does not change them: `maxDeltaT` (1 ms) sets the time
+step there. The inlet pressure over beats 2 and 3 also differs (peak 139 to 155 Pa against
+162 Pa for the reference and 257 Pa for the original run); the cycle-mean pressure, which
+Study 1 publishes, is the same within 2 % (20.4 to 20.8 Pa).
 
 ### 1 mm sutured case: a side finding about Study 3
 
 `reg_step5_real_D2-2.0mm_nomp` is the Study 3 sutured 1 → 2 mm direct case run again with
-the momentum predictor off and no viscous limit (Courant 1; 10,707 steps, 45 min CPU,
+the momentum predictor off and no viscous limit (Courant 1; 10,707 steps, 45 min CPU;
 original: 26,518 steps, 1.8 h).
 
-- **At peak systole both runs agree:** most negative wall shear −9.44 vs −9.38 Pa (0.7 %),
-  largest reversed wall shear 0.37 vs 0.39 Pa (4.6 %). The backflow length of Study 3 is
-  measured at this moment, so it is not affected.
-- **Outside peak systole the original Study 3 run has numerical spikes.** In the slow-flow
-  part of the heartbeat its wall-shear extremes jump between about 1 and 28 Pa from one
-  write to the next (the physical value is about 1 Pa), and heartbeats 2 and 3 differ. The
-  new run is smooth, and heartbeats 2 and 3 are identical to 3 digits.
-- **Consequence:** the time-averaged metrics of the sutured cases (TAWSS, OSI, RRT in Study 3,
-  and the sutured cases of Study 4) may contain numerical noise near the suture line. Study 4
-  already noted that the OSI > 0.1 length of the sutured cases grows by 0.1 to 0.5 mm "because
-  the OSI there sits close to the threshold"; such noise could be part of that. This has not
-  been checked yet: it needs the sutured cases rerun with the new setting and the metrics
-  compared (`paraview_post.py` + `analyze.py`). The straight-step case of Study 1 shows no such
-  spikes.
+- **The original Study 3 run has numerical spikes** in the wall shear at most write times of
+  each heartbeat (about 30 of 35), including the upstroke: extremes of 2.5 to 28 Pa where the
+  new run has about 1 Pa, and heartbeats 2 and 3 differ. Only the writes around peak systole
+  are clean. Over heartbeats 2 and 3 its inlet pressure ranges from −329 to 334 Pa against a
+  peak of 138 Pa in the new run. The new run is
+  smooth, and its heartbeats 2 and 3 are identical to 3 digits. The cause is likely the
+  skewed suture mesh; it is not the same test as the straight-tube oscillation.
+- **Effect on the published Study 3 metrics, first look:**
+
+  | Run | Backflow length [mm] | OSI > 0.1 length [mm] | Max OSI | TAWSS recipient [Pa] | Max RRT [1/Pa] |
+  |---|---|---|---|---|---|
+  | Study 3 original | 1.43 | 1.34 | 0.457 | 0.107 | 256 |
+  | predictor off, Courant 1 | 1.43 | 1.40 | 0.485 | 0.108 | 678 |
+
+  The runs agree at peak systole, and these three table values agree within 5 %, but partly by
+  chance: near the suture line (x = 5.0 mm) the time-averaged wall shear changes sign five
+  times in the original (5.06, 5.14, 5.18, 5.26 and 6.17 mm) and twice in the rerun (5.36 and
+  5.72 mm), and the mean reattachment point moves by 0.46 mm. Neither run is a reference (the
+  rerun used the predictor-off setting at Courant 1, which at 1 mm shifts results by itself),
+  so the effect on Study 3 stays open until plan Phase 0b step 8. The sutured cases of Study 4
+  have not been checked.
 
 ## Recommendation for Study 5
 
-- Make every length of the case generator a multiple of D1 (done here for Phase 0 in
-  `make_phase0.py`; the same approach goes into `scripts/make_cases.py`).
-- Use **one setting for all Study 5 cases**: momentum predictor off, Courant 0.25, no
-  viscous time-step limit. Rerun the 1 mm reference cases with the same setting, so every
-  difference between diameters is physical and not numerical.
-- Expected cost of a sutured case: about 4 h at 0.1 mm with Courant 0.25 (1.2 h with
-  Courant 1, which is accurate enough at 0.1 mm); the straight and step cases take minutes.
-- Because the flow at 0.1 to 0.3 mm is quasi-steady, one heartbeat would be enough there;
-  keeping 3 heartbeats keeps the metrics identical to Studies 1 to 4.
-- The steady `simpleFoam` fallback works (0.5 %) but is not needed.
+- Make every length of the case generator scale with D1. Simplest: build every geometry at
+  D1 = 1 mm as today and set `scale <D1 in mm>;` in `blockMeshDict`; that also removes the
+  rounding difference above.
+- Choose the solver setting by mesh type: the Studies 1 to 4 setting with the viscous limit
+  for non-sutured cases (stable and accurate on the straight 0.1 mm mesh), and for sutured
+  cases a predictor-off setting qualified in Phase 0b (plan section 7) against a fixed
+  tolerance: `maxDeltaT` tied to the waveform, `nCorrectors 4`, steady reference solutions,
+  mesh refinement, and a low-Re sudden step against the Oliveira 1998 benchmark.
+- Expected cost of a sutured case at 0.1 mm: 1.2 h (Courant 1) to 4.2 h (Courant 0.25); the
+  straight and step cases take minutes.
+- The steady `simpleFoam` fallback agrees at peak flow (0.5 %) but was not run to convergence.
 
 ## How to reproduce
 
-From the repository root (Docker with `opencfd/openfoam-default:2512`, Python 3 with numpy):
+From the repository root (Docker with `opencfd/openfoam-default:2512`, Python 3 with numpy
+and matplotlib, ParaView 6.x for the 1 mm metrics):
 
 ```bash
 python3 study5/phase0/make_phase0.py
 ```
 
 ```bash
-study5/phase0/run.sh tube_visc tube_nomp tube_nomp_fine sut_nomp sut_nomp_fine sut_steady
+study5/phase0/run.sh tube_absmesh tube_visc tube_nomp tube_nomp_fine sut_nomp sut_nomp_fine sut_steady reg_step1_direct_D2-2.0mm_nomp reg_step1_direct_D2-2.0mm_co025 reg_step1_direct_D2-2.0mm_nomp_co025 reg_step5_real_D2-2.0mm_nomp
+```
+
+```bash
+/Applications/ParaView-6.1.0-RC1.app/Contents/bin/pvbatch study5/phase0/export_wall_1mm.py
 ```
 
 ```bash
@@ -172,24 +231,48 @@ python3 study5/phase0/analyze_phase0.py
   `scripts/make_cases.py` and only scales its mesh constants with D1; it first checks that
   the 1 mm `blockMeshDict` files come out unchanged.
 - `run.sh` runs the named cases in parallel (one core each) into `run/study5_phase0/`; without
-  names it runs all of them. The cases that oscillate (`tube_piso_co`, `tube_pimple_co`,
-  `sut_co*`, `sut_visc`) run for many hours; they were stopped or run only for a few ms here.
-- `analyze_phase0.py` writes [RESULTS_DATA.md](RESULTS_DATA.md), the raw tables behind this file.
+  names it runs all of them.
+- Oscillating or diagnostic cases: `tube_piso_co` (17,604 steps, ran to the end), `tube_r_*`
+  (30 ms each), `sut_visc` (5 ms) and the stopped runs `tube_pimple_co` (at 0.13 s) and
+  `sut_co`, `sut_co_fine`, `sut_co_outer3` (at 1.0 to 1.7 ms). They take many hours if run to
+  the end.
+- The 1 mm comparison also needs the original runs `run/step1_direct_D2-2.0mm` and
+  `run/step5_real_D2-2.0mm` (not in git; `scripts/run_all.sh` makes them).
+- `export_wall_1mm.py` writes the wall data of the six 1 mm runs to `run/study5_phase0/_wall/`;
+  `analyze_phase0.py` computes the metrics from it with `scripts/analyze.py` and writes
+  [RESULTS_DATA.md](RESULTS_DATA.md). The peak and per-phase tables above come from that file.
+  The remedy velocities (second table of the tube section) were read from the first written
+  `U` field of each run and are not produced by the script.
 
 ## Notes for the next steps
 
-- **Solver setting for Study 5** (plan question Q9): `momentumPredictor no;` in `PIMPLE`,
-  `maxCo 0.25`, no viscous time-step limit (`maxDeltaT 1e-3`), mesh scaled with D1.
-- **Move the scaling into `scripts/make_cases.py`** (plan Phase 0, step 1). Lengths to scale:
-  `DR`, `DX_FINE`, `DX_COARSE`, `FINE_AFTER_STEP`, `DX_SUTURE`, `BITE`, `GATHER`, `L_IN`, the
-  recipient lengths, and `R0` and `Qmean` in `scripts/case_template/0/U`.
-- **Drop the viscous time-step limit** (`MAX_VISC_NUMBER` in `make_cases.py`): with the
-  momentum predictor off it is no longer needed, and with it on it does not prevent the
-  oscillation at 0.1 mm anyway.
-- **Recheck the sutured cases of Studies 3 and 4** with the new setting: compare TAWSS, OSI and
-  RRT with the published values (see "1 mm sutured case" above).
-- **Analysis scripts assume 1 mm:** `scripts/analyze.py` uses fixed lengths in mm (for example the
-  0.3 mm search window in `recirculation_length`); these must scale with D1 before Series A
-  and B.
-- **CPU times here are from a shared machine** (up to 10 cases at once); a single case on an
-  idle machine runs faster.
+- **Solver setting:** by mesh type (plan Q9 and Phase 0b); the sutured setting still has to be
+  qualified.
+- **Scale the geometry** with `scale <D1>` in `blockMeshDict` (see Recommendation); only `R0`,
+  `Qmean` and the pulse amplitude in `scripts/case_template/0/U` then depend on D1.
+- **Check the inlet flow:** the parabolic profile set at face centres carries a slightly
+  different flow than intended on coarse meshes (about 4 % more on the 2-cell tube). Scale the
+  profile to the target flow or check the achieved flow in every case.
+- **Recheck the sutured cases of Studies 3 and 4** with a spike-free setting and the study
+  metrics, before Series B (plan Phase 0b).
+- **Analysis scripts assume 1 mm:** `scripts/analyze.py` uses fixed lengths in mm (for example
+  the 0.3 mm search window in `recirculation_length`); these must scale with D1.
+
+## Review notes
+
+On 2 December 2026 the first version of this file was reviewed by Claude Fable 5.2, Codex
+(GPT-6.2-Sol), Ergo 1.0 and GLM 5. Corrections made after the review:
+
+- The accuracy figures were given only at peak flow; the whole-heartbeat errors are now shown.
+- The 1 mm inlet-pressure comparison divided by a 13.4 kPa start-up spike at t = 0; it now
+  uses heartbeats 2 and 3 only.
+- The 1 mm check now uses the Studies 1 to 4 metrics. They show that the predictor-off
+  setting with Courant 0.25 is not as close to the reference at 1 mm as the wall-shear
+  extremes at peak suggested, so the earlier recommendation "predictor off and Courant 0.25
+  for every case" was withdrawn.
+- Round 2: the time error was first called a lag; it is a lead (the shear runs ahead of the
+  flow). Max RRT is no longer used. "Studies 1 to 4 hold up" was narrowed to the Study 1 step
+  case. The Study 3 first look was too optimistic. The causal wording was softened.
+- "Oscillates above about 5" was the level the time step settled at, not a measured onset.
+- "134 times faster" is an extrapolation from a 5 ms run; "about 100 times" is what the data
+  support.

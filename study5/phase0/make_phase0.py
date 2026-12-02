@@ -7,8 +7,9 @@ diameter the viscous time-step limit nu*dt/dr^2 <= 3.5 makes the time step
 100 times smaller than at 1 mm. These cases test both causes and the remedies.
 
 It reuses the mesh code of scripts/make_cases.py; only the mesh constants are
-scaled with the donor diameter, and the inlet is the Study 5 base-case Q(t):
-    Qmean = 0.024 * D^2.76 mL/s, pulse amplitude M(D) = 1.3*sqrt(D).
+scaled with the donor diameter. The inlet is the first-draft Study 5 Q(t):
+    Qmean = 0.024 * D^2.76 mL/s, pulse amplitude M(D) = 1.3*sqrt(D) (peak/mean 1.33 at 0.1 mm).
+The plan has since replaced M(D) by two pulse scenarios (peak/mean 2.05 and 4.75).
 
 Usage:  python3 study5/phase0/make_phase0.py      (writes study5/phase0/cases/)
 """
@@ -100,7 +101,10 @@ def write_regression(name, src, nomp=True, maxco=1.0):
         sub(case / "system" / fname, old, new)
     cd = case / "system" / "controlDict"
     sub(cd, "maxCo           1.0;", f"maxCo           {maxco};")
-    cd.write_text(re.sub(r"maxDeltaT\s+[^;]+;.*", "maxDeltaT       1e-03;   // viscous limit removed", cd.read_text()))
+    txt, n = re.subn(r"maxDeltaT\s+[^;]+;.*", "maxDeltaT       1e-03;   // viscous limit removed", cd.read_text())
+    if n != 1:
+        raise SystemExit(f"{cd}: expected one maxDeltaT entry, found {n}")
+    cd.write_text(txt)
     print(f"{name}: copy of {src}, momentumPredictor {'off' if nomp else 'on'}, maxCo {maxco}, no viscous limit")
 
 
