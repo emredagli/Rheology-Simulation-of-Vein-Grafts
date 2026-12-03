@@ -719,7 +719,7 @@ fairly sure of; say so if one of them looks wrong.
 
 ## 15. Questions
 
-### Q2: Which flow-versus-diameter law should be the base case?
+### Q2: Which flow-versus-diameter law should be the base case? (engineers; doctors only if they know measured flows in small vessels)
 
 **Context:** human retinal data give n = 2.76; other sources point to more flow at 0.1 mm
 than that (n = 2.5), Murray to less (n = 3). Both brackets are run as sensitivity cases.
@@ -728,7 +728,7 @@ than that (n = 2.5), Murray to less (n = 3). Both brackets are run as sensitivit
 - [ ] n = 3, Murray, with n = 2.5 and 2.76 as sensitivity
 - [ ] n = 2.5 as base, with n = 2.76 and 3 as sensitivity
 
-### Q4: Should Series A (controlled Re sweep) be part of Study 5?
+### Q4: Should Series A (controlled Re sweep) be part of Study 5? (engineers)
 
 **Context:** it is the controlled experiment that makes the result independent of the
 uncertain Q(t), and it gives the corrected length rule. About 33 cheap cases at 1 mm.
@@ -737,7 +737,7 @@ uncertain Q(t), and it gives the corrected length rule. About 33 cheap cases at 
 - [ ] Only Series B (realistic diameters)
 - [ ] Only Series A
 
-### Q5: How should the suture geometry scale at 0.1 to 0.3 mm?
+### Q5: How should the suture geometry scale at 0.1 to 0.3 mm? (both: doctors give the surgical practice, engineers turn it into geometry)
 
 **Context:** Study 3 used a 15 % waist and a bite of 0.15 mm for a 1 mm vessel. With 11-0
 or 12-0 sutures the thread and bites are relatively larger in a 0.2 mm vessel. Ahmet's
@@ -747,7 +747,7 @@ experience would help here.
 - [ ] Keep absolute bite and thread sizes (relatively larger waist in small vessels)
 - [ ] Ahmet gives typical stitch count, bite and narrowing for 0.3 mm and 0.1 mm
 
-### Q6: Should Study 4 (elastic walls) be repeated at small diameters?
+### Q6: Should Study 4 (elastic walls) be repeated at small diameters? (engineers)
 
 **Context:** Study 4 showed elasticity changes the metrics by at most about 15 % at 1 mm. No
 compliance data exist below 1 mm.
@@ -756,7 +756,7 @@ compliance data exist below 1 mm.
 - [ ] One elastic case at 0.5 mm in any case
 - [ ] Skip it
 
-### Q9: Which solver setting should Study 5 use?
+### Q9: Which solver setting should Study 5 use? (engineers)
 
 **Context:** on the straight 0.1 mm mesh the Studies 1 to 4 setting with the viscous limit is
 stable and the most accurate run of Phase 0, and affordable for non-sutured cases (provisional:
@@ -769,7 +769,7 @@ by 20 %. Both are qualified in Phase 0b against the fixed tolerance.
 - [ ] Predictor off for every case, with whatever time step Phase 0b shows is needed
 - [ ] Decide after Phase 0b without a preference now
 
-### Q10: When is a graft "not needed" at small diameters?
+### Q10: When is a graft "not needed" at small diameters? (both, mainly doctors: the thresholds are clinical; engineers check they can be measured)
 
 **Context:** the rule in section 9 needs two thresholds. Backflow length at most X % above the
 creeping-flow value for the diameter ratio (the smallest possible backflow behind a sharp
