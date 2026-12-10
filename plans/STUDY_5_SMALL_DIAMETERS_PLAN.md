@@ -4,11 +4,19 @@
 > (numerics at 0.1 mm) has been run; Phase 0b, Series A and Series B have not.
 > Revised the same day after three review rounds by four other AI models (Claude Fable 5.2,
 > Codex GPT-6.2-Sol, Ergo 1.0, GLM 5). Branch: `study-05-diameter-range`.
+> **Update 10 December 2026:** the surgeon's answers arrived and the open points were checked
+> in the literature; every question of section 15 is now decided, and the plan is reconciled
+> with them (decision D20, section 14). Implementation starts with Phase 0b.
 
 **Related documents:**
 
 - [Phase 0 findings: why 0.1 mm was slow, and how to fix it](../study5/phase0/PHASE0_FINDINGS.md)
   (numerical notes, all test results, the Study 3 side finding, how to reproduce)
+- [Questions to the surgeon and the doctor's answers](../questions/doctor-answers-2026-12-10.md)
+  (10 December 2026: clinical use, diameter mismatch, suturing, flow, connection type; with
+  a literature check of the points left open)
+- Open questions to the advisers, in Turkish: [doctors](../questions/doktor-sorulari.md),
+  [mechanical engineer](../questions/makine-muhendisi-sorulari.md)
 
 ## Contents
 
@@ -53,6 +61,29 @@ technique and the blood).
 
 Lymphatic-to-vein anastomosis (LVA) has a different fluid, different pressures and no
 heartbeat. It is a **separate Study 6** (section 10), as Ahmet suggested.
+
+**Where these sizes occur in the clinic** (doctor's answers of 10 December 2026 and the
+literature check, [questions/doctor-answers-2026-12-10.md](../questions/doctor-answers-2026-12-10.md)):
+
+- Arteries below 1 mm are sutured in finger replantation and in rare perforator-to-perforator
+  repairs. Reported sizes: distal digital arterioles 0.85 ± 0.1 mm, "ultra-microsurgery"
+  below 0.5 mm, digital perforators about 0.35 to 0.5 mm [P1]. So **0.3 to 0.9 mm is the
+  clinically relevant arterial range**; no sutured artery of 0.1 or 0.2 mm was found. Those
+  two diameters are run as the low end of the physics and as preparation for Study 6, and
+  are marked as such in the results.
+- The surgeon's main work (liver transplant, free tissue transfer) uses vessels of 1.5 to
+  2.5 mm, which Study 5 does not cover. Flap pedicles of that size carry about 5 to 15 mL/min
+  (peak Reynolds number below about 100, our estimate), inside the range of Studies 1 to 5.
+  The hepatic artery carries about 100 to 300 mL/min (mean Reynolds number about 250 to
+  650), far outside it; that needs its own study, probably in 3D (decision Q11).
+- The clinical ladder the surgeon uses: diameter ratio below 1.5, direct suture; 1.5 to 2.5,
+  an oblique or fish-mouth cut, a sleeve, or narrowing the larger end with stitches (or a
+  graft); above 2.5, end-to-side or a vein graft. Results are reported against these bands
+  (section 9). His observation that the tolerance for mismatch grows as the vessel gets
+  smaller agrees with the expectation of section 2.
+- All studies model flow from the smaller into the larger vessel (an expansion). Whether the
+  opposite direction also matters clinically is an open question to the doctors (D1 in
+  [doktor-sorulari.md](../questions/doktor-sorulari.md)).
 
 ## 2. What we expect, and why
 
@@ -189,9 +220,11 @@ diameter ratios**, not on the diameter itself. So the study has two series:
   meshes are non-sutured; provisional until Phase 0b step 2 passes), geometry in units of D1.
 - Only the flow is scaled (the existing `FLOW_FACTOR` mechanism of `make_cases.py`), so only
   Re changes; α stays 0.75.
-- Re_peak = **0.42, 1, 3, 13, 24 and 44**. 24 is the unscaled 1 mm flow with the
-  perforator pulse; 0.42 and 13 are the Re_peak values of the 0.1 mm and 0.7 mm cases of
-  Series B (see below). The existing Studies 1 to 4 cases at Re 44 and 88 used another
+- Re_peak = **0.42, 1, 3, 7.2, 13, 24 and 44**. 24 is the unscaled 1 mm flow with the
+  perforator pulse; 0.42, 7.2 and 13 are the Re_peak values of the 0.1 mm, 0.5 mm and 0.7 mm
+  cases of Series B (see below). 7.2 fills the gap between 3 and 13, where the backflow
+  length leaves its creeping-flow floor (the floor of about 0.53·h and the Study 1 slope
+  meet near Re 7) and where the two fit forms of section 2 differ most. The existing Studies 1 to 4 cases at Re 44 and 88 used another
   waveform and stay as historical context only.
 
 It answers how the formulas depend on Re, without depending on the uncertain flow data. It
@@ -202,13 +235,14 @@ diameters, as Ahmet asked), each with its literature-based Q(t) (section 5). Thi
 the clinical question ("what happens at 0.3 mm?"). Each case is placed on the Re axis of
 Series A.
 
-**The link between the two series is tested, not assumed.** Two "twin" pairs have the same
+**The link between the two series is tested, not assumed.** Three "twin" pairs have the same
 Re_peak, geometry, waveform and solver setting but a different α and size: Re 0.42 (1 mm in
-Series A against 0.1 mm in Series B) and Re 13 (1 mm against 0.7 mm). Each twin pair
-compares the direct sudden step and a graft of the same length (3·D1 at Re 0.42). Wall shear
+Series A against 0.1 mm in Series B), Re 7.2 (1 mm against 0.5 mm, the pilot diameter) and
+Re 13 (1 mm against 0.7 mm). Each twin pair compares the direct sudden step and a graft of
+the same length (3·D1 at Re 0.42). Wall shear
 is compared in dimensionless form (divided by μU/D), lengths in units of D1. Agreement shows
-that α does not matter at these two points, for the perforator pulse and these geometries;
-the two points do not prove it between them. The low-Re twin also checks the whole
+that α does not matter at these three points, for the perforator pulse and these geometries;
+the points do not prove it between them. The low-Re twin also checks the whole
 scaled pipeline (generator, inlet, analysis) end to end.
 
 ## 5. Inflow Q(t) for each diameter
@@ -351,9 +385,15 @@ so it only measures how close a cell centre lies to that point.
 **Solver setting by mesh type** (question Q9; provisional until step 2 passes, because the
 straight tube is the only non-sutured geometry run at 0.1 mm so far):
 - non-sutured meshes (sudden step, graft, 7° taper; all of Series A): the Studies 1 to 4
-  setting with the viscous limit `maxDeltaT = min(1 ms, 3.5·(Δr·D1)²/ν)`, at every diameter
+  setting with the viscous limit `maxDeltaT = min(1 ms, 3.5·(Δmin·D1)²/ν)`, at every diameter
   and for every case (today `make_cases.py` sets the limit only for tapers). Stable and
-  accurate on the straight 0.1 mm mesh. Estimated cost (from the measured 1 mm run times,
+  accurate on the straight 0.1 mm mesh. Δmin is the smallest cell edge of the mesh, radial or
+  axial, in units of D1. Today the radial edge (Δr = 0.03·D1) is the smallest, but the h/20
+  axial cells of step 7 are smaller: about 0.025·D1 next to a 1 → 2 step and 0.01·D1 next to
+  a 1 → 1.41 step. With Δr alone the viscous number next to the 1 → 1.41 step would be about
+  31, while the straight tube was stable at 3.7 and oscillated well before 39. Using Δmin can
+  make a 0.1 mm low-Re graft case several times more costly (a first guess: about 50 instead
+  of 6 CPU-h); if so, h/10 near the step is the fallback, checked in step 7. Estimated cost (from the measured 1 mm run times,
   one core per case): a step or graft case about 6 CPU-h at 0.1 mm and 0.25 CPU-h at 0.5 mm;
   a taper case about 40 CPU-h at 0.1 mm, 1.7 at 0.5 mm, 0.5 at 0.9 mm. The 0.1 mm tapers are
   started first. If the taper oscillates in step 2, it moves to the sutured class;
@@ -376,7 +416,8 @@ Steps:
    check inlet diameter, step position, wall mask and recipient sampling window.
 2. **Non-sutured setting at 0.1 mm:** one sudden step and one 7° taper with the Studies 1 to 4
    setting and the viscous limit (stability and cost). No step or taper case has been run at
-   0.1 mm yet.
+   0.1 mm yet. The step is run with the refined axial cells of step 7 and the limit from Δmin,
+   so the smallest cells are part of the test.
 3. **Time step at 1 mm:** one more refinement level on `step1_direct_D2-2.0mm` (Courant 0.0625
    and `maxDeltaT` 2.5e-4 s) for the predictor-on setting, and the errors against the
    extrapolated value; a further level if the trend does not support an extrapolation. On the
@@ -403,7 +444,9 @@ Steps:
    2 and 5 (mean velocity, D1) against Oliveira 1998 Table 3 [R1] (x_R/h = 0.529, 0.549, 0.592,
    0.746 for ratio 2; 0.603, 0.615, 0.642, 0.736 for ratio 1.5; the table has no 1:1.41
    value). For Re_peak ≤ 3 refine the axial cells near the step to about h/20; the current
-   0.08·D1 gives only 1.5 to 3 cells over the creeping-flow bubble. The same measurement code
+   0.08·D1 gives only 1.5 to 3 cells over the creeping-flow bubble. The viscous limit then
+   follows these cells (Δmin above); if that is too costly, compare h/10 with h/20 here and
+   use h/10 when the backflow length differs by less than the tolerance. The same measurement code
    (backflow and recovery length, scaled with D1) is used later in Series A and B. The
    recovery length is measured after the last suture line into the recipient for every case,
    also behind short grafts (today `verify_length_rule.py` skips a suture line with less than
@@ -419,8 +462,8 @@ Steps:
 
 ### Phase 1: Series A, controlled Re sweep
 
-D1 = 1 mm, perforator pulse, flow scaled, Re_peak 0.42, 1, 3, 13, 24 and 44 (section 4),
-non-sutured solver setting.
+D1 = 1 mm, perforator pulse, flow scaled, Re_peak 0.42, 1, 3, 7.2, 13, 24 and 44
+(section 4), non-sutured solver setting.
 
 Per Re:
 
@@ -431,6 +474,7 @@ Per Re:
   - Re ≤ 3: one realistic length, 3·D1 (the predicted L_min is below one diameter there); at
     Re 1 also the predicted L_min and a long control, as a sentinel that tests the low-Re
     length prediction,
+  - Re 7.2: one graft with the same length as the 0.5 mm Series B graft (twin pair),
 - graft diameter: D3 = 1.3 and 1.55 at Re 1 and Re 13, at the length of the long control of
   that Re (beyond the interaction of the two suture lines), compared with the long control
   (D3 = 1.41). Ranking by the recovery length, then the
@@ -438,7 +482,7 @@ Per Re:
   as a range of good diameters. The claim is limited to these two Re values and D2/D1 = 2.
 
 Output: backflow and recovery length against Re, the corrected length rule (both fit forms
-of section 2), the D3 ranking at two Re values, and the two twin comparisons with Series B
+of section 2), the D3 ranking at two Re values, and the three twin comparisons with Series B
 (at Re 0.42 the graft twin uses 3·D1 in both series).
 
 ### Phase 2: Series B, realistic diameters
@@ -452,12 +496,13 @@ study:
 | 1 | graft √(D1·D2), L = corrected L_min | does the corrected length rule hold? |
 | 2 | direct 7° taper | does the taper still remove everything? |
 | 3 | sutured direct | is a sutured joint still like a step? |
-| 3 | sutured graft, L = max(corrected L_min, about 1.9·D1) | does the graft still help? |
+| 3 | sutured graft, L = max(corrected L_min, shortest sewable length) | does the graft still help? |
 
 The 1 mm anchor needs three of these cases in addition to Series A (7° taper, sutured direct,
 sutured graft); the step and graft cases at 1 mm are the Series A point Re 24.
 
-The suture zones alone take about 1.9·D1 of graft length (`make_cases.py`), so a sutured
+The suture zones alone take about 1.9·D1 of graft length with a scaled bite, and more with
+the bite floor below about 0.8 mm (`make_cases.py`), so a sutured
 graft cannot be shorter than that; where the rule gives less, the shortest sewable graft is
 used and reported as such.
 
@@ -470,12 +515,40 @@ and nothing unexpected shows up, the remaining 6 diameters follow in one batch. 
 diameters every metric becomes a curve over D1, so the surgeon can read the value for their
 own vessel size directly.
 
-Suture geometry: the suture waist and bite scale with D1 as a start. At 0.1 to 0.3 mm the
-needle and thread (11-0, 12-0) are relatively thicker, so the waist may be larger (Q5).
+Suture geometry (Q5, decided 10 December 2026):
 
-Gated on the pilot results (run only if the pilot shows a reason): the elastic vein-graft
-case at 0.5 mm (Study 4, prescribed wall motion, compared with its rigid twin), the Carreau
-pair at 0.9 mm, and a video.
+- **Bite with an absolute floor.** The doctor's rule: the needle passes 1 to 1.5 wall
+  thicknesses from the edge, but at least 2 to 3 needle diameters. With the 50 µm needle used
+  below 0.5 mm [P1] that is at least 0.10 to 0.15 mm at every vessel size, and Study 3 used
+  0.15 mm at 1 mm. So the half-width of the narrowed suture zone is
+  **`max(0.15·D1, 0.125 mm)`**: 0.15·D1 at 0.9 mm, 0.25·D1 at 0.5 mm, 0.42·D1 at 0.3 mm and
+  1.25·D1 at 0.1 mm. Where the bite is longer than the dilated zone of one diameter, that
+  zone is lengthened to hold it.
+- **The rest scales with D1:** dilation 1.15 (the doctor always dilates), waist 15 %, gather
+  length. The 15 % waist rests on one OCT measurement at about 0.5 mm (Study 3); the doctor
+  says the lumen should ideally not narrow.
+- **Stitches:** 4 to 5 at these sizes (doctor), 4 to 6 below 0.5 mm [P1], against about 10 at
+  1 mm. The axisymmetric ring represents fewer stitches less well; stated as a limit.
+- **Sensitivity, all on the sutured direct case at 0.3 mm:** waist 0 % (the doctor's ideal),
+  waist 25 %, and the bite scaled with D1 (0.15·D1, the earlier assumption). A graft twin is
+  added only if the direct case shows backflow or a metric outside the tolerance.
+- **Shortest sewable graft:** with the bite floor the two suture zones take more than 1.9·D1
+  at small diameters; the generator computes the length per diameter, and it is reported.
+  Where it exceeds a few diameters, a graft is impractical for geometric reasons alone.
+
+Gated on the pilot results: the Carreau pair at 0.9 mm and a video run only if the pilot
+shows a reason. The elastic vein-graft case at 0.5 mm (Study 4, prescribed wall motion,
+compared with its rigid twin; Q6) has a trigger fixed now, because a rigid pilot cannot show
+a sensitivity to wall motion by itself. It runs if either is true at 0.5 mm:
+- a decision ("graft needed or not", "holds or holds with correction") lies within 15 % or
+  two cells of its threshold, the size of the Study 4 effect;
+- along a wall region the OSI stays close to the 0.1 threshold (for example the OSI > 0.1
+  length changes by more than one cell when the threshold is moved to 0.08 or 0.12); in
+  Study 4 this was the only place where elastic and rigid walls differed (1.34 → 1.85 mm).
+
+If neither is true, the case is not run and the write-up states the scaling argument as a
+limit: the volume the wall stores per heartbeat, relative to the flow, falls with
+D^(3−n) = D^0.24 (0.58 times the 1 mm value at 0.1 mm).
 
 ### Phase 3: analysis and write-up
 
@@ -491,12 +564,17 @@ pair at 0.9 mm, and a video.
 |---|---|---|
 | 0 numerics | 23 (done) | 1 day (done) |
 | 0b qualification | 42 to 53, see below | 3 to 4 days (the 0.1 mm taper alone about 40 h on one core) |
-| A Re sweep | 6 Re × 2 steps + 3 Re × 4 grafts + 3 Re × 1 graft + 2 sentinel + 4 D3 cases = 33 | about 1 day |
+| A Re sweep | 7 Re × 2 steps + 3 Re × 4 grafts + 4 Re × 1 graft + 2 sentinel + 4 D3 cases = 36 | about 1 day |
 | B realistic, perforator | 9 × 5 = 45, plus 3 cases at 1 mm | about 2 days (sutured cases dominate) |
 | B realistic, high-pulsatility | 3 × 5 = 15 | about 1 day |
-| Sensitivity | n = 2.5 and n = 3 at 0.1 and 0.5 mm (8), μ = 2.7 at 0.1 mm (2), steady at 0.5 mm (2) = 12 | about 1.5 days (the 0.1 mm cases take about 6 CPU-h each) |
-| Gated | elastic (1 + rigid twin), Carreau (2), video | only if needed |
-| **New cases** | **about 150 to 160** | **about 9 to 10 days of machine time** |
+| Sensitivity | n = 2.5 and n = 3 at 0.3 and 0.5 mm (8), μ = 2.7 at 0.1 mm (2), steady at 0.5 mm (2), sutured direct case at 0.3 mm with waist 0 %, waist 25 % and scaled bite (3) = 15 | about 1 day |
+| Gated | elastic (1 + rigid twin, trigger in Phase 2), Carreau (2), video; graft twins of the suture sensitivity cases | only if needed |
+| **New cases** | **about 155 to 165** | **about 9 to 10 days of machine time** |
+
+The n sensitivity runs at 0.3 and 0.5 mm, not at 0.1 mm: at 0.1 mm all three n values stay
+on the creeping-flow plateau (backflow length about 3 to 4 % apart between Re 0.42 and 0.77, below
+the 5 % numerical tolerance), while at 0.3 to 0.5 mm the same change moves the lengths by
+about 9 to 20 %. The 0.1 mm plateau itself is tested by the Series A points Re 0.42 and 1.
 
 Phase 0b cases per step: scaling check 1; non-sutured at 0.1 mm 2; time step at 1 mm 2
 (predictor on) + 2 (predictor off) + 2 (graft); sutured setting 2 × 3 at 1 mm + 2 × 2 at
@@ -515,6 +593,10 @@ absolute RRT threshold is not used to compare diameters: at equal Re the develop
 of a 0.1 mm vessel is 100 times lower than that of a 1 mm vessel. No new metric is added unless it is first tested on the existing
 1 mm wall data and grows with the diameter mismatch and ranks a direct joint above a graft,
 as the Studies 1 to 4 conclusions do (a low-TAWSS length was tried and failed this test).
+For sutured cases the peak wall shear rate at the suture line and the pressure drop across
+the anastomosis are reported as well, as in Study 3 (peak shear rate against the 1000 1/s
+platelet level it cites). Where backflow and OSI go to zero at small diameters, these are
+the metrics through which the suture waist still acts.
 
 **When is no graft needed?** For a sudden step: when the direct joint's backflow length is at
 most 15 % above the creeping-flow value for its diameter ratio (from the Phase 0b benchmark)
@@ -523,6 +605,25 @@ backflow passes. For tapered and sutured direct joints: when their matched graft
 material improvement in backflow, OSI > 0.1 and recovery length. The 15 % and 0.1·D1
 thresholds are a clinical choice (Q10). The lengths themselves are always printed next to
 the yes or no.
+
+- **Borderline:** when a metric lies within the numerical tolerance (5 % or one cell) of its
+  threshold, the answer is "borderline", not yes or no. Otherwise two neighbouring diameters
+  could get opposite answers from a difference of about 1.6 cells.
+- **Threshold band:** the boundary diameter is also reported for X = 5 %, 15 % and 30 %, from
+  the same runs, so the clinical choice of X is visible and not a hidden parameter.
+- **Expected result, written down now** so that the threshold is not tuned to the result
+  (linear interpolation in the Oliveira ratio 2 values, steady Re taken as Re_peak, which
+  holds for α ≤ 0.3):
+
+  | X | Backflow / h | Re_peak at the boundary | D1, perforator | D1, high-pulsatility |
+  |---|---|---|---|---|
+  | 5 % | 0.556 | 1.15 | 0.18 mm | 0.13 mm |
+  | 15 % | 0.608 | 2.3 | 0.26 mm | 0.19 mm |
+  | 30 % | 0.688 | 3.9 | 0.35 mm | 0.25 mm |
+
+  So with X = 15 % the perforator scenario is expected to give "not needed" at 0.1 and
+  0.2 mm and "needed" from 0.3 mm on; the whole band from 5 % to 30 % moves the boundary
+  only between about 0.18 and 0.35 mm.
 
 For each formula, Study 5 reports one of:
 
@@ -535,7 +636,13 @@ For each formula, Study 5 reports one of:
 
 Planned deliverable: a table "Re_peak (and the matching D1 range) → recommended graft
 diameter, minimum length, and whether a graft is needed at all", for 0.1 to 1 mm, for the
-perforator and the high-pulsatility scenario.
+perforator and the high-pulsatility scenario. The table is laid out along the surgeon's own
+bands (diameter ratio below 1.5, 1.5 to 2.5, above 2.5; our README uses 1.5 and 2.25), and
+marks 0.3 to 0.9 mm as the clinical arterial range. Series B itself runs the ratio 2, the
+middle of the 1.5 to 2.5 band; the ratio 1.41 comes from Series A. Because the first choice
+in that band is often an oblique cut or narrowing the larger end, not a graft (doctor;
+Nocini 2025 [P2] prefers them and calls a graft "very rarely our preferred choice"), the
+7° taper and the sutured direct case are reported next to the graft at every diameter.
 
 ## 10. Lymphaticovenular anastomosis (LVA): a separate Study 6
 
@@ -615,6 +722,11 @@ published.
 - [L8] Pappalardo M, et al. PRS Global Open. 2025;13:e6929 (venous reflux in LVA abolished by ligating the distal vein). doi:[10.1097/GOX.0000000000006929](https://doi.org/10.1097/GOX.0000000000006929)
 - [L9] Yang JC-S, et al. J Plast Reconstr Aesthet Surg. 2021;74:407-447 (reversal of venous reflux after side-to-end LVA). doi:[10.1016/j.bjps.2020.08.074](https://doi.org/10.1016/j.bjps.2020.08.074)
 
+### Clinical practice [P]
+
+- [P1] Barbato B, Salsac A-V. Finger and thumb replantation: from biomechanics to practical surgical applications. Hand Surg Rehabil. 2020;39(2):77-91. [PDF](https://www.utc.fr/~salsacan/Articles/BarbatoSalsac_FingerReplantation_HandSurgRehab20.pdf)
+- [P2] Nocini R, Pinto V, Contu L, De Santis G, Pignatti M. Solving vessel caliber mismatch in microvascular anastomosis: a comprehensive review, novel techniques, and a surgical guide for optimal outcomes. J Hand Microsurg. 2025;17(1):100179. doi:[10.1016/j.jham.2024.100179](https://doi.org/10.1016/j.jham.2024.100179)
+
 ### Further reading (found in the research, not cited above; mostly for Study 6)
 
 - [B5] Garhofer G, Werkmeister R, Dragostinoff N, Schmetterer L. Retinal blood flow in healthy young subjects. Invest Ophthalmol Vis Sci. 2012;53(2):698-703. doi:[10.1167/iovs.11-8624](https://doi.org/10.1167/iovs.11-8624)
@@ -649,15 +761,15 @@ fairly sure of; say so if one of them looks wrong.
 
 | # | Assumption | Why | Asked? |
 |---|---|---|---|
-| A1 | The recipient is twice the donor: **D2 = 2·D1** in every Series B case (0.1 → 0.2 mm, ..., 0.9 → 1.8 mm). | Ratio 2 is the flagship case of Studies 1 to 4 (1 → 2 mm), so the results compare one to one. It is above the 3/2 limit, so a graft is relevant. The 1 → 3 mm ratio is left out to keep the case count down. | no |
+| A1 | The recipient is twice the donor: **D2 = 2·D1** in every Series B case (0.1 → 0.2 mm, ..., 0.9 → 1.8 mm). Doctor (10 December 2026): realistic, the middle of the 1.5 to 2.5 band. | Ratio 2 is the flagship case of Studies 1 to 4 (1 → 2 mm), so the results compare one to one. It is above the 3/2 limit, so a graft is relevant. The 1 → 3 mm ratio is left out to keep the case count down. | no |
 | A2 | The donor is a small **artery** with arterial pulsatile flow. Lymphatics are Study 6. | Direct continuation of Studies 1 to 4; LVA has a different fluid and drive. | decided |
-| A3 | Only **end-to-end** anastomoses, straight vessels. | Same model as Studies 1 to 4; end-to-side is 3D and much more expensive. | no |
+| A3 | Only **end-to-end** anastomoses, straight vessels, flow from the smaller into the larger vessel. Doctor: the problem occurs with end-to-end; end-to-side is itself a remedy. | Same model as Studies 1 to 4; end-to-side is 3D and much more expensive. | no |
 
 ### Flow (Q(t))
 
 | # | Assumption | Why | Asked? |
 |---|---|---|---|
-| A4 | The 1 mm mean flow of Studies 1 to 4 (0.024 mL/s) stays the anchor, and smaller vessels follow **Q̄ ∝ D^2.76**, bracketed by D^2.5 and D^3. | Murray scaling of this anchor is consistent with our estimate for perforators of 1.65 mm [B10]; 2.76 is the only human small-vessel exponent found [B4]; 2.5 and 3 bracket it on both sides. | Q2 |
+| A4 | The 1 mm mean flow of Studies 1 to 4 (0.024 mL/s) stays the anchor, and smaller vessels follow **Q̄ ∝ D^2.76**, bracketed by D^2.5 and D^3 (run as sensitivity at 0.3 and 0.5 mm). | Murray scaling of this anchor is consistent with our estimate for perforators of 1.65 mm [B10]; 2.76 is the only human small-vessel exponent found [B4]; 2.5 and 3 bracket it on both sides. | decided (Q2) |
 | A5 | Two pulse scenarios at the same mean flow: **perforator** (peak/mean 2.63, matching the measured RI 0.70) and **high pulsatility** (peak/mean 4.75, digital-like), plus steady flow as a lower bound. | The pulse depends more on the vessel bed than on the diameter (section 5); a higher real mean flow can be read at its Re_peak only within the simulated range. | decided (D19, F8) |
 | A6 | Same **heart rate (70 bpm)** and the same carotid **shape**; **no backflow** in the inflow. | No small-artery waveform shape has been published; no study shows reverse flow at ≤ 1 mm. | no |
 | A7 | **Parabolic inlet profile** (instantaneous Poiseuille), scaled to the exact target flow. | Womersley number ≤ 0.75, so the profile is quasi-steady. | no |
@@ -669,16 +781,16 @@ fairly sure of; say so if one of them looks wrong.
 |---|---|---|---|
 | A9 | **Newtonian blood, μ = 3.5 mPa·s**, ρ = 1060 kg/m³ at every diameter; μ = 2.7 mPa·s at 0.1 mm and Carreau at 0.9 mm only as sensitivity cases. | The Pries law lowers μ by up to 24 % (at 0.1 mm) [B15]; keeping μ fixed keeps Series A and B comparable with Studies 1 to 4. | no |
 | A10 | Blood is still a **continuous fluid** at 0.1 mm. | Single red cells matter below about 50 µm; the Pries law still applies at 100 µm. | no |
-| A11 | **Rigid walls**; one elastic case (prescribed wall motion) at 0.5 mm only if the pilot gives a reason. | Study 4 showed at most about 15 % effect at 1 mm; no compliance data exist below 1 mm. | Q6 |
+| A11 | **Rigid walls**; one elastic case (prescribed wall motion) at 0.5 mm only if the trigger of Phase 2 fires (a decision near its threshold, or OSI near 0.1). | Study 4 showed at most about 15 % effect at 1 mm; no compliance data exist below 1 mm. | decided (Q6) |
 
 ### Geometry and mesh
 
 | # | Assumption | Why | Asked? |
 |---|---|---|---|
 | A12 | **All lengths scale with D1** through `scale <D1>` in `blockMeshDict`, with physical lengths in the header the analysis reads. | Exact geometric similarity: a 0.3 mm case is a shrunk 1 mm case, and only Re, α and the waveform differ. | no |
-| A13 | The **sutured shape** (dilation 1.15, 15 % waist, gather length, bite) scales with D1. | The only measurement is OCT of one 0.5 mm mouse artery; thread and bites at 0.1 to 0.3 mm may be relatively larger. | Q5 |
+| A13 | The **sutured shape** (dilation 1.15, 15 % waist, gather length) scales with D1, but the bite has a floor: `max(0.15·D1, 0.125 mm)`. Waist 0 %, waist 25 % and a scaled bite are run at 0.3 mm. | Doctor: bite at least 2 to 3 needle diameters, always dilates, ideally no narrowing; needle 50 µm below 0.5 mm [P1]. The waist rests on OCT of one 0.5 mm mouse artery. | decided (Q5); D4, D5 open to the doctors |
 | A14 | The Study 2 representative is the **7° taper**, at every diameter. | It is the wedge-excision technique and the main Study 2 result; the angle sweep is not repeated. | decided (D15) |
-| A15 | Series B graft length = the **corrected L_min from Series A**, but a sutured graft at least the length of its two suture zones (about 1.9·D1). | Testing the new rule in realistic conditions is the point of Series B; a shorter sutured graft cannot be sewn. | Q4 |
+| A15 | Series B graft length = the **corrected L_min from Series A**, but a sutured graft at least the length of its two suture zones (1.9·D1 or more, see A13). | Testing the new rule in realistic conditions is the point of Series B; a shorter sutured graft cannot be sewn. | Q4 |
 | A16 | **Axisymmetric** model is valid. | Even more so at lower Re: there is no 3D instability below Re 44. Individual stitches are not modelled (section 11). | no |
 | A17 | The mesh of Studies 1 to 4, scaled, is fine enough, except near a sudden step at Re_peak ≤ 3. | To be checked in Phase 0b (steps 6 and 7). | no |
 
@@ -687,12 +799,12 @@ fairly sure of; say so if one of them looks wrong.
 | # | Assumption | Why | Asked? |
 |---|---|---|---|
 | A18 | The earlier 0.1 mm problems came from the **millimetre-fixed mesh** and a **solver oscillation** at high viscous numbers. | Both reproduced in Phase 0; the earlier settings were not saved, so this is a plausible mechanism, not a proven cause. | no |
-| A19 | Series A at **D1 = 1 mm** with the flow scaled, Re_peak **0.42, 1, 3, 13, 24, 44**. | One variable (Re); the values cover the Re_peak range of Series B, about 2 points per decade, and 0.42 and 13 double as twin points. | no |
+| A19 | Series A at **D1 = 1 mm** with the flow scaled, Re_peak **0.42, 1, 3, 7.2, 13, 24, 44**. | One variable (Re); the values cover the Re_peak range of Series B, about 2 to 3 points per decade, 7.2 samples the bend of the curve, and 0.42, 7.2 and 13 double as twin points. | no |
 | A20 | A formula "**holds**" if it is within **15 % or one cell**, whichever is larger; numerical qualification within **5 % or one cell** (Phase 0b). | 15 % is about the RMS scatter of the Study 1 fit; one cell is the measurement resolution; the numerical error must be well below the physical tolerance. | no |
 | A21 | Run order **0.1, 0.5, 0.9 mm first**, then the other 6 diameters. | Catches a model error before it spreads to 45 cases. | decided |
-| A22 | Metrics: the Studies 1 to 4 metrics without max RRT, plus the recovery length after the last suture line, lengths in units of D1 and µm. | OSI and backflow can be zero at low Re; max RRT is set by the mesh, not the flow; an absolute RRT threshold is not comparable across diameters (section 9). | no |
+| A22 | Metrics: the Studies 1 to 4 metrics without max RRT, plus the recovery length after the last suture line, lengths in units of D1 and µm; for sutured cases also the peak shear rate at the suture line and the pressure drop. | OSI and backflow can be zero at low Re; max RRT is set by the mesh, not the flow; an absolute RRT threshold is not comparable across diameters (section 9). | no |
 | A23 | Write-up in **English**, same style as Studies 1 to 4. | Repository convention. | decided |
-| A24 | Non-sutured cases use the **Studies 1 to 4 solver setting with the viscous limit** (scaled with D1², for every case); sutured cases a qualified predictor-off setting. **Provisional** until Phase 0b step 2 runs a step and a taper at 0.1 mm. | Phase 0: the first is stable and accurate on the straight 0.1 mm mesh; only the sutured mesh is known to need the second. | Q9 |
+| A24 | Non-sutured cases use the **Studies 1 to 4 solver setting with the viscous limit** (scaled with D1² and taken from the smallest cell edge, radial or axial, for every case); sutured cases a qualified predictor-off setting. **Provisional** until Phase 0b step 2 runs a step and a taper at 0.1 mm. | Phase 0: the first is stable and accurate on the straight 0.1 mm mesh; only the sutured mesh is known to need the second. | decided (Q9) |
 
 ---
 
@@ -716,43 +828,91 @@ fairly sure of; say so if one of them looks wrong.
   non-sutured case, analysis scaled through `analyze.load()`, no absolute RRT threshold,
   one-sided "no graft needed" rule, perforator pulse matched to the measured RI 0.70
   (peak/mean 2.63, Re_peak 24 at 1 mm).
+- **Four-model answers to the open questions (3 December 2026):** Fable 5.2, Codex
+  GPT-6.2-Sol, Kimi K3.1 and Ergo 1.0 answered Q2 to Q10 independently. They agreed with every
+  suggested option except Q6, where Ergo wants the elastic case in any case. Six of their
+  additions were applied: viscous limit from the smallest cell edge (Phase 0b), Re_peak 7.2 as
+  a Series A point and third twin, the 25 % waist also at 0.1 mm plus suture-line shear rate
+  and pressure drop, a fixed trigger for the elastic case, a "borderline" class and the
+  X = 5, 15, 30 % band (section 9), and the n sensitivity moved from 0.1 to 0.3 mm. The
+  questions stay open for the user and Ahmet.
+- **Q2, Q4, Q9 and Q10 (3 December 2026):** the suggested options, on which all four models
+  agreed; Q10 is still checked against Ahmet's experience. Q5 (needs Ahmet's numbers) and Q6
+  (3 to 1) stay open.
+- **D20, reconciliation with the doctor's answers (10 December 2026):**
+  - **Q5:** bite with an absolute floor, `max(0.15·D1, 0.125 mm)`; the rest of the sutured
+    shape scales with D1; waist 0 %, waist 25 % and a scaled bite as sensitivity at 0.3 mm.
+  - **Q6:** the gated option with the fixed trigger (3 of 4 models; the trigger answers
+    Ergo's objection that a loose condition is never run).
+  - **Q10:** the doctor confirms the direction ("as the diameter decreases, the tolerance for
+    mismatch increases") and gives no number; the thresholds stay as decided.
+  - **Q11 (new):** 1.5 to 2.5 mm is not added to Study 5. Flap pedicles of that size stay
+    inside the Reynolds range already studied; the hepatic artery is far outside it and is a
+    candidate for a separate study, probably in 3D.
+  - Clinical framing (section 1): arteries of 0.3 to 0.9 mm are the clinical range; 0.1 and
+    0.2 mm are exploratory. Confirmed by the doctor: ratio 2 (A1), end-to-end (A3), the
+    flap-based pulse (A5). No measured flow exists, so Q2 is unchanged.
+  - Open questions to the doctors and to the mechanical engineer are kept in `questions/`;
+    each states the working assumption used until it is answered, so none blocks the work.
+  - Possible later studies, not part of Study 5: flow from the larger into the smaller vessel
+    and side-to-end repairs (doctor's remark), the hepatic artery, LVA (Study 6).
 
 ## 15. Questions
 
 ### Q2: Which flow-versus-diameter law should be the base case? (engineers; doctors only if they know measured flows in small vessels)
 
 **Context:** human retinal data give n = 2.76; other sources point to more flow at 0.1 mm
-than that (n = 2.5), Murray to less (n = 3). Both brackets are run as sensitivity cases.
+than that (n = 2.5), Murray to less (n = 3). Both brackets are run as sensitivity cases, at
+0.3 and 0.5 mm where they matter (section 8). Four-model check: 4 of 4 chose the suggested
+option.
 
-- [ ] n = 2.76, Riva 1985, with n = 2.5 and n = 3 as sensitivity (Suggested)
+**Decided (3 December 2026):** the suggested option; all four models chose it.
+
+- [x] n = 2.76, Riva 1985, with n = 2.5 and n = 3 as sensitivity at 0.3 and 0.5 mm (Suggested)
 - [ ] n = 3, Murray, with n = 2.5 and 2.76 as sensitivity
 - [ ] n = 2.5 as base, with n = 2.76 and 3 as sensitivity
 
 ### Q4: Should Series A (controlled Re sweep) be part of Study 5? (engineers)
 
 **Context:** it is the controlled experiment that makes the result independent of the
-uncertain Q(t), and it gives the corrected length rule. About 33 cheap cases at 1 mm.
+uncertain Q(t), and it gives the corrected length rule. About 36 cheap cases at 1 mm,
+including Re_peak 7.2. Four-model check: 4 of 4 chose the suggested option.
 
-- [ ] Yes, Series A and Series B (Suggested)
+**Decided (3 December 2026):** the suggested option; all four models chose it.
+
+- [x] Yes, Series A and Series B (Suggested)
 - [ ] Only Series B (realistic diameters)
 - [ ] Only Series A
 
 ### Q5: How should the suture geometry scale at 0.1 to 0.3 mm? (both: doctors give the surgical practice, engineers turn it into geometry)
 
 **Context:** Study 3 used a 15 % waist and a bite of 0.15 mm for a 1 mm vessel. With 11-0
-or 12-0 sutures the thread and bites are relatively larger in a 0.2 mm vessel. Ahmet's
-experience would help here.
+or 12-0 sutures the thread is about as thin relative to the vessel as at 1 mm down to
+0.2 mm, but at 0.1 mm it is 2 to 3 times thicker relative to the vessel (no thread is thinner
+than 12-0). Ahmet's experience would help here: a surgeon cannot see the narrowing as a
+percentage, but can give thread size, number of stitches and bite. Four-model check: 2 chose
+the suggested option, 2 a combination with the third; the suggested option now includes it.
 
-- [ ] Scale waist and bite with D1 (same shape as Study 3) and add one case with a 25 % waist at 0.3 mm (Suggested)
+**Decided (10 December 2026):** a new option, from the doctor's answer and the literature
+check. The doctor: 11-0 or 12-0, the needle matters more than the thread, 4 to 5 stitches,
+bite 1 to 1.5 wall thicknesses but at least 2 to 3 needle diameters, always dilates, ideally
+no narrowing. Literature: a 50 µm needle below 0.5 mm [P1]. This contradicts pure scaling
+with D1, which all four models had preferred before the answer was known.
+
+- [ ] Scale waist and bite with D1 (same shape as Study 3), add a 25 % waist at 0.3 and 0.1 mm
 - [ ] Keep absolute bite and thread sizes (relatively larger waist in small vessels)
-- [ ] Ahmet gives typical stitch count, bite and narrowing for 0.3 mm and 0.1 mm
+- [x] Bite with an absolute floor, `max(0.15·D1, 0.125 mm)`; dilation, 15 % waist and gather scale with D1; waist 0 %, waist 25 % and a scaled bite as sensitivity at 0.3 mm (Suggested)
 
 ### Q6: Should Study 4 (elastic walls) be repeated at small diameters? (engineers)
 
 **Context:** Study 4 showed elasticity changes the metrics by at most about 15 % at 1 mm. No
-compliance data exist below 1 mm.
+compliance data exist below 1 mm. Four-model check: 3 chose the suggested option and asked
+for a fixed trigger; Ergo chose "in any case", because a loose condition means the case is
+probably never run.
 
-- [ ] Only if the pilot gives a reason; then one elastic vein-graft case at 0.5 mm with its rigid twin (Suggested)
+**Decided (10 December 2026):** the suggested option.
+
+- [x] Only if the trigger of Phase 2 fires (a 0.5 mm decision near its threshold, or OSI near 0.1); then one elastic vein-graft case at 0.5 mm with its rigid twin (Suggested)
 - [ ] One elastic case at 0.5 mm in any case
 - [ ] Skip it
 
@@ -763,9 +923,12 @@ stable and the most accurate run of Phase 0, and affordable for non-sutured case
 no step or taper has been run at 0.1 mm yet). On the
 sutured mesh it oscillates at every size tested, 1 mm included; there the momentum predictor
 off is stable, but at 1 mm it changed the Study 1 backflow length by 10 % and the OSI length
-by 20 %. Both are qualified in Phase 0b against the fixed tolerance.
+by 20 %. Both are qualified in Phase 0b against the fixed tolerance; the viscous limit uses
+the smallest cell edge. Four-model check: 4 of 4 chose the suggested option.
 
-- [ ] By mesh type: non-sutured cases with the Studies 1 to 4 setting and the viscous limit; sutured cases with the predictor off, qualified at every diameter (Suggested)
+**Decided (3 December 2026):** the suggested option; all four models chose it.
+
+- [x] By mesh type: non-sutured cases with the Studies 1 to 4 setting and the viscous limit; sutured cases with the predictor off, qualified at every diameter (Suggested)
 - [ ] Predictor off for every case, with whatever time step Phase 0b shows is needed
 - [ ] Decide after Phase 0b without a preference now
 
@@ -774,7 +937,30 @@ by 20 %. Both are qualified in Phase 0b against the fixed tolerance.
 **Context:** the rule in section 9 needs two thresholds. Backflow length at most X % above the
 creeping-flow value for the diameter ratio (the smallest possible backflow behind a sharp
 step), and an OSI > 0.1 length below Y·D1. These are clinical choices; Ahmet's view would help.
+X = 5 % is below one cell even on the refined mesh (about 1.3 µm at 0.1 mm), and Y = 0 lets a
+single noisy cell decide. Section 9 shows the expected boundary diameter for X = 5, 15 and
+30 % (about 0.18, 0.26 and 0.35 mm, perforator). Four-model check: 4 of 4 chose the
+suggested option.
 
-- [ ] X = 15 %, Y = 0.1·D1 (Suggested)
+**Decided (3 December 2026), to be checked by Ahmet:** the suggested option; all four
+models chose it. The doctor confirmed the direction on 10 December 2026 ("as the diameter
+gets smaller, the tolerance for mismatch increases") and gave no number.
+
+- [x] X = 15 %, Y = 0.1·D1, with a "borderline" answer near the threshold and the X = 5, 15, 30 % band reported (Suggested)
 - [ ] Stricter: X = 5 %, Y = 0 (no oscillating shear at all)
 - [ ] Ahmet proposes values from clinical experience
+
+### Q11: Should the surgeon's main range, 1.5 to 2.5 mm, be added to Study 5? (both)
+
+**Context:** the doctor's main work (liver transplant, free tissue transfer) uses vessels of
+1.5 to 2.5 mm; below 1 mm he sutures arteries mainly in finger replantation. Flap pedicles
+of 1.5 to 2.5 mm carry about 5 to 15 mL/min, a peak Reynolds number below about 100 (our
+estimate), which Studies 1 to 5 cover. The hepatic artery carries about 100 to 300 mL/min, a
+mean Reynolds number of about 250 to 650, where the laminar axisymmetric model may no longer
+hold.
+
+**Decided (10 December 2026):** not in Study 5.
+
+- [x] No: Study 5 stays at 0.1 to 0.9 mm; the hepatic artery is noted as a candidate for a separate study, and asked to the doctors (D6) and the engineer (M9) (Suggested)
+- [ ] Add two Series A points at Re_peak 88 and about 120
+- [ ] Add a Series C at 1.5, 2.0 and 2.5 mm with flap and liver flows
