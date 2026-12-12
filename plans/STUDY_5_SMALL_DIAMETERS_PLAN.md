@@ -1,17 +1,24 @@
 # Study 5 plan: do the graft rules hold for 0.1 to 0.9 mm vessels?
 
-> **Status:** draft for review by Emre Dağlı and Ahmet Biçer (2 December 2026). Phase 0
-> (numerics at 0.1 mm) has been run; Phase 0b, Series A and Series B have not.
+> **Status:** carried out (12 December 2026). Written as a draft for review by Emre Dağlı
+> and Ahmet Biçer on 2 December 2026, when only Phase 0 (numerics at 0.1 mm) had been run.
 > Revised the same day after three review rounds by four other AI models (Claude Fable 5.2,
 > Codex GPT-6.2-Sol, Ergo 1.0, GLM 5). Branch: `study-05-diameter-range`.
 > **Update 10 December 2026:** the surgeon's answers arrived and the open points were checked
 > in the literature; every question of section 15 is now decided, and the plan is reconciled
 > with them (decision D20, section 14). Implementation starts with Phase 0b.
+> **Update 12 December 2026:** Phase 0b, Series A, Series B and the sensitivity cases have
+> been run (218 cases, including the recheck of Study 3). Phase 0b changed the solver setting of the non-sutured cases
+> (decision D21, section 14, and "Phase 0b result" in section 7). Results:
+> [STUDY_5_SMALL_DIAMETERS.md](../STUDY_5_SMALL_DIAMETERS.md).
 
 **Related documents:**
 
 - [Phase 0 findings: why 0.1 mm was slow, and how to fix it](../study5/phase0/PHASE0_FINDINGS.md)
   (numerical notes, all test results, the Study 3 side finding, how to reproduce)
+- [Phase 0b findings: numerical qualification](../study5/PHASE0B_FINDINGS.md) (time step,
+  mesh, benchmark, the new solver setting, the backflow measure on sutured walls)
+- [Study 5 results](../STUDY_5_SMALL_DIAMETERS.md) and [all tables](../study5/results/scale.md)
 - [Questions to the surgeon and the doctor's answers](../questions/doctor-answers-2026-12-10.md)
   (10 December 2026: clinical use, diameter mismatch, suturing, flow, connection type; with
   a literature check of the points left open)
@@ -460,6 +467,42 @@ Steps:
 9. **Solver tolerances:** at Re 0.42 and D1 = 1 mm the pressure scale is about 4e-4 m²/s², so
    the absolute pressure tolerance (1e-6) is scaled with the flow.
 
+### Phase 0b result (12 December 2026)
+
+Phase 0b has been run (98 cases); details and all tables are in
+[study5/PHASE0B_FINDINGS.md](../study5/PHASE0B_FINDINGS.md). What it changed in this plan:
+
+- **Solver setting of the non-sutured cases (replaces the setting above).** The Studies 1 to 4
+  setting with the viscous limit is stable, but below Re_peak about 10 it is not converged in
+  the time step: the peak backflow is about 10 % too long and the OSI > 0.1 length two to four
+  times too long (the time step is then set by `maxDeltaT`, and one PISO pass per step is not
+  enough). The setting used instead is **momentum predictor off, 3 outer correctors,
+  `maxDeltaT = T/4000`, Courant 1**. It matches the converged values at Re_peak 0.42, 3 and
+  7.2 within one cell, matches the Studies 1 to 4 setting at Re_peak 24 and 44 within 3 %,
+  needs no viscous limit, and takes 0.7 CPU hours at 0.1 mm instead of more than 11. It is
+  used for all non-sutured Series B cases and for Series A below Re_peak 10; Series A at
+  Re_peak 13, 24 and 44 keeps the Studies 1 to 4 setting.
+- **Sutured setting:** as planned (`maxDeltaT = T/4000` is enough; T/16000 gives the same).
+- **Axial cell behind a step:** not below 0.02·D1 (h/10 for the 1 → 1.41 step, h/20 for the
+  1 → 2 step); a 0.01·D1 cell made the viscous limit ten times stricter.
+- **Benchmark:** Oliveira 1998 reproduced within 1.5 % on a fine mesh; on the working mesh
+  within 2.7 % at ratio 2 and 7 % short (one cell) at ratio 1.5.
+- **Mesh convergence:** the decision metrics (OSI length, recovery length, backflow yes or
+  no) are inside the tolerance. Peak backflow lengths are reported with about 10 % (steps)
+  and 15 % (sutured walls) uncertainty.
+- **Backflow measure:** `recirculation_length` of `scripts/analyze.py` counts only the first
+  reversed stretch per suture line, which on a sutured wall can be a two-cell stretch in front
+  of the main zone. Study 5 uses the last reattachment point behind sharp steps and the total
+  reversed wall length on tapers and sutured walls.
+- **Step 8, Studies 3 and 4 (decision D8):** all 12 sutured cases of Study 3 were rerun.
+  Peak shear rates are reproduced within 3 %, and backflow lengths too, except that the two
+  largest are about 20 % longer because Study 5 samples exactly at peak flow and Studies 1 to
+  4 sampled about 10 ms earlier. The published OSI > 0.1 lengths are too long wherever the
+  disturbance is small or moderate (suture line alone 0.38 → 0 mm, graft 0.44 → 0.22 mm,
+  long gather 0.85 → 0 mm); the original runs have the wall-shear spikes found in Phase 0.
+  The conclusions of Study 3 stand. A correction note for Study 3 and the README is due and
+  has not been added yet; the two elastic sutured cases of Study 4 are not rerun.
+
 ### Phase 1: Series A, controlled Re sweep
 
 D1 = 1 mm, perforator pulse, flow scaled, Re_peak 0.42, 1, 3, 7.2, 13, 24 and 44
@@ -856,6 +899,25 @@ fairly sure of; say so if one of them looks wrong.
     each states the working assumption used until it is answered, so none blocks the work.
   - Possible later studies, not part of Study 5: flow from the larger into the smaller vessel
     and side-to-end repairs (doctor's remark), the hepatic artery, LVA (Study 6).
+- **D21, Phase 0b outcome (12 December 2026):**
+  - Non-sutured cases below Re_peak 10 (all of Series B, 16 Series A cases): momentum
+    predictor off, 3 outer correctors, `maxDeltaT = T/4000`; no viscous time-step limit.
+    This replaces the non-sutured half of the Q9 decision; the sutured half stands.
+  - All Series B diameters were run in one go instead of pilot first: with the new setting a
+    case takes about an hour at every diameter.
+  - Backflow is measured as described under "Phase 0b result"; OSI lengths and recovery
+    lengths decide, backflow lengths carry 10 to 15 % uncertainty.
+  - The length rule keeps its coefficient and gets a floor:
+    `L_min = max(0.5·D1, 0.14·Re_peak·(D3 − D1))`.
+  - Six graft-length cases at 0.7 and 0.9 mm were added (rule length × 1.2, × 1.5 and a long
+    reference) to test the rule at small diameters directly.
+  - Not run (gated, no trigger met): the elastic case at 0.5 mm (no decision at 0.5 mm lies
+    near its threshold in the sutured cases: no backflow and no OSI zone), the Carreau pair
+    and the video.
+  - Backflow lengths of Study 5 are taken exactly at peak flow and are about 15 to 20 %
+    longer than the Studies 1 to 4 convention for large zones; they are not mixed.
+  - Open from D8: correction note for the OSI lengths of the sutured Study 3 cases (all 12
+    rerun), and a rerun of the two elastic sutured cases of Study 4.
 
 ## 15. Questions
 

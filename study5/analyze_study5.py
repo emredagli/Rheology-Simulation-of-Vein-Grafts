@@ -106,6 +106,21 @@ def metrics(case):
     xp, wp = xp[o], wp[o]
     row["backflow"] = a.recirculation_length(xp, wp, pcs)
     exps = expansions(pcs)
+    # every reversed stretch downstream of the donor (analyze.py counts only the first one per
+    # suture line, which on sutured walls can be a two-cell blip in front of the main bubble)
+    x_first = pcs[0][0] - (pcs[1][0] if pcs[1][3] != "cyl" else 0) if len(pcs) > 1 else 0.0
+    rev = (wp > 0) & (xp > min(x_first, pcs[0][0]) - 1e-9)
+    seg = np.diff(xp, append=xp[-1]) * rev
+    runs, cur = [], 0.0
+    for sgm, r in zip(seg, rev):
+        if r:
+            cur += sgm
+        elif cur:
+            runs.append(cur); cur = 0.0
+    if cur:
+        runs.append(cur)
+    row["backflow_sum"] = float(sum(runs))
+    row["backflow_main"] = float(max(runs)) if runs else 0.0
     k_up, k_dn, xs = exps[-1] if exps else (0, len(pcs) - 1, pcs[0][0])
     h = (pcs[k_dn][1] - pcs[k_up][1]) / 2 if exps else float("nan")
     cr = crossings(xp, wp)
@@ -179,7 +194,7 @@ def main():
         w = csv.DictWriter(f, fieldnames=keys)
         w.writeheader()
         w.writerows(rows)
-    cols = ["case", "d1", "re_peak", "backflow", "xr_last", "osi_len_0.1", "max_osi", "recovery", "mean_reattach",
+    cols = ["case", "d1", "re_peak", "backflow", "backflow_main", "backflow_sum", "xr_last", "osi_len_0.1", "max_osi", "recovery", "mean_reattach",
             "donor_wss_ratio", "donor_wss_spread", "peak_shear_rate", "steps", "dt_min", "cpu_h"]
     fmt = lambda v: v if isinstance(v, str) else ("" if v is None else f"{v:.4g}")
     md = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]

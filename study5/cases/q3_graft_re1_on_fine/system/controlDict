@@ -13,10 +13,10 @@ startFrom       latestTime;
 startTime       0;
 stopAt          endTime;
 endTime         2.571;
-deltaT          2.65e-06;
+deltaT          1e-05;
 adjustTimeStep  yes;
 maxCo           0.25;
-maxDeltaT       2.649e-05;   // min(1 ms, nu*dt/d^2 <= 3.5, d = 0.00999575512496718 D1)
+maxDeltaT       0.0001114;   // min(1 ms, nu*dt/d^2 <= 3.5, d = 0.020500000000000008 D1)
 writeControl    adjustableRunTime;
 writeInterval   0.021425;     // T/40: write 7 of every heartbeat is peak flow
 purgeWrite      4;
@@ -71,7 +71,7 @@ functions
         fields          (phi);
         writeFields     false;
         writeControl    timeStep;
-        writeInterval   5;
+        writeInterval   1;
         log             false;
     }
     wallSample
@@ -97,7 +97,7 @@ functions
         fields          (p);
         writeFields     false;
         writeControl    timeStep;
-        writeInterval   5;
+        writeInterval   1;
         log             false;
     }
 }

@@ -1,6 +1,6 @@
 # Study 3: a real sutured anastomosis
 
-[Overview (README)](README.md) · [Study 1: sudden steps](STUDY_1_SUDDEN_STEPS.md) · [Study 2: wedge-excision tapers](STUDY_2_WEDGE_EXCISION_TAPERS.md) · **Study 3: sutured anastomosis** · [Study 4: compliant walls](STUDY_4_COMPLIANT_WALLS.md)
+[Overview (README)](README.md) · [Study 1: sudden steps](STUDY_1_SUDDEN_STEPS.md) · [Study 2: wedge-excision tapers](STUDY_2_WEDGE_EXCISION_TAPERS.md) · **Study 3: sutured anastomosis** · [Study 4: compliant walls](STUDY_4_COMPLIANT_WALLS.md) · [Study 5: small diameters](STUDY_5_SMALL_DIAMETERS.md)
 
 > **AI model:** the cases, scripts, analysis and write-up of this study were produced
 > with **Claude Opus 5.5** (Anthropic) in Claude Code, under the author's direction.
@@ -407,4 +407,4 @@ Still frame at peak flow (whole anastomosis):
 <a id="ref-10"></a>
 10. Huang Y, Furtmüller GJ, Tong D, Zhu S, Lee WPA, Brandacher G, et al. MEMS-based handheld Fourier domain Doppler optical coherence tomography for intraoperative microvascular anastomosis imaging. PLoS One. 2014;9(12):e114215. doi:[10.1371/journal.pone.0114215](https://doi.org/10.1371/journal.pone.0114215)
 
-[Overview (README)](README.md) · [Study 1: sudden steps](STUDY_1_SUDDEN_STEPS.md) · [Study 2: wedge-excision tapers](STUDY_2_WEDGE_EXCISION_TAPERS.md) · **Study 3: sutured anastomosis** · [Study 4: compliant walls](STUDY_4_COMPLIANT_WALLS.md)
+[Overview (README)](README.md) · [Study 1: sudden steps](STUDY_1_SUDDEN_STEPS.md) · [Study 2: wedge-excision tapers](STUDY_2_WEDGE_EXCISION_TAPERS.md) · **Study 3: sutured anastomosis** · [Study 4: compliant walls](STUDY_4_COMPLIANT_WALLS.md) · [Study 5: small diameters](STUDY_5_SMALL_DIAMETERS.md)

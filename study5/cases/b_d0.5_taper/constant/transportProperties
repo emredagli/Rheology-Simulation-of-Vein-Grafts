@@ -1,0 +1,11 @@
+FoamFile
+{
+    version 2.0;
+    format  ascii;
+    class   dictionary;
+    object  transportProperties;
+}
+
+// Newtonian blood: mu = 0.0035 Pa s, rho = 1060 kg/m3  ->  nu = mu/rho
+transportModel Newtonian;
+nu             3.3e-06;

@@ -16,7 +16,8 @@ solvers
 
 PIMPLE
 {
-    nOuterCorrectors         1;
+    nOuterCorrectors         3;
     nCorrectors              2;
+    momentumPredictor        no;
     nNonOrthogonalCorrectors 0;
 }

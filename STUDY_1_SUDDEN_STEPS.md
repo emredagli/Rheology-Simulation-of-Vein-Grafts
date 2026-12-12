@@ -1,6 +1,6 @@
 # Study 1: sudden diameter steps and vein grafts
 
-[Overview (README)](README.md) · **Study 1: sudden steps** · [Study 2: wedge-excision tapers](STUDY_2_WEDGE_EXCISION_TAPERS.md) · [Study 3: sutured anastomosis](STUDY_3_SUTURED_ANASTOMOSIS.md) · [Study 4: compliant walls](STUDY_4_COMPLIANT_WALLS.md)
+[Overview (README)](README.md) · **Study 1: sudden steps** · [Study 2: wedge-excision tapers](STUDY_2_WEDGE_EXCISION_TAPERS.md) · [Study 3: sutured anastomosis](STUDY_3_SUTURED_ANASTOMOSIS.md) · [Study 4: compliant walls](STUDY_4_COMPLIANT_WALLS.md) · [Study 5: small diameters](STUDY_5_SMALL_DIAMETERS.md)
 
 > **AI model:** the cases, scripts, analysis and write-up of this study were produced
 > with **Claude Opus 5.5** (Anthropic) in Claude Code, under the author's direction.
@@ -404,4 +404,4 @@ Still frame at peak flow (whole anastomosis):
 <a id="ref-8"></a>
 8. Macagno EO, Hung TK. Computational and experimental study of a captive annular eddy. J Fluid Mech. 1967;28(1):43-64. doi:[10.1017/S0022112067001892](https://doi.org/10.1017/S0022112067001892)
 
-[Overview (README)](README.md) · **Study 1: sudden steps** · [Study 2: wedge-excision tapers](STUDY_2_WEDGE_EXCISION_TAPERS.md) · [Study 3: sutured anastomosis](STUDY_3_SUTURED_ANASTOMOSIS.md) · [Study 4: compliant walls](STUDY_4_COMPLIANT_WALLS.md)
+[Overview (README)](README.md) · **Study 1: sudden steps** · [Study 2: wedge-excision tapers](STUDY_2_WEDGE_EXCISION_TAPERS.md) · [Study 3: sutured anastomosis](STUDY_3_SUTURED_ANASTOMOSIS.md) · [Study 4: compliant walls](STUDY_4_COMPLIANT_WALLS.md) · [Study 5: small diameters](STUDY_5_SMALL_DIAMETERS.md)

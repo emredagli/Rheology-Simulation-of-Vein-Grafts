@@ -13,8 +13,9 @@ surgeons: how much does a diameter mismatch disturb the flow, and does a graft h
 > Same physics (biphasic heartbeat, Newtonian blood, WSS/OSI/RRT), but a fast
 > axisymmetric model and one script per task.
 
-> **AI model:** the cases, scripts, analysis and write-up of all studies were produced
-> with **Claude Opus 5.5** (Anthropic) in Claude Code, under the author's direction.
+> **AI model:** the cases, scripts, analysis and write-up were produced with **Claude Opus 5.5**
+> (Studies 1 to 4) and **Claude Fable 5.2** (Study 5), both Anthropic, in Claude Code, under
+> the author's direction.
 
 ---
 
@@ -26,6 +27,7 @@ surgeons: how much does a diameter mismatch disturb the flow, and does a graft h
 | **2. Wedge-excision tapers** (Step 5) | Do the conclusions still hold when each suture line is a smooth taper (the wedge-excision technique) instead of a step? | 22 | [STUDY_2_WEDGE_EXCISION_TAPERS.md](STUDY_2_WEDGE_EXCISION_TAPERS.md) |
 | **3. Sutured anastomosis** (Step 5 "real") | What does a usual hand-sewn anastomosis (dilated smaller end, gathered larger end, narrowed suture line) do to the flow? | 12 | [STUDY_3_SUTURED_ANASTOMOSIS.md](STUDY_3_SUTURED_ANASTOMOSIS.md) |
 | **4. Compliant walls** (Step 6) | Does wall elasticity, and a stiffness mismatch between artery and vein graft, change the flow and the conclusions? | 13 | [STUDY_4_COMPLIANT_WALLS.md](STUDY_4_COMPLIANT_WALLS.md) |
+| **5. Small diameters** | Do the graft rules hold for donor vessels of 0.1 to 0.9 mm, and is a graft needed there at all? | 218 | [STUDY_5_SMALL_DIAMETERS.md](STUDY_5_SMALL_DIAMETERS.md) |
 
 ![Geometry: direct anastomosis and vein graft, vessels centred on the flow axis](results/img/geometry.svg)
 
@@ -141,6 +143,32 @@ Details: [Wall values and sources](STUDY_4_COMPLIANT_WALLS.md#where-the-wall-val
 [Compliant vs rigid](STUDY_4_COMPLIANT_WALLS.md#compliant-vs-rigid-walls),
 [Videos](STUDY_4_COMPLIANT_WALLS.md#videos).
 
+### Study 5: small diameters
+
+1. **Smaller vessels tolerate a 1:2 mismatch better.** With the blood flow falling as
+   D^2.76 (Re_peak 0.4 at 0.1 mm, 20 at 0.9 mm), a hand-sewn 1:2 anastomosis has no
+   backflow and no oscillating shear up to 0.6 mm; 0.7 and 0.8 mm are borderline; from
+   0.9 mm on it behaves as at 1 mm.
+2. **A sudden step keeps a small, fixed backflow zone** of 0.26·D1 down to 0.1 mm (the
+   creeping-flow value); it exceeds that by 15 % from 0.27 mm on.
+3. **Both graft rules hold where a graft is needed.** A sewn √(D1·D2) graft removes the
+   disturbed flow at every diameter; graft diameters of 1.3 to 1.55·D1 are tied. The
+   length rule keeps its coefficient and gets a floor,
+   L_min = max(0.5·D1, 0.14·Re_peak·(D3 − D1)); grafts at the rule length are within 4 %
+   of a long graft at 0.7, 0.9 and 1 mm.
+4. **Re_peak carries the rules across sizes.** Cases with the same Re_peak at 1 mm and at
+   0.1, 0.5 or 0.7 mm agree within 7 %.
+5. **A strongly pulsatile artery lowers the limit** (backflow already at 0.5 mm), and
+   **the shear rate at a narrowed suture line stays above 1000 1/s at every size.**
+6. **Method:** below Re_peak 10 the solver setting of Studies 1 to 4 is not converged in
+   the time step; Study 5 uses a qualified setting and a benchmark (Oliveira 1998, within
+   1.5 %). Studies 1 to 4 (Re_peak 44 and above) are not affected.
+
+Details: [Results against diameter](STUDY_5_SMALL_DIAMETERS.md#results-against-diameter),
+[When is a graft not needed?](STUDY_5_SMALL_DIAMETERS.md#when-is-a-graft-not-needed),
+[Length rule](STUDY_5_SMALL_DIAMETERS.md#does-the-length-rule-hold),
+[Numerical qualification](study5/PHASE0B_FINDINGS.md).
+
 ### Do the two graft formulas hold in all four studies?
 
 Study 1 derived two rules for a vein graft between a donor artery of diameter D1 and a
@@ -154,6 +182,7 @@ gentle tapers (wedge excision) a graft is simply no longer necessary.
 | **2. Wedge-excision tapers** | ✅ **Holds, but matters less.** With 7° tapers every graft (and no graft) has zero backflow. With steep 20° tapers every graft from 1.3 to 1.55 mm removes the backflow, and √(D1·D2) splits the disturbance equally between the two sutures. | ✅ **Safe upper bound.** After a taper the flow recovers within 3 to 75 % of the sudden-step length; no graft from 0.6 to 10 mm shows backflow. With tapers of 14° or less the length is a surgical choice. |
 | **3. Sutured anastomosis** | ✅ **Holds and is needed.** The √(D1·D2) graft cuts the backflow of a sutured 1 → 2 mm joint from 1.43 to 0.49 mm. For 1 → 3 mm one graft still leaves 0.95 mm (two grafts or tapers needed). | ✅ **Sufficient.** Grafts of 2.5 (= L_min), 3.5, 5 and 10 mm all give the same 0.49 mm backflow. Wall shear recovers more slowly behind the narrowed suture line, but without backflow, so short grafts are not worse. |
 | **4. Compliant (elastic) walls** | ✅ **Unchanged.** Elastic artery / vein / artery grafts keep the rigid-wall backflow (0.88 to 0.96 mm vs 1.88 mm for the direct suture) and OSI length; the sutured graft still cuts 1.43 → 0.49 mm. | ✅ **Unchanged.** The wall moves only about 1 % of the radius per beat, far less than the 40 to 200 % geometric step that sets the recovery length. Tested with a 5 mm graft (2 × L_min). |
+| **5. Small diameters (0.1 to 0.9 mm)** | ✅ **Holds where a graft is needed.** The sewn √(D1·D2) graft removes the disturbed flow at every diameter and with both pulses; 1.3 to 1.55·D1 are tied. Below about 0.7 mm (1:2, gentle pulse) a hand-sewn joint needs no graft. | ✅ **Holds, with a floor:** max(0.5·D1, 0.14·Re_peak·(D3 − D1)). Grafts at the rule length are within 4 % of a long graft. Below 1 mm the shortest sewable graft (2 to 3 diameters) is always long enough. |
 
 What the rules mean in practice (1 mm donor, Re_peak = 44):
 
@@ -175,8 +204,9 @@ What the rules mean in practice (1 mm donor, Re_peak = 44):
 | Steep or sudden transition, D2/D1 ≤ 1.5 | Direct suture; the disturbed zone stays below 1 mm. |
 | Steep or sudden transition, 1.5 < D2/D1 ≤ 2.25 | Vein graft D3 = √(D1·D2), length L ≥ 6·(D3 − D1). |
 | Steep or sudden transition, D2/D1 > 2.25 | One graft is not enough; consider two grafts in series. |
+| Donor smaller than 1 mm, D2/D1 = 2, hand-sewn (Study 5) | Up to about 0.6 mm: direct suture, no flow reason for a graft. 0.7 to 0.8 mm: borderline. From about 0.9 mm, or from about 0.5 mm in a strongly pulsatile artery: vein graft √(D1·D2) of any sewable length, or a wedge-excision taper. Keep the suture line from narrowing the lumen at every size. |
 
-All results hold for Newtonian blood, straight vessels and one flow (Re_peak = 44); Study 4 shows they also hold with elastic walls. See [Limitations](#limitations).
+Studies 1 to 4 hold for Newtonian blood, straight vessels and one flow (Re_peak = 44); Study 4 shows they also hold with elastic walls. Study 5 extends them to Re_peak 0.4 to 44 and donors of 0.1 to 0.9 mm, with an assumed (not measured) blood flow. See [Limitations](#limitations).
 
 ---
 
@@ -245,6 +275,15 @@ scripts/
   paraview_video.py          Study 4: 4K MP4 videos of the 3rd heartbeat (results/video/)
   run_video_case.sh          Studies 1 to 3: re-run the 3rd heartbeat with 150 writes for a video (run_video/)
   paraview_compare_video.py  Studies 1 to 3: side-by-side 4K MP4 videos (results/video/)
+study5/                      Study 5: small diameters
+  make_study5.py             case generator (geometry in units of D1, all case groups)
+  run.sh, status.sh          run the cases in Docker, show progress
+  analyze_study5.py          metrics table (study5/results/metrics.csv)
+  compare_scale.py           tables and graphs against diameter and Re (study5/results/scale.md)
+  cases/                     OpenFOAM cases (generated, tracked in git)
+  phase0/, PHASE0B_FINDINGS.md   numerical qualification
+plans/                       Study 5 plan and its review archive
+questions/                   questions to the advisers and the surgeon's answers
 results/                     metrics.md, metrics.csv, smooth.md, real.md, compliant.md, img/, data/
   video/                     videos of all four studies (not tracked; shared through Google Drive)
 docs/img/                    images for TECHNICAL_SETUP.md
@@ -254,6 +293,7 @@ STUDY_1_SUDDEN_STEPS.md      Study 1 in detail (Steps 1 to 4)
 STUDY_2_WEDGE_EXCISION_TAPERS.md  Study 2 in detail (Step 5, tapers)
 STUDY_3_SUTURED_ANASTOMOSIS.md    Study 3 in detail (Step 5 "real", sutured geometry)
 STUDY_4_COMPLIANT_WALLS.md        Study 4 in detail (Step 6)
+STUDY_5_SMALL_DIAMETERS.md        Study 5 in detail (donor vessels of 0.1 to 0.9 mm)
 run/                         solver output (not tracked)
 run_video/                   3rd heartbeat re-run for the Study 1 to 3 videos (not tracked)
 ```

@@ -124,16 +124,26 @@ def graded(length, first, last):
     return n, 1 / g
 
 
-def axial_segments_refined(sections, nref):
-    """mc.axial_segments with axial cells of h/nref behind every sudden step (h = step
-    height): 2h uniform, then graded back to DX_FINE; graded down to h/nref before the step."""
+DX_STEP_MIN = 0.02      # smallest axial cell behind a step [D1]
+
+
+def step_dx(h, nref, fine=1):
+    """Axial cell size behind a step of height h: h/nref, but not below DX_STEP_MIN.
+    Phase 0b: at 0.1 mm a 0.01 D1 cell made the non-sutured setting oscillate unless the
+    viscous limit followed it (10 times more steps); 0.02 to 0.025 D1 is affordable."""
+    return h / min(nref, max(1, int(h / DX_STEP_MIN + 1e-9))) / fine
+
+
+def axial_segments_refined(sections, nref, fine=1):
+    """mc.axial_segments with axial cells of about h/nref behind every sudden step (h = step
+    height): 2h uniform, then graded back to DX_FINE; graded down to that size before the step."""
     segs, x = [], 0.0
     for i, (length, d) in enumerate(sections):
         r, last = d / 2, i == len(sections) - 1
         h_in = (d - sections[i - 1][1]) / 2 if i > 0 else 0.0
         h_out = (sections[i + 1][1] - d) / 2 if not last else 0.0
-        dx_in = h_in / nref if h_in > 1e-9 else None
-        dx_out = h_out / nref if h_out > 1e-9 else None
+        dx_in = step_dx(h_in, nref, fine) if h_in > 1e-9 else None
+        dx_out = step_dx(h_out, nref, fine) if h_out > 1e-9 else None
         parts = []                                    # (length, first dx, last dx)
         la = 2 * h_in if dx_in else 0.0
         lb = (mc.DX_FINE - dx_in) / 0.15 + dx_in if dx_in and dx_in < mc.DX_FINE else 0.0
@@ -179,7 +189,7 @@ def build_mesh(sections, nref, fine=1):
             dx = mc.DX_SUTURE if is_sutured(sections) else mc.DX_FINE
         else:
             if nref:
-                mc.axial_segments = lambda s: axial_segments_refined(s, nref * fine)
+                mc.axial_segments = lambda s: axial_segments_refined(s, nref, fine)
             segs = mc.axial_segments(sections)
             txt = mc.block_mesh_dict(sections)
             radii = sorted({s[2] for s in segs})
@@ -253,7 +263,7 @@ relaxationFactors { equations { U 0.9; ".*" 0.9; } }
 
 def write_case(name, d1, sections, q, s=S_PERF, mu=MU, nref=0, fine=1, solver=None,
                beats=3, end=None, steady=None, maxco=1.0, dt_div=1.0, visc="dmin",
-               ncorr=None, nomp=None, tmax_div=None, wss_steps=False, note=""):
+               ncorr=None, nomp=None, tmax_div=None, wss_steps=False, nouter=None, note=""):
     """One OpenFOAM case in study5/cases/<name>.
 
     d1 [mm], sections in units of D1, q = mean flow [m3/s], s = pulse amplitude.
@@ -379,6 +389,8 @@ def write_case(name, d1, sections, q, s=S_PERF, mu=MU, nref=0, fine=1, solver=No
             sub(fs, "nNonOrthogonalCorrectors 0;", f"nNonOrthogonalCorrectors {2 if sutured else 1};")
         if nomp:
             sub(fs, "    nNonOrthogonalCorrectors", "    momentumPredictor        no;\n    nNonOrthogonalCorrectors")
+        if nouter:
+            sub(fs, "nOuterCorrectors         1;", f"nOuterCorrectors         {nouter};")
         if ncorr:
             sub(fs, "nCorrectors              2;", f"nCorrectors              {ncorr};")
     if sutured:        # skewed suture cells: same remedy as in make_cases.py
@@ -438,6 +450,9 @@ def q7():
             for nref in (10, 20):
                 out.append(dict(name=f"q7_exp{ratio:g}_re{re:g}_h{nref}", d1=1.0, sections=step(ratio),
                                 q=q_from_re(re, 1.0, 0.0), s=0.0, steady=1.0, nref=nref))
+        for re in (1, 5):      # all cells halved: is the radial resolution of the step the limit?
+            out.append(dict(name=f"q7_exp{ratio:g}_re{re:g}_h20_fine", d1=1.0, sections=step(ratio),
+                            q=q_from_re(re, 1.0, 0.0), s=0.0, steady=1.0, nref=20, fine=2))
     return out
 
 
@@ -521,11 +536,68 @@ def q6():
     return out
 
 
+def q8_rest():
+    """The other ten sutured cases of Study 3 (rerun after the first two moved in the OSI length)."""
+    c = dict(d1=1.0, q=CAROTID_Q, s=S_HIGH)
+    g = lambda L: graft(1.41, L, 2.0)
+    r = lambda secs, **kw: real5(secs, mc.BITE, **kw)
+    return [
+        dict(name="q8_real_D2-1.0", sections=r(step(1.0)), **c),
+        dict(name="q8_real_D2-2.0", sections=r(step(2.0)), **c),
+        dict(name="q8_real_graft_D2-3.0_L5", sections=r(graft(1.73, 5.0, 3.0, l2=30.0)), **c),
+        dict(name="q8_real_graft_L2.5", sections=r(g(2.5)), **c),
+        dict(name="q8_real_graft_L3.5", sections=r(g(3.5)), **c),
+        dict(name="q8_real_graft_L10", sections=r(g(10.0)), **c),
+        dict(name="q8_real_graft_L5_nowaist", sections=r(g(5.0), waist=0.0), **c),
+        dict(name="q8_real_graft_L5_waist25", sections=r(g(5.0), waist=0.25), **c),
+        dict(name="q8_real_graft_L5_nodil", sections=r(g(5.0), kd=1.0), **c),
+        dict(name="q8_real_graft_L5_gather1", sections=r(g(5.0), gather=1.0), **c),
+    ]
+
+
 @group
 def q8():
     """Phase 0b step 8: the sutured Study 3 cases behind the published conclusions, with the sutured setting."""
     return [dict(name="q8_real_graft_L5", d1=1.0, sections=real5(graft(1.41, 5.0, 2.0), mc.BITE), q=CAROTID_Q, s=S_HIGH),
-            dict(name="q8_real_D2-1.5", d1=1.0, sections=real5(step(1.5), mc.BITE), q=CAROTID_Q, s=S_HIGH)]
+            dict(name="q8_real_D2-1.5", d1=1.0, sections=real5(step(1.5), mc.BITE), q=CAROTID_Q, s=S_HIGH)] + q8_rest()
+
+
+@group
+def q9():
+    """Phase 0b step 9: time-step and mesh convergence of the OSI length at low Re (1 mm, perforator pulse)."""
+    st = step(2.0)
+    q = lambda re: q_from_re(re, 1.0, S_PERF)
+    return [
+        dict(name="q9_step2_re0.42_dt4", d1=1.0, sections=st, q=q(0.42), nref=20, dt_div=4),
+        dict(name="q9_step2_re0.42_dt16", d1=1.0, sections=st, q=q(0.42), nref=20, dt_div=16),
+        dict(name="q9_step2_re0.42_fine_dt4", d1=1.0, sections=st, q=q(0.42), nref=20, fine=2, dt_div=4),
+        dict(name="q9_step2_re3_dt4", d1=1.0, sections=st, q=q(3), nref=20, dt_div=4),
+        dict(name="q9_step2_re3_dt16", d1=1.0, sections=st, q=q(3), nref=20, dt_div=16),
+        dict(name="q9_step2_re7.2_dt4", d1=1.0, sections=st, q=q(7.2), dt_div=4),
+        dict(name="q9_step2_re7.2_ref", d1=1.0, sections=st, q=q(7.2), nref=20),
+        dict(name="q9_step2_re7.2_ref_dt4", d1=1.0, sections=st, q=q(7.2), nref=20, dt_div=4),
+        dict(name="q9_step141_re0.42_dt4", d1=1.0, sections=step(1.41), q=q(0.42), nref=20, dt_div=4),
+        dict(name="q9_step2_re0.42_out3", d1=1.0, sections=st, q=q(0.42), nref=20, nouter=3),
+        dict(name="q9_step2_re0.42_out3_dt4", d1=1.0, sections=st, q=q(0.42), nref=20, nouter=3, dt_div=4),
+        dict(name="q9_step2_re3_out3", d1=1.0, sections=st, q=q(3), nref=20, nouter=3),
+        dict(name="q9_step2_re7.2_ref_out3", d1=1.0, sections=st, q=q(7.2), nref=20, nouter=3),
+        dict(name="q9_step2_re0.42_nomp_out3", d1=1.0, sections=st, q=q(0.42), nref=20, solver="nomp", nouter=3),
+        dict(name="q9_step2_re0.42_nomp_out5", d1=1.0, sections=st, q=q(0.42), nref=20, solver="nomp", nouter=5),
+        dict(name="q9_step2_re3_nomp_out3", d1=1.0, sections=st, q=q(3), nref=20, solver="nomp", nouter=3),
+        dict(name="q9_step2_re7.2_ref_nomp_out3", d1=1.0, sections=st, q=q(7.2), nref=20, solver="nomp", nouter=3),
+        dict(name="q9_step01_nomp_out3", d1=0.1, sections=st, q=q_from_d(0.1), nref=20, solver="nomp", nouter=3),
+        dict(name="q9_step2_re24.4_nomp_out3", d1=1.0, sections=st, q=q(24.4), solver="nomp", nouter=3),
+        dict(name="q9_step2_re44_nomp_out3", d1=1.0, sections=st, q=CAROTID_Q, s=S_HIGH, solver="nomp", nouter=3),
+        dict(name="q9_graft_re1_L3_nomp_out3", d1=1.0, sections=graft(1.41, 3.0, 2.0), q=q(1), nref=20, solver="nomp", nouter=3),
+        dict(name="q9_graft_re1_L3_dt16", d1=1.0, sections=graft(1.41, 3.0, 2.0), q=q(1), nref=20, dt_div=16),
+    ]
+
+
+def a_low(re):
+    """Series A settings: below Re_peak 10 the Courant limit no longer keeps the time step small,
+    so the Series B setting is used (momentum predictor off, 3 outer correctors, h/20 behind steps;
+    Phase 0b step 9). Above, the Studies 1 to 4 setting."""
+    return dict(nref=20, solver="nomp", nouter=3) if re < 10 else dict(nref=0)
 
 
 @group
@@ -533,9 +605,9 @@ def a():
     """Phase 1, Series A: controlled Re sweep at D1 = 1 mm, perforator pulse."""
     out = []
     for re in RE_A:
-        q, nref, tag = q_from_re(re, 1.0, S_PERF), low_re(re), f"re{re:g}"
-        out.append(dict(name=f"a_step141_{tag}", d1=1.0, sections=step(1.41), q=q, nref=nref))
-        out.append(dict(name=f"a_step2_{tag}", d1=1.0, sections=step(2.0), q=q, nref=nref))
+        q, tag = q_from_re(re, 1.0, S_PERF), f"re{re:g}"
+        out.append(dict(name=f"a_step141_{tag}", d1=1.0, sections=step(1.41), q=q, **a_low(re)))
+        out.append(dict(name=f"a_step2_{tag}", d1=1.0, sections=step(2.0), q=q, **a_low(re)))
         if re >= 10:
             p = lmin_guess(re)
             lengths = [round(0.5 * p, 2), p, round(2 * p, 2), max(round(4 * p, 1), 6.0)]
@@ -544,12 +616,99 @@ def a():
         else:
             lengths = [3.0]
         for ln in lengths:
-            out.append(dict(name=f"a_graft_{tag}_L{ln:g}", d1=1.0, sections=graft(1.41, ln, 2.0), q=q, nref=nref))
+            out.append(dict(name=f"a_graft_{tag}_L{ln:g}", d1=1.0, sections=graft(1.41, ln, 2.0), q=q, **a_low(re)))
     for re in (1, 13):
         ln = 6.0 if re == 1 else max(round(4 * lmin_guess(re), 1), 6.0)
         for d3 in (1.3, 1.55):
             out.append(dict(name=f"a_d3-{d3:g}_re{re:g}_L{ln:g}", d1=1.0, sections=graft(d3, ln, 2.0),
-                            q=q_from_re(re, 1.0, S_PERF), nref=low_re(re)))
+                            q=q_from_re(re, 1.0, S_PERF), **a_low(re)))
+    return out
+
+
+B_PILOT = (0.1, 0.5, 0.9)
+B_REST = (0.2, 0.3, 0.4, 0.6, 0.7, 0.8)
+B_HIGH = (0.1, 0.5, 0.9)
+
+
+def lmin_rule(re, d3=1.41):
+    """Corrected length rule [D1]: the Study 1 rule 0.14*Re_peak*(D3-D1) with a floor of 0.5 D1
+    (Series A: a 0.47 D1 graft at Re 1 is within 4 % of a long one)."""
+    return round(max(0.5, 0.14 * re * (d3 - 1)), 2)
+
+
+def b_cases(d, s=S_PERF, kinds=("step", "graft", "taper", "sut", "sutgraft")):
+    """The five Series B cases of one donor diameter d [mm] (D2 = 2 D1, D3 = 1.41 D1)."""
+    q = q_from_d(d)
+    re = re_peak(q, d, s)
+    bite, ln = bite_units(d), lmin_rule(re)
+    ln_sut = max(ln, sewable_min(1.41, 2.0, bite))
+    tag = f"b_d{d:g}" + ("_high" if s == S_HIGH else "")
+    secs = dict(step=step(2.0), graft=graft(1.41, ln, 2.0), taper=mc.smooth(step(2.0)),
+                sut=real5(step(2.0), bite), sutgraft=real5(graft(1.41, ln_sut, 2.0), bite))
+    out = []
+    for k in kinds:
+        c = dict(name=f"{tag}_{k}", d1=d, sections=secs[k], q=q, s=s,
+                 note=f"Re_peak {re:.3g}; graft L {ln} D1, sutured graft L {ln_sut} D1, bite {bite:.3g} D1")
+        if k in ("step", "graft", "taper"):       # Phase 0b step 9: no viscous time-step limit needed
+            c.update(solver="nomp", nouter=3)
+        if k in ("step", "graft"):
+            c.update(nref=20)
+        out.append(c)
+    return out
+
+
+@group
+def b_pilot():
+    """Phase 2, Series B pilot: 0.1, 0.5 and 0.9 mm (both pulses) and the three extra 1 mm anchor cases."""
+    out = []
+    for d in B_PILOT:
+        out += b_cases(d)
+    for d in B_HIGH:
+        out += b_cases(d, S_HIGH)
+    return out + b_cases(1.0, kinds=("taper", "sut", "sutgraft"))
+
+
+@group
+def b_rest():
+    """Phase 2, Series B: the remaining six diameters, perforator pulse."""
+    return [c for d in B_REST for c in b_cases(d)]
+
+
+@group
+def sens():
+    """Sensitivity: flow law n at 0.3 and 0.5 mm, viscosity at 0.1 mm, steady twins at 0.5 mm, suture shape at 0.3 mm."""
+    ns = dict(solver="nomp", nouter=3)
+    out = []
+    for n in (2.5, 3.0):
+        for d in (0.3, 0.5):
+            q = q_from_d(d, n)
+            out.append(dict(name=f"s_n{n:g}_d{d:g}_step", d1=d, sections=step(2.0), q=q, nref=20, **ns))
+            out.append(dict(name=f"s_n{n:g}_d{d:g}_sut", d1=d, sections=real5(step(2.0), bite_units(d)), q=q))
+    q = q_from_d(0.1)
+    out.append(dict(name="s_mu2.7_d0.1_step", d1=0.1, sections=step(2.0), q=q, mu=2.7e-3, nref=20, **ns))
+    out.append(dict(name="s_mu2.7_d0.1_sut", d1=0.1, sections=real5(step(2.0), bite_units(0.1)), q=q, mu=2.7e-3))
+    q = q_from_d(0.5)
+    out.append(dict(name="s_steady_d0.5_step", d1=0.5, sections=step(2.0), q=q, nref=20, steady=wave_fraction(7, S_PERF)))
+    out.append(dict(name="s_steady_d0.5_sut", d1=0.5, sections=real5(step(2.0), bite_units(0.5)), q=q,
+                    steady=wave_fraction(7, S_PERF)))
+    q, st = q_from_d(0.3), step(2.0)
+    out.append(dict(name="s_waist0_d0.3_sut", d1=0.3, sections=real5(st, bite_units(0.3), waist=0.0), q=q))
+    out.append(dict(name="s_waist25_d0.3_sut", d1=0.3, sections=real5(st, bite_units(0.3), waist=0.25), q=q))
+    out.append(dict(name="s_bitescaled_d0.3_sut", d1=0.3, sections=real5(st, mc.BITE), q=q))
+    return out
+
+
+@group
+def b_len():
+    """Phase 2, length rule at small diameters: longer grafts at 0.7 and 0.9 mm (rule length x 1.2, x 1.5, and a long reference)."""
+    out = []
+    for d in (0.7, 0.9):
+        q = q_from_d(d)
+        ln = lmin_rule(re_peak(q, d, S_PERF))
+        for f, tag in ((1.2, "x1.2"), (1.5, "x1.5"), (None, "long")):
+            L = 6.0 if f is None else round(f * ln, 2)
+            out.append(dict(name=f"b_d{d:g}_graft_{tag}", d1=d, sections=graft(1.41, L, 2.0), q=q, nref=20,
+                            solver="nomp", nouter=3, note=f"graft L {L} D1 (rule {ln} D1)"))
     return out
 
 

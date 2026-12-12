@@ -1,6 +1,6 @@
 # Study 4: compliant (elastic) walls
 
-[Overview (README)](README.md) · [Study 1: sudden steps](STUDY_1_SUDDEN_STEPS.md) · [Study 2: wedge-excision tapers](STUDY_2_WEDGE_EXCISION_TAPERS.md) · [Study 3: sutured anastomosis](STUDY_3_SUTURED_ANASTOMOSIS.md) · **Study 4: compliant walls**
+[Overview (README)](README.md) · [Study 1: sudden steps](STUDY_1_SUDDEN_STEPS.md) · [Study 2: wedge-excision tapers](STUDY_2_WEDGE_EXCISION_TAPERS.md) · [Study 3: sutured anastomosis](STUDY_3_SUTURED_ANASTOMOSIS.md) · **Study 4: compliant walls** · [Study 5: small diameters](STUDY_5_SMALL_DIAMETERS.md)
 
 > **AI model:** the cases, scripts, analysis and write-up of this study were produced
 > with **Claude Opus 5.5** (Anthropic) in Claude Code, under the author's direction.
@@ -490,4 +490,4 @@ All tables: [results/compliant.md](results/compliant.md).
 <a id="ref-27"></a>
 27. Hasson JE, Megerman J, Abbott WM. Increased compliance near vascular anastomoses. J Vasc Surg. 1985;2(3):419-23. doi:[10.1016/0741-5214(85)90095-3](https://doi.org/10.1016/0741-5214(85)90095-3)
 
-[Overview (README)](README.md) · [Study 1: sudden steps](STUDY_1_SUDDEN_STEPS.md) · [Study 2: wedge-excision tapers](STUDY_2_WEDGE_EXCISION_TAPERS.md) · [Study 3: sutured anastomosis](STUDY_3_SUTURED_ANASTOMOSIS.md) · **Study 4: compliant walls**
+[Overview (README)](README.md) · [Study 1: sudden steps](STUDY_1_SUDDEN_STEPS.md) · [Study 2: wedge-excision tapers](STUDY_2_WEDGE_EXCISION_TAPERS.md) · [Study 3: sutured anastomosis](STUDY_3_SUTURED_ANASTOMOSIS.md) · **Study 4: compliant walls** · [Study 5: small diameters](STUDY_5_SMALL_DIAMETERS.md)
