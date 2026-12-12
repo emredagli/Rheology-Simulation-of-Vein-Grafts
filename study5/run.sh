@@ -20,11 +20,14 @@ docker run "${mode[@]}" -u "$(id -u)":"$(id -g)" -v "$PWD":/work -e JOBS="${JOBS
       d=/work/run/study5/$1
       if [ -n "$CLAIM" ]; then mkdir "/work/run/study5/_claim_$CLAIM/$1" 2>/dev/null || return 0; fi
       rm -rf "$d"
-      cp -r "/work/study5/cases/$1" "$d"; cd "$d"; touch "$1.foam"
+      cp -r "/work/study5/cases/$1" "$d" && cd "$d" || { echo "$(date +%F_%T) FAILED (copy): $1" | tee -a /work/run/study5/_status.log; return; }
+      touch "$1.foam"
       app=$(foamDictionary -entry application -value system/controlDict)
-      blockMesh > log.blockMesh 2>&1 && checkMesh > log.checkMesh 2>&1 || { echo "FAILED (mesh): $1" | tee -a /work/run/study5/_status.log; return; }
+      blockMesh > log.blockMesh 2>&1 && checkMesh > log.checkMesh 2>&1 || { echo "$(date +%F_%T) FAILED (mesh): $1" | tee -a /work/run/study5/_status.log; return; }
       start=$(date +%s)
-      if $app > log.solver 2>&1; then msg="done: $1 ($(( $(date +%s) - start )) s)"; else msg="FAILED: $1"; fi
+      if $app > log.solver 2>&1; then msg="done: $1 ($(( $(date +%s) - start )) s)"; else
+        msg="FAILED: $1"; [ -n "$CLAIM" ] && rmdir "/work/run/study5/_claim_$CLAIM/$1" 2>/dev/null
+      fi
       rm -rf dynamicCode
       echo "$(date +%F_%T) $msg" | tee -a /work/run/study5/_status.log
     }

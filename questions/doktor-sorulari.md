@@ -1,6 +1,7 @@
 # Doktorlara sorular (açık olanlar)
 
-> Hazırlandı: 10 Aralık 2026. Henüz sorulmadı. İlk tur soruların cevapları:
+> Hazırlandı: 10 Aralık 2026. **Güncellendi: 12 Aralık 2026, Study 5 hesaplamaları bittikten
+> sonra.** Henüz sorulmadı. İlk tur soruların cevapları:
 > [doctor-answers-2026-12-10.md](doctor-answers-2026-12-10.md). Cevap geldikçe her sorunun
 > altındaki **Cevap** satırı doldurulur.
 >
@@ -8,19 +9,41 @@
 > "Şimdilik varsayım" satırı, cevap gelene kadar modelde neyi kullandığımızı söyler; yani
 > hiçbir soru çalışmayı durdurmuyor.
 
+## Study 5'in sonucu, kısaca (soruların dayandığı sayılar)
+
+Ayrıntı: [STUDY_5_SMALL_DIAMETERS.md](../STUDY_5_SMALL_DIAMETERS.md). Model 0.1 ile 0.9 mm
+arası verici damarı, kendisinin iki katı çapta bir damara uç uca bağladı.
+
+- **Elle dikilmiş 1:2 birleşimde 0.6 mm'ye kadar ters akış da salınımlı kayma da yok.**
+  0.7 ile 0.8 mm arasında, nabzın tepesinde kısa süreli küçük bir ters akış bölgesi beliriyor
+  (0.1 ile 0.3 mm uzunluğunda); 0.9 mm'den itibaren tablo 1 mm çalışmalarındaki gibi.
+- **Bu sınır varsaydığımız kan akışına bağlı.** Perforatör tipi (yumuşak nabızlı) akış
+  varsaydık. Güçlü nabızlı akışta aynı tablo 0.5 mm'de başlıyor. Parmak arterleri bizim
+  varsayımımızın 2 ile 2.5 katı kan taşıyorsa sınır 0.3 ile 0.45 mm'ye inebilir.
+- **Araya dikilen ven grefti** salınımlı kayma bölgesini her çapta kaldırdı, ters akışı %80
+  ile %100 azalttı. Modelde iki dikiş hattının sığdığı en kısa greft 2 ile 3 damar çapı
+  boyunda; bu boy her çapta akış için yeterli.
+- **Yumuşak (7 derecelik) geçiş** her çapta bozulmayı tamamen kaldırdı.
+- **Dikiş hattındaki daralma** 0.3 mm'de akış desenini değiştirmedi ama dikiş hattındaki
+  kayma hızını belirledi: daralma yokken 880, %15 daralmayla 1280, %25 daralmayla 1950 (1/s).
+  **Sınırdaki 0.7 mm'de ise sonucu daralma belirliyor:** daralma yokken hiç ters akış yok,
+  %15 daralmayla 0.1 mm'lik kısa süreli bir bölge, %25 daralmayla 0.5 mm'lik ters akış ve
+  salınımlı kayma bölgesi.
+
 ## Öncelik sırası
 
 | Sıra | Soru | Neden önce |
 |---|---|---|
 | 1 | D1: akış yönü (küçükten büyüğe mi?) | Bütün çalışmaların temel varsayımı |
-| 2 | D2: 1 mm altında gerçekte hangi çaplar | Study 5'in hangi kısmının klinik değeri var |
-| 3 | D3: 1.5 ile 2.5 arasında ilk tercih | Greft kuralının klinikte ne zaman kullanılacağı |
-| 4 | D4: iğne çapı ve duvar kalınlığı | Dikiş geometrisi (Study 3 ve 5) |
-| 5 | Diğerleri | Kuralların pratikte uygulanabilirliği ve doğrulama |
+| 2 | D13: parmak arterinde kan akışı ve nabız | "Greft gerekmez" sınırı (0.6 mm mi, 0.3 mm mi) buna bağlı |
+| 3 | D14: 1 mm altında 1.5 kat kuralı | Model ile sizin pratiğiniz arasındaki tek açık fark |
+| 4 | D8: bu çapta greft dikmek mümkün mü | Greft kurallarının 1 mm altında pratik değeri |
+| 5 | D2, D3: gerçek çaplar ve ilk tercih | Sonuçların hangi kısmı klinikte kullanılır |
+| 6 | Diğerleri | Dikiş geometrisi, doğrulama |
 
 ---
 
-## A. Study 5 (0.1 ile 0.9 mm) için kalan sorular
+## A. Study 5 (0.1 ile 0.9 mm) sonuçlarının yorumu için sorular
 
 ### D1. Kan hangi durumlarda küçük damardan büyük damara akıyor?
 
@@ -39,10 +62,12 @@ sorunun genişleme yönünde olduğunu düşündürüyor ama emin değiliz.
 **Cevap neyi nasıl etkiler:**
 - Sorun yalnızca küçükten büyüğe akışta görülüyorsa: çalışmalar doğru soruyu cevaplıyor;
   yazımda "kurallar yalnızca bu yön için geçerlidir" diye açıkça belirtiriz.
-- Kalından inceye akış da sık ve sorunluysa: yeni bir çalışma gerekir (daralma yönü). Bu
-  ucuz bir çalışmadır, çünkü aynı ağ ters yönde akışla koşulur.
-- Arterde çoğunlukla kalından inceye, vende inceden kalına akılıyorsa: ven tarafı için
+- Kalından inceye akış da sık ve sorunluysa: yeni bir çalışma gerekir (daralma yönü).
+  Geometri aynı kalır; akışın girdiği taraf ve giriş koşulları değişir.
+- Arterde kan çoğunlukla kalından inceye, vende inceden kalına akıyorsa: ven tarafı için
   nabızsız (sürekli) akışla ayrı bir seri eklemek gerekir.
+- Parmak replantasyonunda arter kalından inceye akıyorsa: Study 5'in sonuçları (hepsi
+  inceden kalına) parmak arteri için doğrudan geçerli olmaz; bunu açıkça yazarız.
 
 **Şimdilik varsayım:** Yalnızca küçükten büyüğe (genişleme) yönü modelleniyor.
 
@@ -50,23 +75,25 @@ sorunun genişleme yönünde olduğunu düşündürüyor ama emin değiliz.
 
 ### D2. 1 mm'nin altında gerçekte hangi çapta arter dikiyorsunuz?
 
-**Soru:** Parmak replantasyonu ve perforatör onarımında diktiğiniz arterler en çok hangi
-çapta? 0.1 ile 0.3 mm arasında bir arter hiç dikiliyor mu, yoksa bu boyut yalnızca
+**Soru:** Parmak replantasyonu ve perforatör onarımında diktiğiniz arterler en sık hangi
+çapta? Yakın tarihli birkaç ameliyatınızdan örnek verebilir misiniz (damar, iç çap, karşı
+damarın çapı)? 0.1 ile 0.3 mm arasında bir arter hiç dikiliyor mu, yoksa bu boyut yalnızca
 lenfatik-ven bağlantısında mı görülüyor?
 
-**Neden soruyoruz:** Study 5 her 0.1 mm için koşacak (0.1, 0.2, ..., 0.9 mm). Literatürde
+**Neden soruyoruz:** Study 5 her 0.1 mm için hesaplandı (0.1, 0.2, ..., 0.9 mm). Literatürde
 dikilen en küçük arterler 0.3 ile 0.5 mm civarında; 0.1 ve 0.2 mm için arter onarımı
 bulamadık (parmak ucundaki distal arteriyoller 0.85 ± 0.1 mm, "ultra-mikrocerrahi" 0.5 mm
-altı).
+altı). Bulamamış olmamız, yapılmadığı anlamına gelmeyebilir.
 
 **Cevap neyi nasıl etkiler:**
 - 0.1 ve 0.2 mm arter onarımı yoksa: bu iki çap sonuç tablosunda "arter için klinik karşılığı
-  yok, lenfatik çalışmaya (Study 6) hazırlık" diye işaretlenir; ek duyarlılık koşuları bu
-  çaplarda yapılmaz, 0.3 ile 0.9 mm'ye kaydırılır.
+  yok, lenfatik çalışmaya hazırlık" diye işaretli kalır (şimdiki durum).
 - Varsa: 0.1 ve 0.2 mm'deki dikiş geometrisini daha dikkatli kurmamız gerekir (D4).
+- En sık çap 0.7 ile 0.9 mm ise: modelin "sınırda" dediği bölge sizin en sık çalıştığınız
+  bölgedir; orada ek hesap yapmaya değer.
 
 **Şimdilik varsayım:** Klinik olarak anlamlı arter aralığı 0.3 ile 0.9 mm; 0.1 ve 0.2 mm
-keşif amaçlı koşuluyor.
+keşif amaçlıdır.
 
 **Cevap:** (bekleniyor)
 
@@ -84,15 +111,17 @@ bilmemiz gerekiyor. Okuduğumuz 2025 tarihli bir derleme, çap farkı için ven 
 nadiren tercih" ettiğini, bunun yerine eğik kesim ve uç-yan onarımı önerdiğini yazıyor.
 
 **Cevap neyi nasıl etkiler:**
-- İlk tercih eğik kesim ya da kalın damarı daraltma ise: Study 2 (daralan geçiş) klinik
-  olarak en önemli çalışma olur; öneri tablosunda onu öne alırız ve greft kurallarını "damar
-  boyu yetmediğinde ya da fark çok büyük olduğunda" diye sunarız.
+- İlk tercih eğik kesim ya da kalın damarı daraltma ise: yumuşak geçiş sonucu (Study 2;
+  Study 5'te her çapta bozulmayı tamamen kaldırdı) klinik olarak en önemli sonuç olur; öneri
+  tablosunda onu öne alırız ve greft kurallarını "damar boyu yetmediğinde ya da fark çok
+  büyük olduğunda" diye sunarız.
 - İlk tercih greft ise: mevcut sunum sırası doğru.
 - "Kalın damarın ağzını dikişle daraltma" sık kullanılıyorsa: bunu Study 3'teki dikişli
-  modelle zaten temsil ediyoruz (büzme, "gather"); ayrı bir vaka olarak öne çıkarırız.
+  modelle zaten temsil ediyoruz (kalın ucun dikişle toplanması); ayrı bir vaka olarak öne
+  çıkarırız.
 
-**Şimdilik varsayım:** İkisi de raporlanıyor; her çapta hem daralan geçiş hem greft vakası
-koşuluyor.
+**Şimdilik varsayım:** İkisi de raporlandı; her çapta hem yumuşak geçiş hem greft vakası
+hesaplandı.
 
 **Cevap:** (bekleniyor)
 
@@ -107,16 +136,18 @@ kuralı, damar küçülse de küçülmeyen bir alt sınır demek. Literatürde 0
 damarda çapın yaklaşık yarısı, 0.1 mm'lik damarda çapından fazla.
 
 **Cevap neyi nasıl etkiler:**
-- İğne 50 mikron civarındaysa: modelde dikiş bölgesinin genişliğini `en az 0.125 mm` olarak
-  tutarız (şimdiki varsayım). Küçük damarda dikiş bölgesi oransal olarak uzar, dikilebilir en
-  kısa greft de uzar; çok ince damarda greft pratik olarak sığmayabilir.
-- İğne daha inceyse (örneğin 30 mikron): alt sınır 0.06 ile 0.09 mm'ye iner; 0.3 mm ve
-  altındaki dikişli vakalar bu değerle yeniden koşulur (yaklaşık 6 vaka).
+- İğne 50 mikron civarındaysa: modelde iğnenin kenardan giriş mesafesini en az 0.125 mm
+  olarak tutarız (şimdiki varsayım). Küçük damarda dikiş bölgesi oransal olarak uzar,
+  dikilebilir en kısa greft de uzar.
+- İğne daha inceyse (örneğin 30 mikron): alt sınır 0.06 ile 0.09 mm'ye iner. Study 5'te bunu
+  0.3 mm'de denedik: akış deseni değişmedi (ters akış yine yok), ama dikiş hattındaki kayma
+  hızı 1280'den 1780'e (1/s) çıktı, çünkü dikiş bölgesi kısalınca daralma daha keskin oluyor.
+  Yani iğne çapı "greft gerekir mi" kararını değil, dikiş hattındaki kayma hızını etkiliyor.
 - Duvar kalınlığı beklediğimizden (çapın yaklaşık %15 ile 20'si) çok farklıysa: Study 3'teki
-  "bite yaklaşık 1.5 duvar kalınlığı" varsayımı da güncellenir.
+  "giriş mesafesi yaklaşık 1.5 duvar kalınlığı" varsayımı da güncellenir.
 
-**Şimdilik varsayım:** 50 mikron iğne; dikiş bölgesi yarı genişliği
-`max(0.15·D1, 0.125 mm)`; duvar kalınlığı çapın %15 ile 20'si.
+**Şimdilik varsayım:** 50 mikron iğne; kenardan giriş mesafesi çapın %15'i, ama en az
+0.125 mm; duvar kalınlığı çapın %15 ile 20'si.
 
 **Cevap:** (bekleniyor)
 
@@ -126,18 +157,25 @@ damarda çapın yaklaşık yarısı, 0.1 mm'lik damarda çapından fazla.
 Bunu şöyle mi anlamalıyız: dikiş hattında lümen, ince damarın (dilatasyondan sonraki) çapı
 kadardır, onun altına inmez; kalın damar dikişle ona doğru toplanır ve birkaç yüz mikron
 sonra kendi çapına açılır? Yoksa dikiş hattı ince damarın çapından da dar mı kalıyor?
+Mümkünse üç ayrı değer: ince damarın işlem öncesi çapı, genişletildikten sonraki çapı ve
+dikiş bittikten sonra dikiş hattındaki en dar iç çap.
 
 **Neden soruyoruz:** Modelimizde dikiş hattında, tek bir fare arterinde yapılmış OCT
 ölçümüne dayanarak %15'lik bir daralma var. "İdeal olarak daralmaz" cevabı bu değerin
 bazı onarımlarda sıfır olabileceğini söylüyor.
 
-**Cevap neyi nasıl etkiler:**
-- "İnce damarın çapının altına inmez" ise: temel vakayı daralmasız (%0) alır, %15'i üst
-  duyarlılık vakası yaparız. Study 3'ün 1 mm sonuçlarında daralmasız vakada ters akış sıfır
-  çıkmıştı, yani bu sonuçları iyimser yönde değiştirir.
+**Cevap neyi nasıl etkiler:** Study 5'te 0.3 mm ve 0.7 mm'de üçünü de hesapladık (%0, %15,
+%25). 0.3 mm'de üçünde de ters akış yok; fark dikiş hattındaki kayma hızında: 880, 1280 ve
+1950 (1/s). Daralmasız vakadaki 880, o damarın dikişsiz halindeki değerle aynı. 0.7 mm'de
+daralma sonucu değiştiriyor: ters akış uzunluğu 0, 0.1 ve 0.5 mm; kayma hızı 720, 1390 ve
+2440 (1/s).
+- "İnce damarın çapının altına inmez" ise: temel vakayı daralmasız (%0) alırız. Küçük damarda
+  bu, dikiş hattının kayma hızını hiç artırmadığı anlamına gelir. 1 mm civarında ise
+  (Study 3) daralmasız vakada ters akış da sıfır çıkmıştı, yani sonuçlar iyimser yönde
+  değişir ve "greft gerekir" sınırı daha büyük çapa kayar.
 - "Genelde biraz dar kalır" ise: şimdiki %15 temel varsayımı kalır.
 
-**Şimdilik varsayım:** Temel %15; 0.3 mm'de %0 ve %25 duyarlılık vakaları.
+**Şimdilik varsayım:** Temel %15; 0.3 mm ve 0.7 mm'de %0 ve %25 duyarlılık vakaları.
 
 **Cevap:** (bekleniyor)
 
@@ -150,16 +188,16 @@ arasındaki tipik çap farkı ne kadar?
 
 **Neden soruyoruz:** Serbest flep damarları (5 ile 15 mL/dk) mevcut çalışmaların akış
 aralığında kalıyor. Karaciğer arteri ise çok daha fazla kan taşıyor (literatürde yetişkinde
-ortalama 300 mL/dk civarı; küçük çocukta 60 mL/dk'nın altı tromboz riski). Bu akışta
+ortalama 300 mL/dk civarı; küçük çocukta 60 mL/dk'nın altında tromboz riski yüksek). Bu akışta
 Reynolds sayısı bizim sınadığımız aralığın 5 ile 10 katı; orada akış gerçekten türbülansa
 yaklaşabilir ve bugünkü (laminer, eksenel simetrik) model yetmeyebilir.
 
 **Cevap neyi nasıl etkiler:**
-- İsteniyorsa: ayrı bir çalışma (Study 7) planlanır; büyük olasılıkla üç boyutlu model
-  gerekir, yani maliyeti Study 5'ten yüksektir. Tepe hızı, RI ve çap bize akışı hesaplamak
-  için yeter.
-- İstenmiyorsa: README'ye "kurallar yaklaşık 2.5 mm ve flep akışına kadar sınandı, karaciğer
-  arteri kapsam dışı" notu konur.
+- İsteniyorsa: ayrı bir çalışma planlanır; büyük olasılıkla üç boyutlu model gerekir, yani
+  maliyeti Study 5'ten yüksektir. Tepe hızı, RI ve çap bize akış için bir tahmin verir;
+  varsa cihazın verdiği zaman ortalamalı akış (mL/dk) çok daha iyidir.
+- İstenmiyorsa: ana sayfaya "kurallar yaklaşık 2.5 mm ve flep akışına kadar sınandı,
+  karaciğer arteri kapsam dışı" notu konur.
 
 **Şimdilik varsayım:** Study 5'e dahil değil; yazımda kapsam dışı olarak belirtilecek.
 
@@ -191,46 +229,57 @@ ediliyor.
 
 **Cevap:** (bekleniyor)
 
-### D8. Pratikte en kısa ve en uzun greft boyu ne?
+### D8. 1 mm'nin altında ven grefti dikmek pratikte mümkün mü, hangi boyda?
 
-**Soru:** Kullandığınız ven greftleri genelde kaç mm? Teknik olarak dikebileceğiniz en kısa
-greft ne kadar (1 mm'lik ve 0.5 mm'lik damar için)? Uzun greftte kıvrılma (kinking) hangi
-boydan sonra sorun oluyor?
+**Soru:** 0.3 ile 0.8 mm'lik bir arterde araya 2 ile 3 damar çapı boyunda (yani 0.6 ile
+2.4 mm) bir ven grefti dikmek teknik olarak mümkün mü? Yoksa bu çapta greft ancak çok daha
+uzun olabilir, ya da pratikte hiç seçenek değil mi? Daha büyük damarlarda kullandığınız
+greftler genelde kaç mm; kıvrılma (kinking) hangi boydan sonra sorun oluyor?
 
-**Neden soruyoruz:** Boy kuralımız 1 mm'den 2 mm'ye geçişte en az 2.5 mm veriyor; daha ince
-damarlarda bu değer 1 mm'nin altına iniyor. Modelimizde iki dikiş hattı yan yana
-sığabildiği için "dikilebilir en kısa greft" yaklaşık 2 damar çapı çıkıyor. Gerçekte bu
-sınır büyük olasılıkla daha uzun.
+**Neden soruyoruz:** Boy kuralımız 1 mm altında çok kısa bir greft istiyor (yarım ile bir
+buçuk damar çapı). Modelde iki dikiş hattının yan yana sığdığı en kısa greft bundan uzun:
+0.3 mm ve üstünde yaklaşık 2.1 çap, 0.2 mm'de 2.3 çap, 0.1 mm'de 3 çap. Bu sayı bizim
+geometri kurgumuzdan geliyor (iki dikiş bölgesi ve aralarında çok kısa bir serbest ven
+parçası), cerrahi bir ölçüm değil. Study 5'in "dikilebilen her greft akış için yeterince
+uzundur" sonucu bu sayıya dayanıyor.
 
 **Cevap neyi nasıl etkiler:**
-- Pratik en kısa boy kuralın verdiğinden hep uzunsa (örneğin her zaman 5 mm'den uzun): boy
-  kuralı klinikte bağlayıcı değildir; öneriyi "pratikte dikilebilen her greft yeterince
-  uzundur" diye sadeleştiririz ve Study 5'te dikişli greft vakalarını bu gerçek boyla
-  koşarız.
-- Kısa greftler (2 ile 3 mm) gerçekten kullanılıyorsa: boy kuralı önemlidir ve sunumda öne
-  çıkar.
+- Pratik en kısa boy bundan da uzunsa: sonuç değişmez, daha da güçlenir; boy kuralı 1 mm
+  altında bağlayıcı değildir ve boy tamamen cerrahi bir seçimdir.
+- Bu çapta greft pratikte dikilemiyorsa: greft kuralları 1 mm altında yalnızca kuramsal
+  kalır; öneriyi yumuşak geçiş, eğik kesim, manşet ya da uç-yan onarım üzerine kurarız.
+- Kıvrılma kısa boyda bile sorunsa: bunu sınırlılık olarak yazarız (model düz damar
+  varsayıyor).
 
-**Şimdilik varsayım:** Dikişli greftin boyu, kuralın verdiği değer ile iki dikiş bölgesinin
-toplam boyundan büyük olanı.
+**Şimdilik varsayım:** Dikişli greftin boyu, kuralın verdiği değer ile modelde iki dikiş
+bölgesinin sığdığı en kısa boydan büyük olanı (2.1 ile 3 damar çapı).
 
 **Cevap:** (bekleniyor)
 
-### D9. Eğik kesim ve kama (wedge) ile ne kadar uzun bir geçiş yapılabiliyor?
+### D9. İnce ucu büyütme ve kalın ucu küçültme: geçiş ne kadar uzun olabiliyor?
 
-**Soru:** Kalın damarı ince damara uydururken (eğik kesim, balık ağzı, kama çıkarma)
-geçişin uzunluğu kabaca ne kadar oluyor? Örneğin 1 mm'den 2 mm'ye geçişi 4 mm'lik bir
-uzunluğa yaymak mümkün mü, yoksa geçiş 1 mm'den kısa mı kalıyor?
+**Soru:** İlk cevaplarınıza göre iki ayrı yol var; ikisi için ayrı soruyoruz.
+- **İnce damarın ağzını büyütmek** (eğik kesim, balık ağzı): ağız ne kadar büyüyor (örneğin
+  1 mm'lik damarda 1.3 mm'ye mi, 1.5 mm'ye mi)? Bu büyüme damar boyunca kaç mm'lik bir
+  uzunluğa yayılıyor?
+- **Kalın damarı ince damara uydurmak** (ağzını dikişle daraltmak, kama çıkarmak): kalın
+  damarın daraldığı bölge kaç mm uzunluğunda oluyor? Örneğin 1 mm'den 2 mm'ye geçişi 4 mm'lik
+  bir uzunluğa yaymak mümkün mü, yoksa geçiş 1 mm'den kısa mı kalıyor? 0.5 mm'lik bir damarda
+  2 mm'lik bir geçiş yapılabilir mi?
 
-**Neden soruyoruz:** Study 2'de 7 derecelik yumuşak bir geçiş ters akışı tamamen kaldırdı,
-ama 7 derece 1 mm'den 2 mm'ye geçişte yaklaşık 4 mm uzunluk demek. 20 derecelik dik geçişte
-(yaklaşık 1.4 mm) ters akış kalıyor. Hangi açının gerçekçi olduğunu bilmiyoruz.
+**Neden soruyoruz:** Modelde 7 derecelik yumuşak bir geçiş, hem 1 mm'de (Study 2) hem 0.1 ile
+0.9 mm arasındaki her çapta (Study 5) bozulmayı tamamen kaldırdı. Ama 7 derece, 1:2 çap
+farkında yaklaşık 4 damar çapı uzunluğunda bir geçiş demek (1 mm'lik damarda 4 mm, 0.5 mm'lik
+damarda 2 mm). 20 derecelik dik geçişte (yaklaşık 1.4 çap) 1 mm'de ters akış kalıyordu. Hangi
+uzunluğun gerçekçi olduğunu bilmiyoruz. Ayrıca modelimizde geçiş her yönden simetrik bir
+koni; eğik kesim ve balık ağzı simetrik değil.
 
 **Cevap neyi nasıl etkiler:**
-- Gerçekçi geçiş kısaysa (dik açı): Study 5'te her çapta koştuğumuz temsilci vakayı 7 derece
-  yerine o açıyla değiştiririz ve "yumuşak geçiş her şeyi çözer" sonucunu yumuşatırız.
-- 4 mm civarı mümkünse: 7 derece sonucu olduğu gibi kullanılır ve en güçlü önerimiz olur.
+- Gerçekçi geçiş kısaysa (dik açı): her çapta hesapladığımız yumuşak geçiş vakasını o açıyla
+  yeniden hesaplarız (13 vaka) ve "yumuşak geçiş her şeyi çözer" sonucunu yumuşatırız.
+- 4 çap civarı mümkünse: 7 derece sonucu olduğu gibi kullanılır ve en güçlü önerimiz olur.
 
-**Şimdilik varsayım:** 7 derece temsilci vaka; 20 derece Study 2'de 1 mm için var.
+**Şimdilik varsayım:** 7 derecelik simetrik geçiş; 20 derece yalnızca 1 mm için hesaplandı.
 
 **Cevap:** (bekleniyor)
 
@@ -240,18 +289,22 @@ ama 7 derece 1 mm'den 2 mm'ye geçişte yaklaşık 4 mm uzunluk demek. 20 derece
 İlk saatler ve günlerde pıhtı mı (tam dikiş hattında mı, hemen arkasında mı), yoksa haftalar
 sonra damar duvarının kalınlaşması mı?
 
-**Neden soruyoruz:** Ölçtüğümüz büyüklükler farklı mekanizmalara bağlı. Dikiş hattındaki
-yüksek kayma hızı trombositleri doğrudan etkinleştirir (erken pıhtı). Ters akış ve
-salınımlı kayma (OSI) ise kanın duvarda oyalanmasına ve uzun vadede duvar kalınlaşmasına
-bağlanır. Hangi büyüklüğün sizin gördüğünüz soruna karşılık geldiğini bilirsek kuralları o
-büyüklüğe göre kurarız.
+**Neden soruyoruz:** Ölçtüğümüz büyüklükler farklı mekanizmalara bağlanıyor. Dikiş
+hattındaki yüksek kayma hızı literatürde trombosit tutunması ve erken pıhtıyla
+ilişkilendiriliyor (kullandığımız 1000 1/s düzeyi yalnızca bir gösterge; kesin bir eşik
+değil). Ters akış ve salınımlı kayma (kayma yönünün her atımda değişmesi, OSI) ise kanın
+duvarda oyalanmasına ve uzun vadede duvar kalınlaşmasına bağlanıyor. Hangi büyüklüğün sizin
+gördüğünüz soruna karşılık geldiğini bilirsek kuralları o büyüklüğe göre kurarız.
 
 **Cevap neyi nasıl etkiler:**
 - Sorun erken pıhtı ve dikiş hattındaysa: karar ölçütü olarak dikiş hattındaki tepe kayma
-  hızını öne alırız; bu büyüklük küçük damarlarda büyümeye devam ediyor (ters akışın aksine),
-  yani "küçük damarda greft gerekmez" sonucu yeniden değerlendirilir.
-- Sorun dikiş hattının arkasındaki bölgedeyse: bugünkü ölçütler (ters akış uzunluğu, OSI)
-  doğru.
+  hızını öne alırız. Study 5'e göre bu büyüklük çapla neredeyse değişmiyor (0.1 ile 1 mm
+  arasında 1270 ile 1470 1/s), ama bunun anlamı değişiyor: 1 mm'de dikiş hattı kayma hızını
+  dikişsiz damara göre 2.3 katına çıkarıyor, 0.1 mm'de yalnızca 1.2 katına. Yani küçük damarda
+  dikiş hattının göreli etkisi azalıyor; o zaman belirleyici olan dikiş hattındaki daralma
+  olur (D5) ve greft bu ölçütü iyileştirmez (greftli vakada iki dikiş hattı var).
+- Sorun dikiş hattının arkasındaki bölgedeyse: bugünkü ölçütler (ters akış uzunluğu,
+  salınımlı kayma) doğru.
 
 **Şimdilik varsayım:** Ters akış uzunluğu ve OSI ana ölçüt; dikişli vakalarda tepe kayma hızı
 ayrıca raporlanıyor.
@@ -286,11 +339,112 @@ deneyi düşünülebilir mi?
 soru "bu gerçek hastalarda ya da deneyde doğrulandı mı?" olacak.
 
 **Cevap neyi nasıl etkiler:**
-- Vaka serisi varsa: model tahminlerini (örneğin "1.5 katın altı sorunsuz") gerçek sonuçlarla
-  yan yana koyarız; bu çalışmanın değerini en çok artıracak adım olur.
-- Akış ölçümü mümkünse: en zayıf girdimiz olan akış miktarını ölçümle değiştiririz.
+- Vaka serisi varsa: model tahminlerini gerçek sonuçlarla yan yana koyarız (damar çapı, çap
+  oranı, yöntem, sorun çıktıysa ne zaman ve nerede); bu, çalışmanın değerini en çok artıracak
+  adım olur.
+- Akış ölçümü mümkünse: en zayıf girdimiz olan akış miktarını ölçümle değiştiririz (bkz.
+  D13).
 - Hiçbiri yoksa: sonuçlar "hipotez üreten model çalışması" olarak sunulur.
 
 **Şimdilik varsayım:** Doğrulama verisi yok; sonuçlar model tabanlı karşılaştırmadır.
+
+**Cevap:** (bekleniyor)
+
+---
+
+## C. Study 5 sonuçlarının doğurduğu yeni sorular
+
+### D13. Parmak arterinde ve perforatörde kan akışı ne kadar, nabız ne kadar güçlü?
+
+**Soru:** 1 mm'nin altında diktiğiniz arterlerin çoğu parmak arteri mi, perforatör mü?
+Parmak arterinde ya da perforatörde ameliyat sırasında ya da sonrasında Doppler ile tepe
+hızı ve direnç indeksi (RI) ölçme imkânınız var mı? Varsa birkaç ölçüm (damar çapıyla
+birlikte) alabilir miyiz? Hangi küçük arterlerde nabız belirgin biçimde güçlüdür?
+
+**Neden soruyoruz:** Study 5'in en zayıf girdisi kan akışı. Küçük damarlar için ölçüm
+bulamadığımız için akışı göz arterlerinde ölçülmüş bir yasadan ve 1 mm için kendi
+varsayımımızdan türettik, nabzı da flep perforatörlerinden aldık. "0.6 mm'ye kadar greft
+gerekmez" sonucu bu varsayımla çıkıyor. Okuduğumuz bir çalışmaya göre parmak arterleri bizim
+1 mm varsayımımızın 2 ile 2.5 katı kan taşıyor ve nabızları daha güçlü; bu durumda aynı sınır
+0.3 ile 0.45 mm'ye iner.
+
+**Cevap neyi nasıl etkiler:**
+- Ölçüm alınabiliyorsa: sınırı o damar için yeniden hesaplarız (yeni simülasyon gerekmez;
+  sonuçları akış hızına göre de tabloladık).
+- Çoğu onarım parmak arteriyse ve ölçüm yoksa: öneriyi "perforatörde 0.6 mm'ye kadar; parmak
+  arterinde sınır büyük olasılıkla daha küçük, 0.3 ile 0.45 mm" diye iki satırda veririz.
+- Çoğu onarım perforatörse: şimdiki sunum doğru.
+
+**Şimdilik varsayım:** Perforatör tipi akış; güçlü nabız yalnızca 0.1, 0.5 ve 0.9 mm'de
+hesaplandı.
+
+**Cevap:** (bekleniyor)
+
+### D14. 1 mm'nin altında da "1.5 kattan büyük farkta greft" kuralını uyguluyor musunuz?
+
+**Soru:** İlk cevaplarda "fark 1.5 kattan büyük olunca greft koyuyorum" ve "bu boyutlarda
+greft kullanıyorum" dediniz; aynı zamanda "çap küçüldükçe uyumsuzluğa tolerans artıyor"
+dediniz. 0.5 ile 0.8 mm arasında 1:2 farkı olan bir arteri greftsiz, doğrudan diktiğiniz
+oldu mu? Sonuç ne oldu? Bu çapta greft koyduğunuzda nedeni çap farkı mı, damar boyunun
+yetmemesi mi?
+
+**Neden soruyoruz:** Model, perforatör tipi akışta 1:2 farkta 0.6 mm'ye kadar akış açısından
+grefte gerek görmüyor. Sizin pratiğiniz daha temkinli görünüyor. İkisi çelişmek zorunda
+değil (greftin başka nedenleri olabilir, ya da modelin akış varsayımı düşük olabilir), ama
+hangisi olduğunu bilmemiz gerekiyor.
+
+**Cevap neyi nasıl etkiler:**
+- Bu çapta doğrudan dikiş sorunsuz gidiyorsa: model sonucu klinik gözlemle desteklenmiş
+  olur; yazımda böyle belirtiriz.
+- Doğrudan dikişte sorun görüyorsanız: modelin bir varsayımı (akış, nabız, dikiş hattındaki
+  daralma, yön) gerçeği tutmuyor demektir; D5 ve D13'ün cevaplarıyla hangisi olduğunu
+  ararız ve "greft gerekmez" sonucunu geri çekeriz.
+- Greftin nedeni damar boyuysa: çap farkı için öneriyi model sonucuna göre, boy için sizin
+  pratiğinize göre ayrı yazarız.
+
+**Şimdilik varsayım:** Sonuç yalnızca "akış açısından" ifadesiyle veriliyor ve klinikte
+sınanmadığı belirtiliyor.
+
+**Cevap:** (bekleniyor)
+
+### D15. Küçük ve kısa süreli bir ters akış bölgesi klinik olarak önemli mi?
+
+**Soru:** Model bazı durumlarda yalnızca nabzın tepesinde, atımın onda biri kadar bir süre
+beliren ve kayma yönünü kalıcı olarak değiştirmeyen küçük bir ters akış bölgesi gösteriyor:
+0.7 mm'lik damarda yaklaşık 0.1 ile 0.2 mm uzunluğunda (dikiş hattının hemen arkasında);
+greft koyunca 1 mm'lik damarda yaklaşık 0.07 mm'lik bir bölge kalıyor. Sizce bu büyüklükte
+bir bölge önemsenmeli mi? "Sorun yok" demek için bizim kullandığımız iki ölçü (kayma
+yönünün atım içinde değiştiği bölgenin damar çapının onda birinden kısa olması; ters akış
+bölgesinin, çok yavaş akışta bile kaçınılmaz olan boyun en çok %15 üstünde olması) size makul
+geliyor mu?
+
+**Neden soruyoruz:** "Greft gerekmez", "sınırda" ve "greft yararlı" sınıflarını bu eşiklerle
+ayırıyoruz. Eşikler bizim seçimimiz; planda "klinik olarak sizinle kontrol edilecek" diye
+işaretliydi. 0.7 ile 0.8 mm arasındaki "sınırda" bölgenin hangi tarafa yazılacağı buna bağlı.
+
+**Cevap neyi nasıl etkiler:**
+- Bu kadar küçük ve kısa süreli bir bölge önemsizse: 0.7 ve 0.8 mm de "greft gerekmez"
+  tarafına geçer.
+- Her ters akış önemliyse: sınır 0.6 mm'de kalır ve keskin geçişli vakalarda daha da
+  küçülür.
+
+**Şimdilik varsayım:** Planda önceden yazılan eşikler; 0.7 ve 0.8 mm "sınırda".
+
+**Cevap:** (bekleniyor)
+
+### D16. 1 mm'nin altında 1:2'den büyük çap farkı oluyor mu?
+
+**Soru:** 1 mm'nin altındaki onarımlarda karşılaştığınız en büyük çap farkı ne kadar? 1:3
+gibi farklar oluyor mu?
+
+**Neden soruyoruz:** Study 5 yalnızca 1:2 farkı hesapladı (ilk cevaplarda bunun gerçekçi
+olduğunu söylemiştiniz). 1 mm'lik damarda 1:3 farkta tek greft yetmiyordu.
+
+**Cevap neyi nasıl etkiler:**
+- 1:2 üst sınırsa: Study 5 yeterli.
+- 1:3 de görülüyorsa: 0.3, 0.5 ve 0.7 mm'de 1:3 için birkaç ek hesap yaparız (yaklaşık 10
+  vaka, bir günden az).
+
+**Şimdilik varsayım:** 1 mm altında 1:2.
 
 **Cevap:** (bekleniyor)

@@ -11,6 +11,9 @@
 > been run (218 cases, including the recheck of Study 3). Phase 0b changed the solver setting of the non-sutured cases
 > (decision D21, section 14, and "Phase 0b result" in section 7). Results:
 > [STUDY_5_SMALL_DIAMETERS.md](../STUDY_5_SMALL_DIAMETERS.md).
+> The results were then reviewed by five AI models; the outcome is decision D22 (section 14):
+> 23 more cases, a rerun of 20 Series A cases, and the result is now stated against Re_peak
+> first (241 cases in total).
 
 **Related documents:**
 
@@ -480,13 +483,13 @@ Phase 0b has been run (98 cases); details and all tables are in
   `maxDeltaT = T/4000`, Courant 1**. It matches the converged values at Re_peak 0.42, 3 and
   7.2 within one cell, matches the Studies 1 to 4 setting at Re_peak 24 and 44 within 3 %,
   needs no viscous limit, and takes 0.7 CPU hours at 0.1 mm instead of more than 11. It is
-  used for all non-sutured Series B cases and for Series A below Re_peak 10; Series A at
-  Re_peak 13, 24 and 44 keeps the Studies 1 to 4 setting.
+  used for all non-sutured Series A and B cases (the Series A cases at Re_peak 13, 24 and 44
+  first kept the Studies 1 to 4 setting and were rerun in the review, decision D22).
 - **Sutured setting:** as planned (`maxDeltaT = T/4000` is enough; T/16000 gives the same).
 - **Axial cell behind a step:** not below 0.02·D1 (h/10 for the 1 → 1.41 step, h/20 for the
   1 → 2 step); a 0.01·D1 cell made the viscous limit ten times stricter.
 - **Benchmark:** Oliveira 1998 reproduced within 1.5 % on a fine mesh; on the working mesh
-  within 2.7 % at ratio 2 and 7 % short (one cell) at ratio 1.5.
+  within 2.7 % at ratio 2 and 8 to 9 % short (one cell) at ratio 1.5.
 - **Mesh convergence:** the decision metrics (OSI length, recovery length, backflow yes or
   no) are inside the tolerance. Peak backflow lengths are reported with about 10 % (steps)
   and 15 % (sutured walls) uncertainty.
@@ -623,6 +626,13 @@ Phase 0b cases per step: scaling check 1; non-sutured at 0.1 mm 2; time step at 
 (predictor on) + 2 (predictor off) + 2 (graft); sutured setting 2 × 3 at 1 mm + 2 × 2 at
 0.1 mm + 4 steady; whole-heartbeat tube 2; mesh about 8; benchmark 8 steady; Studies 3 and 4
 recheck 3 (up to 14). Total about 42, or 53 with the full recheck; Phase 0 cases are not reused.
+
+**As run (12 December 2026):** Phase 0b 98 (the low-Re time-step study of step 9 and the
+full Study 3 recheck were added), Series A 39 (36 plus three grafts exactly at the rule
+length), Series B 65 (the step and graft at 1 mm were added to the three anchor cases) plus
+6 graft-length cases, sensitivity 15, review controls 18: 241 cases, about 300 CPU hours,
+about 40 hours of wall time. With the new solver setting a case takes 0.5 to 2.5 CPU hours
+at every diameter, so the estimate of 9 to 10 days above did not apply.
 
 Step and graft cases take minutes at 0.5 mm and above; the taper cases at 0.1 to 0.3 mm
 (viscous limit) and the sutured cases take hours.
@@ -847,7 +857,7 @@ fairly sure of; say so if one of them looks wrong.
 | A21 | Run order **0.1, 0.5, 0.9 mm first**, then the other 6 diameters. | Catches a model error before it spreads to 45 cases. | decided |
 | A22 | Metrics: the Studies 1 to 4 metrics without max RRT, plus the recovery length after the last suture line, lengths in units of D1 and µm; for sutured cases also the peak shear rate at the suture line and the pressure drop. | OSI and backflow can be zero at low Re; max RRT is set by the mesh, not the flow; an absolute RRT threshold is not comparable across diameters (section 9). | no |
 | A23 | Write-up in **English**, same style as Studies 1 to 4. | Repository convention. | decided |
-| A24 | Non-sutured cases use the **Studies 1 to 4 solver setting with the viscous limit** (scaled with D1² and taken from the smallest cell edge, radial or axial, for every case); sutured cases a qualified predictor-off setting. **Provisional** until Phase 0b step 2 runs a step and a taper at 0.1 mm. | Phase 0: the first is stable and accurate on the straight 0.1 mm mesh; only the sutured mesh is known to need the second. | decided (Q9) |
+| A24 | (Superseded by D21 for the non-sutured cases.) Non-sutured cases use the **Studies 1 to 4 solver setting with the viscous limit** (scaled with D1² and taken from the smallest cell edge, radial or axial, for every case); sutured cases a qualified predictor-off setting. **Provisional** until Phase 0b step 2 runs a step and a taper at 0.1 mm. | Phase 0: the first is stable and accurate on the straight 0.1 mm mesh; only the sutured mesh is known to need the second. | decided (Q9) |
 
 ---
 
@@ -900,8 +910,10 @@ fairly sure of; say so if one of them looks wrong.
   - Possible later studies, not part of Study 5: flow from the larger into the smaller vessel
     and side-to-end repairs (doctor's remark), the hepatic artery, LVA (Study 6).
 - **D21, Phase 0b outcome (12 December 2026):**
-  - Non-sutured cases below Re_peak 10 (all of Series B, 16 Series A cases): momentum
-    predictor off, 3 outer correctors, `maxDeltaT = T/4000`; no viscous time-step limit.
+  - All non-sutured cases of Series B (Re_peak 0.42 to 36.5) and, since the review of
+    12 December, all of Series A: momentum predictor off, 3 outer correctors,
+    `maxDeltaT = T/4000`; no viscous time-step limit. (Until the review the 20 Series A cases
+    at Re_peak 13 and above kept the Studies 1 to 4 setting.)
     This replaces the non-sutured half of the Q9 decision; the sutured half stands.
   - All Series B diameters were run in one go instead of pilot first: with the new setting a
     case takes about an hour at every diameter.
@@ -917,7 +929,36 @@ fairly sure of; say so if one of them looks wrong.
   - Backflow lengths of Study 5 are taken exactly at peak flow and are about 15 to 20 %
     longer than the Studies 1 to 4 convention for large zones; they are not mixed.
   - Open from D8: correction note for the OSI lengths of the sutured Study 3 cases (all 12
-    rerun), and a rerun of the two elastic sutured cases of Study 4.
+    rerun), and a rerun of the two elastic sutured cases of Study 4. Until the note is
+    written the README carries a one-line pointer in its Study 3 and Study 4 sections.
+- **D22, review of the results (12 December 2026).** Five AI models reviewed the result
+  document, the Phase 0b findings, the code and the two question files (113 items). Applied:
+  - **The result is stated against Re_peak first** and translated to a diameter second, with
+    a table for other flow assumptions; the 0.6 mm limit is not claimed for digital arteries
+    (their flow is about twice the anchor, section 11).
+  - **"No graft needed" classes come from code** (`compare_scale.py`) with the rule of
+    section 9. For the sutured joint the class is decided on backflow and OSI; the recovery
+    length is reported but does not decide (a deviation from section 9: the sutured graft
+    shortens the recovery length at almost every size, also where the direct joint has no
+    backflow and no OSI zone).
+  - **New measures:** the largest backflow in the heartbeat (41 stored moments), reversed
+    stretches with interpolated ends, the shear rate relative to the donor vessel alone.
+  - **Series A at Re_peak 13, 24.4 and 44 rerun** with the production setting and the
+    refined step mesh; grafts exactly at the rule length added; step and graft at 1 mm added
+    to Series B.
+  - **Controls:** whole-heartbeat tube with both production settings, more outer correctors,
+    production setting on the fine mesh, fine mesh at the 0.7 mm sutured boundary;
+    sensitivity (flow law, narrowing, bite) at 0.7 mm; sutured twins at 1 mm.
+  - **Length rule:** stated as a sufficient length; both fit forms of section 2 reported.
+  - **Graft diameter:** ranked as planned (recovery first); 1.3 to 1.55 are close, 1.55
+    slightly better.
+  - **Elastic case not run although its trigger was met by the sudden step at 0.5 mm**
+    (OSI > 0.1 length exactly 0.100·D1): the case was defined for the sutured graft, where
+    nothing is near a threshold, and needs the Study 4 generator. The Carreau pair had no
+    numerical trigger and was not run.
+  - **Open:** the production setting on a mesh with cells halved does not reproduce the
+    converged fine-mesh values of the step (Phase 0b findings, step 10); three runs to
+    separate time step and outer correctors were started.
 
 ## 15. Questions
 
@@ -989,8 +1030,11 @@ by 20 %. Both are qualified in Phase 0b against the fixed tolerance; the viscous
 the smallest cell edge. Four-model check: 4 of 4 chose the suggested option.
 
 **Decided (3 December 2026):** the suggested option; all four models chose it.
+**Superseded for the non-sutured cases by Phase 0b (decision D21, 12 December 2026):** the
+Studies 1 to 4 setting is not converged in the time step at low Re; all production cases use
+the predictor off (3 outer correctors on non-sutured meshes, 2 on sutured ones).
 
-- [x] By mesh type: non-sutured cases with the Studies 1 to 4 setting and the viscous limit; sutured cases with the predictor off, qualified at every diameter (Suggested)
+- [x] By mesh type: non-sutured cases with the Studies 1 to 4 setting and the viscous limit; sutured cases with the predictor off, qualified at every diameter (Suggested; decision before Phase 0b, changed by D21)
 - [ ] Predictor off for every case, with whatever time step Phase 0b shows is needed
 - [ ] Decide after Phase 0b without a preference now
 

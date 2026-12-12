@@ -87,6 +87,33 @@ def crossings(x, v):
     return x[i] - v[i] * (x[i + 1] - x[i]) / (v[i + 1] - v[i])
 
 
+def reversed_runs(x, v, x_from):
+    """Axial lengths of the stretches with reversed wall shear (v > 0) at x > x_from, x sorted.
+    Both ends of a stretch are the zero crossings (linear interpolation); a stretch that reaches
+    the first or the last sample ends at that sample. Lengths are axial, not along the wall."""
+    rev = (v > 0) & (x > x_from - 1e-9)
+    runs, i, n = [], 0, len(x)
+    while i < n:
+        if not rev[i]:
+            i += 1
+            continue
+        j = i
+        while j + 1 < n and rev[j + 1]:
+            j += 1
+        x0 = x[i] if i == 0 or v[i - 1] > 0 else x[i - 1] - v[i - 1] * (x[i] - x[i - 1]) / (v[i] - v[i - 1])
+        x1 = x[j] if j == n - 1 else x[j] - v[j] * (x[j + 1] - x[j]) / (v[j + 1] - v[j])
+        runs.append(float(x1 - max(x0, x_from)))
+        i = j + 1
+    return runs
+
+
+def final_residual(case, field="p"):
+    """Initial residual of `field` in the last solver step of the log."""
+    txt = (RUN / case / "log.solver").read_text(errors="ignore")[-20000:]
+    m = re.findall(rf"Solving for {field}, Initial residual = ([\d.eE+-]+)", txt)
+    return float(m[-1]) if m else float("nan")
+
+
 def metrics(case):
     meta = json.loads((RUN / case / "case.json").read_text())
     d1, q, mu = meta["d1"], meta["q"], meta["mu"]
@@ -94,31 +121,30 @@ def metrics(case):
     ts = times(case)
     steady = bool(meta["steady"])
     t_peak = (meta["beats"] - 1) * T + 7 * T / N_WRITE
-    peak = wall(case, meta, ts[-1][1] if steady else min(ts, key=lambda tp: abs(tp[0] - t_peak))[1])
+    t_used, p_used = ts[-1] if steady else min(ts, key=lambda tp: abs(tp[0] - t_peak))
+    peak = wall(case, meta, p_used)
     mean = wall(case, meta, ts[-1][1])
     row = dict(case=case, d1=d1, re_peak=meta["re_peak"], alpha=meta["alpha"], solver=meta["solver"],
                nomp=meta["nomp"], s=meta["s"], **log_info(case))
+    # the peak sample must be the peak: short diagnostic runs (q2) end long before it
+    row["peak_time_error"] = 0.0 if steady else float(t_used - t_peak)
+    row["converged"] = True     # transient runs: finished() already required the end of the log
+    if steady:      # simpleFoam runs a fixed number of iterations; convergence is the final residual
+        row["p_residual_final"] = final_residual(case)
+        row["converged"] = bool(row["p_residual_final"] < 1e-6)
 
     # backflow at peak flow (OpenFOAM sign: forward flow gives wss_x < 0)
     lat = a.lateral(peak, pcs)
     xp, wp = peak["x"][lat], peak["wallShearStress"][lat, 0]
     o = np.argsort(xp)
     xp, wp = xp[o], wp[o]
-    row["backflow"] = a.recirculation_length(xp, wp, pcs)
+    row["backflow_study3"] = a.recirculation_length(xp, wp, pcs)    # Studies 1 to 4 measure (first stretch per suture line)
     exps = expansions(pcs)
-    # every reversed stretch downstream of the donor (analyze.py counts only the first one per
-    # suture line, which on sutured walls can be a two-cell blip in front of the main bubble)
+    # every reversed stretch downstream of the donor (the Studies 1 to 4 function counts only the
+    # first one per suture line, which on sutured walls can be a two-cell blip in front of the main zone)
     x_first = pcs[0][0] - (pcs[1][0] if pcs[1][3] != "cyl" else 0) if len(pcs) > 1 else 0.0
-    rev = (wp > 0) & (xp > min(x_first, pcs[0][0]) - 1e-9)
-    seg = np.diff(xp, append=xp[-1]) * rev
-    runs, cur = [], 0.0
-    for sgm, r in zip(seg, rev):
-        if r:
-            cur += sgm
-        elif cur:
-            runs.append(cur); cur = 0.0
-    if cur:
-        runs.append(cur)
+    x_from = min(x_first, pcs[0][0])
+    runs = reversed_runs(xp, wp, x_from)
     row["backflow_sum"] = float(sum(runs))
     row["backflow_main"] = float(max(runs)) if runs else 0.0
     k_up, k_dn, xs = exps[-1] if exps else (0, len(pcs) - 1, pcs[0][0])
@@ -127,15 +153,45 @@ def metrics(case):
     cr = cr[cr > xs - 1e-9]
     row["xr_last"] = float(cr.max() - xs) if len(cr) else 0.0       # last reattachment after the last suture
     row["h_last"] = h
-    row["backflow_um"] = row["backflow"] * d1 * 1e3
+    # the Study 5 backflow at peak flow: last reattachment point behind sharp steps, total
+    # reversed axial length where the wall is curved (taper, sutured)
+    sharp = all(pc[3] == "cyl" for pc in pcs)
+    row["backflow_peak"] = row["xr_last"] if sharp else row["backflow_sum"]
+    row["backflow_um"] = row["backflow_peak"] * d1 * 1e3
+    if not steady:      # the zone keeps growing after peak flow: largest value in the last heartbeat
+        vals = []
+        t0 = (meta["beats"] - 1) * T
+        beat = [tp for tp in ts if tp[0] >= t0 - 1e-9]
+        if len(beat) > N_WRITE + 1:     # cases that sample at every step: the 41 write instants only
+            beat = [min(beat, key=lambda tp: abs(tp[0] - (t0 + k * T / N_WRITE))) for k in range(N_WRITE + 1)]
+        for t, pth in beat:
+            w = wall(case, meta, pth)
+            lw = a.lateral(w, pcs)
+            xw, vw = w["x"][lw], w["wallShearStress"][lw, 0]
+            ow = np.argsort(xw)
+            xw, vw = xw[ow], vw[ow]
+            if sharp:
+                c = crossings(xw, vw)
+                c = c[c > xs - 1e-9]
+                vals.append(float(c.max() - xs) if len(c) else 0.0)
+            else:
+                vals.append(float(sum(reversed_runs(xw, vw, x_from))))
+        row["backflow_cycle_max"] = max(vals) if vals else float("nan")
+        row["backflow_writes"] = int(sum(v > 0 for v in vals))
+        row["writes_last_beat"] = len(vals)
 
     # developed-flow check in the donor (x = 1.5 to 3.5 D1): wall shear against Poiseuille
-    pm = (1 + meta["s"] * (3.93 / 0.8268 - 1)) * (steady or 1) if steady else 1 + meta["s"] * (3.93 / 0.8268 - 1)
+    pm = (1 + meta["s"] * (3.93 / 0.8268 - 1)) * (float(meta["steady"]) if steady else 1.0)
     tau_p_donor = 4 * mu * q * pm / (math.pi * (d1 / 2e3) ** 3)
     don = (xp > 1.5) & (xp < 3.5)
     row["donor_wss_ratio"] = float(np.mean(-wp[don]) / tau_p_donor)
     row["donor_wss_spread"] = float((wp[don].max() - wp[don].min()) / tau_p_donor)
-    row["peak_shear_rate"] = float(np.abs(wp).max() / mu)             # 1/s, anywhere on the lateral wall
+    # highest axial wall shear rate at peak flow anywhere on the lateral wall, and where it is
+    # (x from the inlet, D1); the donor's own Poiseuille value at peak flow for comparison
+    k_max = int(np.abs(wp).argmax())
+    row["peak_shear_rate"] = float(np.abs(wp[k_max]) / mu)
+    row["peak_shear_x"] = float(xp[k_max])
+    row["donor_shear_rate"] = float(tau_p_donor / mu)
 
     if steady or "wallShearStressMean" not in mean:
         return row
@@ -194,7 +250,7 @@ def main():
         w = csv.DictWriter(f, fieldnames=keys)
         w.writeheader()
         w.writerows(rows)
-    cols = ["case", "d1", "re_peak", "backflow", "backflow_main", "backflow_sum", "xr_last", "osi_len_0.1", "max_osi", "recovery", "mean_reattach",
+    cols = ["case", "d1", "re_peak", "backflow_peak", "backflow_cycle_max", "backflow_sum", "xr_last", "osi_len_0.1", "max_osi", "recovery", "mean_reattach",
             "donor_wss_ratio", "donor_wss_spread", "peak_shear_rate", "steps", "dt_min", "cpu_h"]
     fmt = lambda v: v if isinstance(v, str) else ("" if v is None else f"{v:.4g}")
     md = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]

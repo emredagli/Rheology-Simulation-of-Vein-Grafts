@@ -7,9 +7,10 @@ at any size (plan section 7, Phase 0b step 1). What depends on D1 is set here:
 
 - inlet: donor radius, mean flow and pulse amplitude s,  Q(t) = Qmean*(1 + s*(f(t) - 1));
   the discrete inlet profile is scaled so that it carries exactly the target flow
-- viscous time-step limit  maxDeltaT <= 3.5*(dmin*D1)^2/nu, dmin = smallest cell edge
-- solver setting by mesh type: non-sutured = Studies 1 to 4 setting with the viscous limit,
-  sutured = momentum predictor off with maxDeltaT = T/4000
+- solver settings (Phase 0b): "std" = Studies 1 to 4 setting with the viscous time-step limit
+  maxDeltaT <= 3.5*(dmin*D1)^2/nu (Phase 0b reference runs only); production runs use momentum
+  predictor off with maxDeltaT = T/4000: 3 outer correctors on non-sutured meshes, 2 outer and
+  2 non-orthogonal correctors on sutured meshes
 - solver tolerances scaled with the pressure and velocity scale of the case
 
 The waveform is shifted by T0 = 7.1 ms so that peak flow lands exactly on a write time
@@ -389,8 +390,12 @@ def write_case(name, d1, sections, q, s=S_PERF, mu=MU, nref=0, fine=1, solver=No
             sub(fs, "nNonOrthogonalCorrectors 0;", f"nNonOrthogonalCorrectors {2 if sutured else 1};")
         if nomp:
             sub(fs, "    nNonOrthogonalCorrectors", "    momentumPredictor        no;\n    nNonOrthogonalCorrectors")
-        if nouter:
-            sub(fs, "nOuterCorrectors         1;", f"nOuterCorrectors         {nouter};")
+        if nouter:      # also where the sutured or steep-taper branch above already set 2
+            fs_txt = fs.read_text()
+            new = re.sub(r"nOuterCorrectors         \d+;", f"nOuterCorrectors         {nouter};", fs_txt)
+            if new == fs_txt and f"nOuterCorrectors         {nouter};" not in fs_txt:
+                raise SystemExit(f"{name}: nOuterCorrectors not found")
+            fs.write_text(new)
         if ncorr:
             sub(fs, "nCorrectors              2;", f"nCorrectors              {ncorr};")
     if sutured:        # skewed suture cells: same remedy as in make_cases.py
@@ -594,10 +599,12 @@ def q9():
 
 
 def a_low(re):
-    """Series A settings: below Re_peak 10 the Courant limit no longer keeps the time step small,
-    so the Series B setting is used (momentum predictor off, 3 outer correctors, h/20 behind steps;
-    Phase 0b step 9). Above, the Studies 1 to 4 setting."""
-    return dict(nref=20, solver="nomp", nouter=3) if re < 10 else dict(nref=0)
+    """Series A settings: the Series B setting at every Re (momentum predictor off, 3 outer
+    correctors, h/20 behind steps; Phase 0b step 9). Until the review of 12 December 2026 the cases
+    at Re_peak 13 and above used the Studies 1 to 4 setting on the unrefined mesh; at Re_peak 13
+    and 24 their time step was set by maxDeltaT, not by the Courant number, so they were rerun
+    (old values: study5/results/metrics_before_review.csv)."""
+    return dict(nref=20, solver="nomp", nouter=3)
 
 
 @group
@@ -610,7 +617,7 @@ def a():
         out.append(dict(name=f"a_step2_{tag}", d1=1.0, sections=step(2.0), q=q, **a_low(re)))
         if re >= 10:
             p = lmin_guess(re)
-            lengths = [round(0.5 * p, 2), p, round(2 * p, 2), max(round(4 * p, 1), 6.0)]
+            lengths = [round(0.5 * p, 2), p, round(2 * p, 2), max(round(4 * p, 1), 6.0), lmin_rule(re)]
         elif re == 1:
             lengths = [lmin_guess(1), 3.0, 6.0]
         else:
@@ -665,7 +672,7 @@ def b_pilot():
         out += b_cases(d)
     for d in B_HIGH:
         out += b_cases(d, S_HIGH)
-    return out + b_cases(1.0, kinds=("taper", "sut", "sutgraft"))
+    return out + b_cases(1.0)
 
 
 @group
@@ -710,6 +717,52 @@ def b_len():
             out.append(dict(name=f"b_d{d:g}_graft_{tag}", d1=d, sections=graft(1.41, L, 2.0), q=q, nref=20,
                             solver="nomp", nouter=3, note=f"graft L {L} D1 (rule {ln} D1)"))
     return out
+
+
+@group
+def rev():
+    """Review of 12 December 2026: whole-heartbeat check of the production settings, outer-corrector
+    checks, production-setting fine meshes, sensitivity at the sutured decision boundary (0.7 mm),
+    sutured twins at 1 mm."""
+    ns = dict(solver="nomp", nouter=3)
+    tube, q01 = [(mc.L_IN, 1.0), (20.0, 1.0)], q_from_d(0.1)
+    st = step(2.0)
+    out = [
+        dict(name="r_tube01_prod", d1=0.1, sections=tube, q=q01, **ns),
+        dict(name="r_tube01_prod_sut", d1=0.1, sections=tube, q=q01, solver="nomp", nouter=2,
+             note="straight tube with the sutured setting (2 outer correctors)"),
+        dict(name="r_d0.1_step_out5", d1=0.1, sections=st, q=q01, nref=20, solver="nomp", nouter=5),
+        dict(name="r_d0.5_step_out5", d1=0.5, sections=st, q=q_from_d(0.5), nref=20, solver="nomp", nouter=5),
+        dict(name="r_d0.8_sut_out3", d1=0.8, sections=real5(st, bite_units(0.8)), q=q_from_d(0.8), nouter=3),
+        dict(name="r_step2_re0.42_fine_prod", d1=1.0, sections=st, q=q_from_re(0.42, 1.0, S_PERF), nref=20, fine=2, **ns),
+        dict(name="r_step2_re3_fine_prod", d1=1.0, sections=st, q=q_from_re(3, 1.0, S_PERF), nref=20, fine=2, **ns),
+        dict(name="r_d0.7_sut_fine", d1=0.7, sections=real5(st, bite_units(0.7)), q=q_from_d(0.7), fine=2, tmax_div=16000),
+    ]
+    d = 0.7
+    for n in (2.5, 3.0):
+        out.append(dict(name=f"r_n{n:g}_d{d:g}_sut", d1=d, sections=real5(st, bite_units(d)), q=q_from_d(d, n)))
+    out.append(dict(name="r_waist0_d0.7_sut", d1=d, sections=real5(st, bite_units(d), waist=0.0), q=q_from_d(d)))
+    out.append(dict(name="r_waist25_d0.7_sut", d1=d, sections=real5(st, bite_units(d), waist=0.25), q=q_from_d(d)))
+    out.append(dict(name="r_bitescaled_d0.7_sut", d1=d, sections=real5(st, mc.BITE), q=q_from_d(d)))
+    for dd in (0.6, 0.7):      # same geometry in units of D1 and same Re_peak as b_d<dd>_sut, at 1 mm
+        rp = re_peak(q_from_d(dd), dd, S_PERF)
+        out.append(dict(name=f"r_twin_d{dd:g}_sut_1mm", d1=1.0, sections=real5(st, bite_units(dd)),
+                        q=q_from_re(rp, 1.0, S_PERF), note=f"1 mm twin of b_d{dd:g}_sut, Re_peak {rp:.3g}"))
+    return out
+
+
+@group
+def rev2():
+    """Follow-up of the review: the production setting on the fine step mesh did not reproduce the
+    converged fine-mesh values, so the fine mesh is repeated with a four times smaller time step
+    and with 8 outer correctors."""
+    st = step(2.0)
+    f = dict(d1=1.0, sections=st, nref=20, fine=2, solver="nomp")
+    return [
+        dict(name="r_step2_re0.42_fine_prod_dt4", q=q_from_re(0.42, 1.0, S_PERF), nouter=3, tmax_div=16000, **f),
+        dict(name="r_step2_re3_fine_prod_dt4", q=q_from_re(3, 1.0, S_PERF), nouter=3, tmax_div=16000, **f),
+        dict(name="r_step2_re0.42_fine_prod_out8", q=q_from_re(0.42, 1.0, S_PERF), nouter=8, **f),
+    ]
 
 
 def all_cases(names):
