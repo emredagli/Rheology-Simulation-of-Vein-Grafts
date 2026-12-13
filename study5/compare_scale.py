@@ -35,7 +35,7 @@ X_BAND = (5, 15, 30)            # backflow above the creeping value [%]
 OSI_LIMIT = 0.1                 # OSI > 0.1 length limit [D1]
 CREEP_BENCH = 0.529 * H2        # Oliveira 1998, ratio 2, Re 0.5: x_R/h = 0.529 (plan: "from the benchmark")
 CELL_STEP = 0.025               # axial cell behind a refined step [D1]
-CELL_SUT = 0.08                 # axial cell in the recipient of the sutured meshes [D1]
+CELL_SUT = 0.02                 # axial cell at the suture line, where the OSI zones of the sutured meshes lie [D1]
 RE1 = {"perforator": 24.4, "high-pulsatility": 44.06}    # Re_peak at 1 mm with the anchor flow
 
 
@@ -73,8 +73,9 @@ def near(v, thr, cell):
 
 def verdict_step(r, creep=CREEP_BENCH):
     """Plan section 9, sudden step: no graft needed when the backflow is at most 15 % above the
-    creeping value AND the OSI > 0.1 length is below 0.1 D1; "borderline" when a metric lies
-    within the numerical tolerance (5 % or one cell) of its threshold."""
+    creeping value AND the OSI > 0.1 length is below 0.1 D1; "borderline" when no metric clearly
+    fails and one lies within the numerical tolerance (5 % or one cell) of its threshold. A clear
+    fail of one metric gives "useful" even when the other is near its threshold."""
     bf, osi, thr = r["backflow_peak"], r["osi_len_0.1"], 1.15 * creep
     state = []
     for v, t in ((bf, thr), (osi, OSI_LIMIT)):
@@ -86,13 +87,15 @@ def verdict_step(r, creep=CREEP_BENCH):
 
 def verdict_sut(direct):
     """Sutured (and tapered) direct joint, as applied in Study 5 (a stated deviation from the
-    plan, which also counted the recovery length): no graft needed when the joint has no backflow
-    at any write instant and no OSI > 0.1 zone, so a graft has nothing to remove; graft useful
-    when its OSI > 0.1 length is at or above 0.1 D1 beyond one cell; otherwise borderline (a
-    backflow zone around peak flow that the graft removes, OSI zone absent or below the limit)."""
-    bf = max(direct["backflow_peak"], num(direct, "backflow_cycle_max") if direct.get("backflow_cycle_max", "") != "" else 0.0)
-    osi = direct["osi_len_0.1"]
-    if bf <= 0.02 and osi <= 0.02:
+    plan: set after the results were seen, the matched graft is not compared, the recovery length
+    is not counted, and backflow alone never gives "useful"): no graft needed when the joint has
+    no backflow at any of the 41 write instants and no OSI > 0.1 zone, so a graft has nothing to
+    remove; graft useful when its OSI > 0.1 length is at or above 0.1 D1 beyond one cell;
+    otherwise borderline (a backflow zone around peak flow, OSI zone absent or below the limit)."""
+    osi, writes = direct["osi_len_0.1"], direct.get("backflow_writes", "")
+    if writes == "":
+        return "no data"
+    if writes == 0 and direct["backflow_peak"] == 0 and osi == 0:
         return "no graft needed"
     if osi >= OSI_LIMIT and not near(osi, OSI_LIMIT, CELL_SUT):
         return "graft or taper useful"
@@ -132,6 +135,22 @@ def table_sut(R, high=False):
                    f"{num(u, 'backflow_writes'):.0f} | {u['osi_len_0.08']:.2f} / {u['osi_len_0.1']:.2f} / {u['osi_len_0.12']:.2f} | "
                    f"{u['recovery']:.2f} | {g['backflow_peak']:.2f} / {num(g, 'backflow_cycle_max'):.2f} | {g['osi_len_0.1']:.2f} | "
                    f"{g['recovery']:.2f} | {verdict_sut(u)} |")
+    return "\n".join(out)
+
+
+def table_ratio(R):
+    """1 everywhere would be exact for a quasi-steady flow; the physical (Womersley) deviation is nil at 0.1 mm
+    and about 0.957 to 1.067 at 1 mm, the rest is the time-step error of the solver setting."""
+    kinds = ("step", "taper", "sut", "sutgraft")
+    out = ["| D1 [mm] | Womersley number | " + " | ".join(dict(KINDS)[k] for k in kinds) + " |", "|---|---|" + "---|" * len(kinds)]
+    for d in DIAMS:
+        cs = [bcase(R, d, k) for k in kinds]
+        if not any(cs):
+            continue
+        al = next(c["alpha"] for c in cs if c)
+        out.append(f"| {d:g} | {al:.2f} | " + " | ".join(
+            "n/a" if not c or np.isnan(num(c, "donor_ratio_min")) else f"{num(c, 'donor_ratio_min'):.3f} to {num(c, 'donor_ratio_max'):.3f}"
+            for c in cs) + " |")
     return "\n".join(out)
 
 
@@ -192,12 +211,21 @@ def re_thresholds(R):
 
 def table_re(R):
     th = re_thresholds(R)
-    out = ["| Pulse | No backflow, no OSI zone up to Re_peak | Borderline at Re_peak | Graft or taper useful from Re_peak |",
-           "|---|---|---|---|"]
+    out = ["| Pulse | No backflow at any write instant, no OSI zone: highest simulated Re_peak | Womersley number there | "
+           "Borderline at Re_peak | Graft or taper useful: lowest simulated Re_peak |", "|---|---|---|---|---|"]
     for pulse, (none, bord, useful) in th.items():
-        out.append(f"| {pulse} | {none:.3g} | {', '.join(f'{b:.3g}' for b in bord) or 'none simulated'} | {useful:.3g} |")
-    out += ["", "The same Re_peak as a donor diameter [mm], for the flow law Q = k·0.024·D^n mL/s (k = 1 is the anchor of this "
-            "study; digital arteries carry about 2 to 2.5 times more, plan section 11):", "",
+        al = next((r["alpha"] for r in R.values() if r["case"].startswith("b_d") and r["case"].endswith("_sut")
+                   and ("_high" in r["case"]) == (pulse != "perforator") and abs(r["re_peak"] - none) < 1e-9), float("nan"))
+        out.append(f"| {pulse} | {none:.3g} | {al:.2f} | {', '.join(f'{b:.3g}' for b in bord) or 'none simulated'} | {useful:.3g} |")
+    out += ["", "These are simulated points of Series B, not boundaries. The class rests on the backflow within the heartbeat, "
+            "whose timing Re_peak alone does not carry. The 1 mm twin of the 0.6 mm case (same Re_peak 9.9, Womersley number 0.75) "
+            "shows a backflow at one write instant with the production time step and none with T/16000, so at Re_peak 9.9 "
+            "the two sizes agree once the time step is fine enough; at Re_peak 13 both are borderline with different timing "
+            "(twin table).", "",
+            "A Re_peak as a donor diameter [mm], for the flow law Q = k·0.024·D^n mL/s (k = 1 is the anchor of this "
+            "study; digital arteries carry about 2 to 2.5 times more, plan section 11). This is arithmetic, valid for what "
+            "Re_peak carries (backflow at peak, recovery length); for the class it is a hypothetical scenario, and for the "
+            "high-pulsatility pulse only Re_peak 0.76, 13 and 36.5 were simulated:", "",
             "| Re_peak | Perforator pulse: n = 2.5 / 2.76 / 3, k = 1 | Perforator pulse, n = 2.76, k = 2 | "
             "High-pulsatility pulse: n = 2.5 / 2.76 / 3, k = 1 | High-pulsatility pulse, n = 2.76, k = 2 |", "|---|---|---|---|---|"]
     for re in (5, 7.2, 10, 13, 16, 20, 24):
@@ -287,7 +315,10 @@ def twins(R):
              ("step", "a_step2_re13", "b_d0.7_step", ""), ("step", "a_step2_re13", "b_d0.5_high_step", "different pulse (peak/mean 2.63 against 4.75)"),
              ("graft", "a_graft_re0.42_L3", "b_d0.1_graft", "graft 3 against 0.5 D1"), ("graft", "a_graft_re3_L3", "b_d0.3_graft", "graft 3 against 0.5 D1"),
              ("graft", "a_graft_re7.2_L3", "b_d0.5_graft", "graft 3 against 0.5 D1"), ("graft", "a_graft_re13_L0.75", "b_d0.7_graft", ""),
-             ("sutured", "r_twin_d0.6_sut_1mm", "b_d0.6_sut", ""), ("sutured", "r_twin_d0.7_sut_1mm", "b_d0.7_sut", "")]
+             ("sutured", "r_twin_d0.6_sut_1mm", "b_d0.6_sut", "production time step T/4000"),
+             ("sutured", "r_twin_d0.6_sut_1mm_dt4", "r_d0.6_sut_dt4", "both with T/16000"),
+             ("sutured", "r_twin_d0.7_sut_1mm", "b_d0.7_sut", "production time step T/4000"),
+             ("sutured", "r_twin_d0.7_sut_1mm_dt4", "r_d0.7_sut_dt4", "both with T/16000")]
     out = ["| Geometry | Re_peak | 1 mm case | Small case | Womersley, 1 mm / small | Backflow at peak [D1] | Difference | "
            "Largest backflow in the heartbeat [D1] | OSI > 0.1 [D1] | Recovery [D1] | Note |", "|---|---|---|---|---|---|---|---|---|---|---|"]
     for geo, an, bn, note in pairs:
@@ -318,16 +349,28 @@ def sensitivity(R):
             ("Outer correctors 5 / production 3", "0.1 mm step", ("r_d0.1_step_out5", "b_d0.1_step")),
             ("", "0.5 mm step", ("r_d0.5_step_out5", "b_d0.5_step")),
             ("Outer correctors 3 / production 2", "0.8 mm sutured direct", ("r_d0.8_sut_out3", "b_d0.8_sut")),
-            ("Fine mesh, T/16000 / production", "0.7 mm sutured direct", ("r_d0.7_sut_fine", "b_d0.7_sut"))]
-    out = ["| Changed | Case | Re_peak | Backflow at peak [D1] | Largest in the heartbeat [D1] | OSI > 0.1 [D1] | Peak shear rate [1/s] | "
-           "Pressure drop [Pa] |", "|---|---|---|---|---|---|---|---|"]
+            ("Fine mesh and T/16000 / production", "0.7 mm sutured direct", ("r_d0.7_sut_fine", "b_d0.7_sut")),
+            ("Time step T/16000 / production T/4000", "0.6 mm sutured direct", ("r_d0.6_sut_dt4", "b_d0.6_sut")),
+            ("", "0.7 mm sutured direct", ("r_d0.7_sut_dt4", "b_d0.7_sut")),
+            ("", "0.8 mm sutured direct", ("r_d0.8_sut_dt4", "b_d0.8_sut")),
+            ("", "0.9 mm sutured direct", ("r_d0.9_sut_dt4", "b_d0.9_sut")),
+            ("", "0.5 mm sutured direct, high-pulsatility pulse", ("r_d0.5_high_sut_dt4", "b_d0.5_high_sut")),
+            ("", "1 mm twin of 0.6 mm, sutured", ("r_twin_d0.6_sut_1mm_dt4", "r_twin_d0.6_sut_1mm")),
+            ("", "1 mm twin of 0.7 mm, sutured", ("r_twin_d0.7_sut_1mm_dt4", "r_twin_d0.7_sut_1mm"))]
+    out = ["| Changed | Case | Re_peak | Backflow at peak [D1] | Largest in the heartbeat [D1] | Write instants with backflow | "
+           "OSI > 0.1 [D1] | Peak shear rate [1/s] | Pressure drop [Pa] | Donor wall shear / Poiseuille in the heartbeat, min to max | Class |",
+           "|---|---|---|---|---|---|---|---|---|---|---|"]
     for what, case, names in rows:
         rs = [R.get(n) for n in names]
         if not all(rs):
             continue
         j = lambda k, f: " / ".join(("n/a" if np.isnan(num(r, k)) else format(num(r, k), f)) for r in rs)
+        cls = " / ".join((verdict_sut(r) if "sut" in n else verdict_step(r)) if r.get("backflow_writes", "") != "" else "n/a"
+                         for r, n in zip(rs, names))
+        rat = " / ".join("n/a" if np.isnan(num(r, "donor_ratio_min")) else f"{num(r, 'donor_ratio_min'):.3f} to {num(r, 'donor_ratio_max'):.3f}"
+                         for r in rs)
         out.append(f"| {what} | {case} | {j('re_peak', '.3g')} | {j('backflow_peak', '.3f')} | {j('backflow_cycle_max', '.3f')} | "
-                   f"{j('osi_len_0.1', '.3f')} | {j('peak_shear_rate', '.0f')} | {j('dp_pa', '.1f')} |")
+                   f"{j('backflow_writes', '.0f')} | {j('osi_len_0.1', '.3f')} | {j('peak_shear_rate', '.0f')} | {j('dp_pa', '.1f')} | {rat} | {cls} |")
     return "\n".join(out)
 
 
@@ -395,11 +438,15 @@ def main():
           "## Sutured direct joint against its matched sutured graft, perforator pulse", "", table_sut(R), "",
           "## Sutured direct joint against its matched sutured graft, high-pulsatility pulse", "", table_sut(R, True), "",
           "Classes (sutured): no graft needed = no backflow at any write instant and no OSI > 0.1 zone; graft or taper useful = OSI > 0.1",
-          "length at or above 0.1 D1 by more than one cell; borderline = in between.", "",
+          "length at or above 0.1 D1 by more than one cell (0.02 D1); borderline = in between. This rule was set after the results",
+          "were seen; it does not compare with the matched graft and backflow alone never gives \"useful\".", "",
+          "## Whole-heartbeat check: donor wall shear against Poiseuille for the instantaneous inlet flow (min to max of 41 instants)", "",
+          table_ratio(R), "",
           "## Sudden step, perforator pulse: the plan's rule", "", table_step(R), "",
           "## Sudden step, high-pulsatility pulse", "", table_step(R, True), "",
           "Classes (step, plan section 9): no graft needed = backflow at most 15 % above the creeping value and OSI > 0.1 length below",
-          "0.1 D1; borderline = a metric within 5 % or one cell (0.025 D1) of its threshold; otherwise graft or taper useful.", "",
+          "0.1 D1; borderline = no metric clearly fails and one lies within 5 % or one cell (0.025 D1) of its threshold; graft or",
+          "taper useful = a metric clearly fails (also when the other one is near its threshold, as at 0.5 mm).", "",
           "## Boundaries of the sudden step by interpolation between the simulated diameters", "", boundaries(R), "",
           "## The sutured result as a Reynolds number, and as a diameter for other flow assumptions", "", table_re(R), "",
           "## Micrometres, shear rate against the donor vessel alone, pressure drop (perforator pulse)", "", table_um(R), "",

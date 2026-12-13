@@ -1,4 +1,4 @@
-# Study 5, Phase 0b: numerical qualification (10 to 12 December 2026)
+# Study 5, Phase 0b: numerical qualification (10 to 13 December 2026)
 
 [Plan](../plans/STUDY_5_SMALL_DIAMETERS_PLAN.md) · [Phase 0 findings](phase0/PHASE0_FINDINGS.md) · [Results](results/scale.md)
 
@@ -11,7 +11,8 @@ benchmark. 98 cases were defined (97 in the groups `q2` to `q9` of
 [make_study5.py](make_study5.py) and one smoke test). 96 ran to their end; the two that did
 not are short `q2` diagnostics (one became unstable, which was the point of the test, and one
 was cut off by a container stop; step 2). 18 control cases were added in the review of
-12 December 2026 (groups `rev` and `rev2`, step 10). Lengths are axial and in units of the
+12 and 13 December 2026 (groups `rev` and `rev2`, step 10); a second review round added the
+whole-heartbeat check of step 11 and seven more runs (group `rev3`). Lengths are axial and in units of the
 donor diameter D1.
 
 ## Summary
@@ -20,13 +21,14 @@ donor diameter D1.
 |---|---|---|
 | 2 | Is the non-sutured setting stable at 0.1 mm? | Yes with the viscous time-step limit taken from the **smallest** cell edge; unstable when only the radial edge is used |
 | 3 | Time step at 1 mm, Re_peak 44 | Studies 1 to 4 setting is independent of the time step (Courant 1, 0.25, 0.0625 identical) |
-| 4 | Sutured setting, 1 mm and 0.1 mm | `maxDeltaT = T/4000` is enough (T/8000 and T/16000 give the same) |
+| 4 | Sutured setting, 1 mm and 0.1 mm | For the values at peak flow and the OSI length `maxDeltaT = T/4000` is enough (T/8000 and T/16000 give the same); not for the wall shear away from the peak (step 11) |
 | 5 | Straight 0.1 mm tube, whole heartbeats | Wall shear 0.9986 of Poiseuille, no fake backflow, both pulses |
-| 6 | Mesh convergence | Decision metrics within 5 % or one cell; backflow lengths outside (below); one control open (step 10) |
+| 6 | Mesh convergence | At peak flow: OSI and recovery lengths mostly within 5 % or one cell, backflow lengths outside (below). The 0.7 mm sutured control changed mesh and time step together |
 | 7 | Benchmark, Oliveira 1998 | Within 1.5 % on the fine mesh; on the working mesh within 2.7 % (ratio 2) and 9 % (ratio 1.5) |
 | 8 | Study 3 recheck (12 cases) | Shear rates and backflow reproduced; published OSI lengths of sutured cases too long where the disturbance is small |
 | 9 (new) | Time step at low Re | **The Studies 1 to 4 setting is not converged below Re_peak about 10.** A new setting fixes it and removes the viscous time-step limit |
-| 10 (review) | Controls of the production setting | Whole-heartbeat wall shear in a straight tube within 2 % (3 % for the sutured setting); more outer correctors shorten an OSI zone by one cell; **on a mesh with cells halved the production setting does not reproduce the converged values (open)** |
+| 10 (review) | Controls of the production setting | Whole-heartbeat wall shear in a straight tube within 2 % (3 % for the sutured setting); more outer correctors shorten an OSI zone by one cell; on a mesh with cells halved the production setting needs T/16000 or 8 outer correctors, and then gives the backflow at peak within 2 to 3 % of the converged value at Re_peak 0.42 |
+| 11 (review, round 2) | Whole heartbeat in the production cases themselves | **Sutured and tapered cases: donor wall shear 4 to 8 % off away from peak flow** (step cases 2 %); within 1 to 2 % at peak. Seven sutured boundary cases repeated with T/16000: no Series B class changes, the 1 mm twin at Re_peak 9.9 loses its backflow; values within the heartbeat move by up to 15 to 25 % |
 
 Two things changed the plan:
 
@@ -86,7 +88,7 @@ The sutured setting is: momentum predictor off, 2 outer correctors, 2 pressure c
 2 non-orthogonal correctors, Courant 1, `maxDeltaT = T/4000`. Sutured 1 → 2 at 1 mm, carotid
 pulse (three heartbeats), and at 0.1 mm, perforator pulse:
 
-| Case | `maxDeltaT` | Backflow (total) | OSI > 0.1 length | Peak shear rate [1/s] |
+| Case | `maxDeltaT` | Backflow at peak (Studies 1 to 4 measure) | OSI > 0.1 length | Peak shear rate [1/s] |
 |---|---|---|---|---|
 | `q4_sut1_t4000` | T/4000 | 1.75 | 1.35 | 2754 |
 | `q4_sut1_t8000` | T/8000 | 1.75 | 1.35 | 2754 |
@@ -95,7 +97,10 @@ pulse (three heartbeats), and at 0.1 mm, perforator pulse:
 | `q4_sut01_t16000` | T/16000 | 0 | 0 | 1321 |
 | `q4_sut01_steady_w7` | steady, peak flow | 0 | n/a | 1318 |
 
-Four pressure correctors change nothing (1.33 to 1.35). The 0.1 mm pulsatile run agrees with
+With the Study 5 measure (total reversed length) the three 1 mm runs give 1.678, 1.678 and
+1.675. Four pressure correctors change nothing (1.33 to 1.35). These are values at peak flow and
+cycle averages of a strongly disturbed case; the wall shear away from the peak is not
+converged at T/4000 (step 11). The 0.1 mm pulsatile run agrees with
 the steady run at peak flow within 0.4 %: at this size the flow is quasi-steady. The steady
 sutured runs are not converged (pressure residual 1e-4 to 3e-3 after the fixed 3000
 iterations, unchanged since iteration 500; the steady step runs reach 1e-11), so they are a
@@ -135,37 +140,42 @@ backflow as the total reversed length with interpolated ends:
 | 3 | 0 → 0 | 0 → 0 | 0 → 0 | 0.36 → 0.34 | 167 → 178 (+6 %) |
 | 24.4 | 0.80 → 0.68 (−15 %) | 1.01 → 1.00 (−1 %) | 0.51 → 0.53 (+4 %) | 1.00 → 0.98 (−2 %) | 1460 → 1513 (+4 %) |
 
-On the fine sutured mesh the time step matters a little at Re_peak 24.4: with T/4000
-(`q6_sut_re24.4_fine_dtcoarse`) the backflow is the same (0.67) but the OSI > 0.1 length is
+On the fine sutured mesh the time step matters a little at Re_peak 24.4: with `maxDeltaT` =
+T/4000 (`q6_sut_re24.4_fine_dtcoarse`; the Courant number limits the step to about T/6200) the backflow is the same (0.67) but the OSI > 0.1 length is
 0.58 instead of 0.53 (+9 %). At Re_peak 0.42 and 3 the same coarse time step on the fine mesh
 gives a donor wall shear 10 % too high at peak (ratio to Poiseuille 1.103 instead of 1.018).
 The fine-mesh values above are those with T/16000.
 
 Against the fixed tolerance (lengths within 5 % or one cell, TAWSS within 5 %):
 
-- **Inside:** recovery length, time-averaged wall shear, whether there is backflow at all,
-  the largest backflow in the heartbeat of the sutured wall, and the OSI length except at
-  Re_peak 24.4 on the step (two cells).
+- **Inside:** time-averaged wall shear, whether there is backflow at all, the recovery length
+  of the step (the sutured wall at low Re: 0.36 → 0.30 D1, one coarse cell of 0.08 D1 but
+  17 %), the largest backflow in the heartbeat of the sutured wall at Re_peak 24.4, and the
+  OSI length except at Re_peak 24.4 on the step (two cells).
 - **Outside:** the backflow at peak of the step (5 to 11 %; one working cell is 0.025 D1) and
   of the sutured wall at Re_peak 24 (15 %). Backflow lengths at peak are therefore reported
   with an uncertainty of about 10 % (steps) and 15 % (sutured walls). The peak shear rate at
   the suture line is 4 to 6 % higher on the fine mesh.
 - **At the decision boundary** (0.7 mm sutured direct, `b_d0.7_sut` → `r_d0.7_sut_fine`,
-  the fine mesh with T/16000): the class does not change (borderline), but the backflow at
-  peak does.
+  the fine mesh with T/16000): mesh and time step change together in this one control. The
+  class does not change (borderline) and both runs have backflow at 3 of 41 write instants,
+  but the lengths are outside the tolerance.
 
   | | Working mesh | Fine mesh |
   |---|---|---|
   | Backflow at peak | 0.14 | 0 |
-  | Largest backflow in the heartbeat | 0.27 | 0.32 |
+  | Largest backflow in the heartbeat | 0.27 | 0.32 (+21 %) |
   | Write instants with backflow (of 41) | 3 | 3 |
   | OSI > 0.1 length | 0 | 0 |
-  | Recovery length | 0.60 | 0.54 |
+  | Recovery length | 0.60 | 0.54 (−10 %) |
+  | Donor wall shear / Poiseuille in the heartbeat (step 11) | 0.943 to 1.092 | 0.923 to 1.122 |
   | Peak shear rate [1/s] | 1385 | 1470 (+6 %) |
 
-  The backflow appears for a short time just after the peak, so its value exactly at peak
-  depends on the mesh; the largest value in the heartbeat and the number of write instants
-  are the robust measures here.
+  The backflow sits at write instants 7 to 9 on the working mesh (0.14, 0.27, 0.16 D1) and at
+  8 to 10 on the fine mesh (0.31, 0.32, 0.11 D1): one instant later. By the check of step 11
+  the fine run is not more accurate within the heartbeat than the working run, so the
+  difference cannot be assigned to the mesh. The run on the working mesh with T/16000
+  (`r_d0.7_sut_dt4`, step 11) separates the two.
 
 ## Step 7: steady sudden expansion against Oliveira 1998 (Table 3)
 
@@ -216,7 +226,8 @@ backflow measured with the Study 3 function:
 
 - **Peak shear rates are reproduced** within 3 %.
 - **Backflow lengths are reproduced** except in the two largest cases (direct 1 → 2 and the
-  1 → 3 graft), which are 19 to 22 % longer. This is the sampling instant, not the solver:
+  1 → 3 graft), which are 19 to 22 % longer, and the 2.5 mm graft, which is 10 % longer (0.54
+  instead of 0.49 mm with the Studies 1 to 4 measure; 0.49 with the total reversed length). This is the sampling instant, not the solver:
   Study 5 writes exactly at peak flow, Studies 1 to 4 wrote about 10 ms before it, and a
   large backflow zone is still growing fast at that time (sudden step 1 → 2: 1.00 mm 21 ms
   before the peak, 1.88 mm at the peak, 2.12 mm 21 ms after it, all with the Study 1
@@ -262,7 +273,7 @@ time-step study on the 1 → 2 step followed (1 mm, perforator pulse):
 | 7.2 | Studies 1 to 4, ν·Δt/Δ² = 3.5 | 0.432 | 0.225 | 0.12 |
 | 7.2 | time step ÷ 4 | 0.400 | 0.125 | 0.40 |
 | 7.2 | **predictor off, 3 outer correctors, T/4000** | 0.386 | 0.125 | 0.65 |
-| 24.4 | Studies 1 to 4 (Courant-limited) | 1.040 | 0.40 | 0.07 |
+| 24.4 | Studies 1 to 4 (time step set by `maxDeltaT`) | 1.040 | 0.40 | 0.07 |
 | 24.4 | **predictor off, 3 outer correctors, T/4000** | 1.012 | 0.40 | 0.55 |
 | 44 (carotid) | Studies 1 to 4 (Courant-limited) | 1.854 | 1.20 | 0.07 |
 | 44 (carotid) | **predictor off, 3 outer correctors, T/4000** | 1.829 | 1.20 | 0.53 |
@@ -276,7 +287,9 @@ What this shows:
 - A four times smaller time step is converged (÷ 16 gives the same). Three outer correctors
   at the original time step give the same result.
 - **The predictor-off setting with 3 outer correctors agrees with the converged values within
-  one cell at low Re and within 3 % with the Studies 1 to 4 setting at Re_peak 24 and 44.**
+  one cell at low Re and, for the backflow at peak, within 3 % with the Studies 1 to 4 setting
+  at Re_peak 44 (at Re_peak 24.4 the old run's time step was still set by `maxDeltaT`, so
+  it is not an independent reference).**
   It does not need the viscous time-step limit.
 - Directly at 0.1 mm (`q9_step01_nomp_out3`, ν·Δt/Δ² = 113): stable, backflow 0.257 D1
   (steady benchmark about 0.26 D1 on a fine mesh, 0.25 on this mesh), OSI length 0.025 D1,
@@ -292,7 +305,9 @@ Consequences:
   the Courant number, so they were rerun as well (12 December). The rerun changed the
   backflow at peak by up to 8 % (step 1 → 2 at Re_peak 13: 0.607 → 0.561) and the OSI > 0.1
   length by up to 0.12 D1 (grafts at Re_peak 13: 0.16 → 0.10; at Re_peak 24.4: 0.08 → 0.19,
-  the old value on a coarser axial mesh). At Re_peak 44 nothing moved by more than 3 %.
+  the old value on a coarser axial mesh). At Re_peak 44 the backflow at peak moved by at most
+  3 %; the OSI > 0.1 length moved by 15 to 23 % (step 1 → 1.41: 0.160 → 0.123; long graft:
+  0.320 → 0.271), on a mesh that changed as well.
 - Studies 1 to 4 themselves ran at Re_peak 44 and above and are not affected by this
   time-step problem.
 - **Traceability.** Runs are overwritten when a case of the same name is rerun. The rows
@@ -349,11 +364,25 @@ setting unchanged (T/4000, 3 outer correctors), then with a four times smaller t
 With T/4000 and 3 outer correctors the fine mesh is not converged in the time step: the
 backflow at peak is 15 to 23 % short and the OSI zone two to three times too long. The same
 pattern shows on the fine sutured mesh with T/4000 (step 6). A four times smaller time step
-or 8 outer correctors remove it: the fine-mesh production values are then within 2 to 3 %
-of the converged reference at Re_peak 0.42 (0.250 and 0.247 against 0.255) and the OSI
-length within two fine cells (0.081 against 0.056; one fine cell is 0.0125 D1). So the
-time step has to shrink with the cell size, or the outer correctors have to increase; the
-T/4000 setting is tuned to the working mesh, where it is converged (this step and step 9).
+or 8 outer correctors remove most of it. Against the converged reference at Re_peak 0.42
+(`q9_step2_re0.42_fine_dt4`):
+
+| | Reference | T/16000 | 8 outer correctors |
+|---|---|---|---|
+| Backflow at peak | 0.255 | 0.250 (−2 %) | 0.247 (−3 %) |
+| Largest backflow in the heartbeat | 0.328 | 0.348 (+6 %) | 0.360 (+10 %) |
+| OSI > 0.1 length | 0.056 | 0.081 (two fine cells) | 0.081 (two fine cells) |
+
+So the backflow at peak is recovered; the two measures within the heartbeat keep the same
+small offset that the production setting has on the working mesh against its converged
+value (Re_peak 0.42: −1.7 %, +5.4 %, one cell). At Re_peak 3 there is no run with 8 outer
+correctors, and the fine-mesh run with the Studies 1 to 4 setting (`q6_step_re3_fine`,
+0.320) lies 7 % above the production run with T/16000 (0.297). That older run has the time
+step at which the same setting is 6 % high at Re_peak 0.42, so it is probably not converged
+itself, but this was not shown by a run. A mesh with more cells per diameter needs more
+time steps per heartbeat or more outer correctors; the T/4000 setting belongs to the
+working mesh. (The Series B cases keep the same number of cells per diameter at every
+vessel size, so this does not concern them.)
 
 Mesh convergence of the step with the production setting on both meshes (working mesh
 T/4000, fine mesh T/16000):
@@ -363,10 +392,79 @@ T/4000, fine mesh T/16000):
 | 0.42 | 0.243 → 0.250 (+3 %) | 0.341 → 0.348 (+2 %) | 0.075 → 0.081 (within one cell) |
 | 3 | 0.288 → 0.297 (+3 %) | 0.388 → 0.395 (+2 %) | 0.100 → 0.094 (within one cell) |
 
-This is inside the tolerance. The 11 % of step 6 at Re_peak 3 compares against a fine-mesh
-run with the Studies 1 to 4 setting (`q6_step_re3_fine`, 0.320), which is the less reliable
-reference below Re_peak 10. Re_peak 24.4 was not repeated with the production setting on
-the fine mesh; the uncertainty of about 10 % for the backflow at peak of steps is kept.
+This is inside the tolerance for these two step cases. Re_peak 13 and 24.4 were not repeated
+with the production setting on the fine mesh, so there is no converged fine-mesh reference
+for it there; the uncertainty of about 10 % for the backflow at peak of steps is kept.
+
+## Step 11 (review, round 2): whole heartbeat in the production cases
+
+Added on 13 December 2026. Step 10 checked the whole heartbeat in a straight tube. A reviewer
+(Claude Fable 5.2) applied the same check to the production cases themselves, and it was
+reproduced: the wall shear in the donor (x = 1.5 to 3.5 D1) against the Poiseuille value of
+the flow through the inlet at the same instant, smallest to largest of the 41 write instants.
+`analyze_study5.py` now writes it for every case (`donor_ratio_min`, `donor_ratio_max`); the
+table for all Series B cases is in [results/scale.md](results/scale.md).
+
+| Case | Setting | Smallest to largest ratio | Physical expectation |
+|---|---|---|---|
+| `r_tube01_prod` (0.1 mm tube) | 3 outer correctors | 0.989 to 1.017 | 1 |
+| `b_d0.1_step` | 3 outer correctors | 0.991 to 1.015 | 1 |
+| `b_d0.1_taper` | 3 outer correctors | 0.962 to 1.063 | 1 |
+| `b_d0.1_sut` | 2 outer correctors, T/4000 | 0.965 to 1.076 | 1 |
+| `q4_sut01_t16000` (same case) | 2 outer correctors, T/16000 | 0.985 to 1.027 | 1 |
+| `b_d0.7_sut` | 2 outer correctors, T/4000 | 0.943 to 1.092 | about 0.98 to 1.03 |
+| `r_d0.7_sut_fine` | fine mesh, T/16000 | 0.923 to 1.122 | about 0.98 to 1.03 |
+| `b_d0.8_sut` | 2 outer correctors | 0.939 to 1.096 | about 0.97 to 1.04 |
+| `r_d0.8_sut_out3` | 3 outer correctors | 0.957 to 1.068 | about 0.97 to 1.04 |
+| `b_d1_step` | 3 outer correctors | 0.957 to 1.068 | 0.957 to 1.067 |
+| `q9_step2_re0.42_dt16` (1 mm step, converged) | Studies 1 to 4, Δt/16 | 0.957 to 1.067 | reference |
+
+At 0.1 mm the flow is quasi-steady and the exact ratio is 1; at 1 mm the converged run gives
+0.957 to 1.067, which is the real lag of the wall shear behind the flow (Womersley number
+0.75). The expectation in between is the reviewer's estimate (scaled with D1²), not a run.
+
+- **At peak flow the ratio is 1.00 to 1.02 in every case.** Quantities at peak flow are
+  not affected.
+- **Step cases are good** (numerical excess at most 1.5 points, none at 1 mm).
+- **Sutured and tapered cases are 3 to 8 points off away from the peak.** The error has the
+  sign of a lag: too high on the rising flank, too low after the peak. T/16000 or a third
+  outer corrector reduce it by about half. The statement of step 4 ("T/4000 is enough")
+  holds for the peak values and for the OSI length of a strongly disturbed case, not for
+  the wall shear within the heartbeat.
+- **What this can change:** the largest backflow in the heartbeat and the number of write
+  instants with backflow of the sutured cases, an OSI zone at its threshold (0.8 mm: the
+  zone exists only because the largest OSI is 0.108), and the twin comparison (the small
+  vessel's sutured run carries a numerical lag about as large as the physical one at 1 mm).
+  The one measured case is 0.8 mm with 2 → 3 outer correctors: OSI > 0.1 length 0.075 →
+  0.057 D1, largest backflow 4 % shorter, backflow at peak 3 % longer, class unchanged.
+- **What it does not change:** the tapered cases (no backflow, no OSI zone at any diameter).
+- **Control (group `rev3`, 13 December 2026):** the sutured direct joints at 0.6, 0.7, 0.8
+  and 0.9 mm, the 0.5 mm joint with the high-pulsatility pulse and the two 1 mm twins on
+  the working mesh with T/16000. Each cell: T/16000 / production T/4000.
+
+  | Case | Backflow at peak [D1] | Largest in the heartbeat [D1] | Write instants with backflow | OSI > 0.1 [D1] | Donor ratio, min to max | Class |
+  |---|---|---|---|---|---|---|
+  | 0.6 mm | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0.975 to 1.042 / 0.946 to 1.089 | no graft needed / same |
+  | 0.7 mm | 0.170 / 0.142 | 0.226 / 0.266 | 2 / 3 | 0 / 0 | 0.972 to 1.048 / 0.943 to 1.092 | borderline / same |
+  | 0.8 mm | 0.413 / 0.401 | 0.467 / 0.494 | 3 / 4 | 0 / 0.075 | 0.967 to 1.056 / 0.939 to 1.096 | borderline / same |
+  | 0.9 mm | 0.622 / 0.608 | 0.718 / 0.751 | 4 / 5 | 0.298 / 0.314 | 0.961 to 1.065 / 0.932 to 1.103 | useful / same |
+  | 0.5 mm, high-pulsatility | 0.229 / 0.229 | 0.229 / 0.229 | 2 / 2 | 0 / 0 | 0.933 to 1.079 / 0.796 to 1.236 | borderline / same |
+  | 1 mm twin of 0.6 mm | 0 / 0 | 0 / 0.141 | 0 / 1 | 0 / 0 | 0.954 to 1.075 / 0.910 to 1.140 | no graft needed / borderline |
+  | 1 mm twin of 0.7 mm | 0.056 / 0 | 0.307 / 0.412 | 3 / 3 | 0 / 0 | 0.954 to 1.075 / 0.910 to 1.141 | borderline / same |
+
+  - **No Series B class changes.** The peak shear rate and the pressure drop change by
+    less than 0.3 % (1 mm twins: 2 %).
+  - **The 1 mm twin at Re_peak 9.9 loses its backflow,** so its "borderline" was an effect
+    of the time step and it now agrees with the 0.6 mm case. At Re_peak 13 the twin and
+    the 0.7 mm case stay borderline with different timing.
+  - **The production values within the heartbeat are not converged in the time step:**
+    the largest backflow falls by 4 to 15 % (twin at Re_peak 13: 25 %), the write instants
+    with backflow by one, and the OSI zone of 0.8 mm (largest OSI 0.108) disappears. The
+    backflow at peak of 0.7 mm grows by 20 % (0.028 D1, about one cell), more than the
+    15 % stated for sutured walls.
+  - **T/16000 is not the converged limit either:** the donor ratio is still 3 to 7 % off
+    (the twin's 0.954 to 1.075 is close to the real lag at 1 mm, 0.957 to 1.067 in the
+    step case). A T/64000 run or more outer correctors was not done.
 
 ## Planned in Phase 0b but not done or not reported
 
@@ -375,7 +473,8 @@ the fine mesh; the uncertainty of about 10 % for the backflow at peak of steps i
   results (same Re_peak at 1 mm and at 0.1 to 0.7 mm) cover it only up to the Womersley
   number, which differs.
 - **Successive heartbeats compared before cycle averages are used:** not reported. All runs
-  have three heartbeats and use the third.
+  have three heartbeats; instantaneous values come from the third, cycle averages (OSI,
+  time-averaged shear, recovery) from the second and third.
 - **"Inflow not developed" flag for short grafts** of the benchmark step: not implemented.
 - **Steady solutions, converged:** the step runs are; the sutured ones are not (step 4).
 
@@ -400,4 +499,5 @@ About 0.1 s per time step for 7 000 to 11 000 cells on one core. With the new se
 transient case takes 0.5 to 2 CPU hours regardless of diameter (12 000 to 16 000 steps); the
 fine sutured meshes with T/16000 took 11 to 14 hours each. The 218 cases of the first round
 ran in about 31 hours of wall time on 10 cores, including a 49 minute pause when the laptop
-went to sleep; the review added 23 cases and reran 20 (about 8 hours).
+went to sleep; the review added 23 cases and reran 20 (about 8 hours), the second round
+seven more (3.5 hours, about 23 CPU hours).

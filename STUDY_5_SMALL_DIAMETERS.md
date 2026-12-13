@@ -10,26 +10,31 @@
 - **Question:** Studies 1 to 4 used a 1 mm donor artery. Do their two rules for a vein
   graft, diameter D3 = √(D1·D2) and minimum length L_min, also hold for donor vessels of
   0.1 to 0.9 mm (perforators, supermicrosurgery), and is a graft needed there at all?
-- **What was simulated:** 241 cases. Donor diameters from 0.1 to 1 mm in steps of 0.1 mm,
+- **What was simulated:** 248 cases. Donor diameters from 0.1 to 1 mm in steps of 0.1 mm,
   always joined to a vessel twice as large (the mismatch the surgeon named as usual). For
   each diameter: an abrupt step, a graft, a 7° wedge-excision taper, a hand-sewn joint and
   a hand-sewn joint with a graft. The blood flow falls with the vessel size as measured in
   small human arteries, with a gentle perforator-type pulse and, at three diameters, a
   strongly pulsatile one.
-- **The result belongs to the flow, not to the millimetre.** What decides is the Reynolds
-  number at the peak of the pulse (Re_peak). In a hand-sewn 1:2 joint there is no backflow
-  at any moment of the heartbeat and no oscillating shear **up to Re_peak about 10**. At
-  Re_peak 13 to 16 a short backflow appears around the peak, and from Re_peak about 20 the
-  picture is that of the 1 mm studies.
+- **The result belongs to the flow, not to the millimetre.** What decides is mainly the
+  Reynolds number at the peak of the pulse (Re_peak). In the hand-sewn 1:2 joints of this
+  study there is no backflow at any stored moment of the heartbeat and no oscillating
+  shear **up to Re_peak about 10** (0.6 mm). At Re_peak 13 to 16 a short backflow appears
+  around the peak, and from Re_peak about 20 the picture is that of the 1 mm studies.
+  A 1 mm vessel at the same Re_peak 10 agrees (no backflow) once the time step is fine
+  enough. The boundary lies between the simulated points 10 and 13, so "about 10" is not
+  a sharp number.
 - **In millimetres, with the flow assumed here:** no disturbed flow up to a 0.6 mm donor,
-  borderline at 0.7 and 0.8 mm, a graft or taper useful from 0.9 mm. If the vessel
-  carries twice the assumed flow, or has a strong pulse, the same limits lie at about 0.3
-  to 0.45 mm (an estimate; this may apply to digital arteries). The flow in such vessels
-  has not been measured in the surgical setting.
+  borderline at 0.7 and 0.8 mm, a graft or taper useful from 0.9 mm. With the strong
+  pulse a short backflow was already found at 0.5 mm. If a vessel carries twice the
+  assumed flow, the same Re_peak is reached at about two thirds of the diameter (0.6 mm
+  becomes about 0.4 mm); this is arithmetic and was not simulated, and it may apply to
+  digital arteries. The flow in such vessels has not been measured in the surgical
+  setting.
 - **Smaller vessels tolerate a mismatch better,** which agrees with the surgeon's
   experience.
 - **Where a graft is useful, both rules hold.** A sewn graft of √(D1·D2) removed the
-  oscillating shear in every case and shortened the backflow by 80 to 100 %. A short
+  oscillating shear in every case and shortened the backflow at peak flow by 80 to 100 %. A short
   backflow can remain (at 0.9 mm with the strong pulse 0.27 D1 at the peak and 0.50 D1 at
   its largest). The length rule keeps its form; below about 0.6 mm it gives less than half
   a diameter, so the shortest graft that can be sewn in the model (2 to 3 diameters) is
@@ -131,7 +136,7 @@ three heartbeats), built in units of D1 so that the same mesh serves every diame
 | B | D1 = 0.1 to 1 mm, D2 = 2·D1, perforator pulse: step, graft, 7° taper, sutured direct, sutured graft; the same five cases with the high-pulsatility pulse at 0.1, 0.5 and 0.9 mm | 65 |
 | B, graft length | Grafts of 1.2 and 1.5 times the rule length and a long reference, at 0.7 and 0.9 mm | 6 |
 | Sensitivity | Flow law, viscosity, steady flow, suture shape at 0.3 and 0.5 mm | 15 |
-| Review | Added after the [multi-model review](#deviations-from-the-plan): control runs of the solver setting, sensitivity at the 0.7 mm boundary, sewn twins at 1 mm | 18 |
+| Review | Added after the [multi-model review](#deviations-from-the-plan): control runs of the solver setting, sensitivity at the 0.7 mm boundary, sewn twins at 1 mm, seven sewn boundary cases with a four times smaller time step | 25 |
 
 The sutured geometry follows the surgeon's answers
 ([questions and answers](questions/doctor-answers-2026-12-10.md)): the smaller end is always
@@ -275,28 +280,45 @@ The classes are produced by `study5/compare_scale.py` from the metrics, not by h
   boundaries are good to about ±0.1 mm.
 - **Hand-sewn joint (what is actually built).** No graft needed up to 0.6 mm (Re_peak 10),
   borderline at 0.7 and 0.8 mm (Re_peak 13 and 16), graft or taper useful from 0.9 mm
-  (Re_peak 20). 0.8 mm is borderline and not "useful" only by a small margin: its backflow
-  is 0.40 D1 and its OSI zone is 0.07 D1 at the threshold 0.1 but 0.15 D1 at 0.08.
-- **0.7 mm is decided by the suture line and by the flow assumption** (see
-  [Sensitivity](#sensitivity)): without narrowing or with a flow law exponent of 3 there
-  is no backflow at peak, with 25 % narrowing the joint is in the "useful" class.
+  (Re_peak 20). The rule behind these classes was set after the results were seen (see
+  [Deviations from the plan](#deviations-from-the-plan)): "useful" asks for an OSI zone
+  of at least 0.1 D1, so backflow alone does not give it. 0.8 mm is borderline for that
+  reason only: its backflow is 0.40 D1, which the sewn graft cuts by 90 %, and its OSI
+  zone is 0.07 D1 at the threshold 0.1 but 0.15 D1 at 0.08. By the plan's own wording it
+  would be "useful".
+- **0.7 mm is decided by the suture line** (see [Sensitivity](#sensitivity)): without
+  narrowing there is no backflow at any moment, with 25 % narrowing the joint is in the
+  "useful" class. The flow law exponent changes the length of the backflow there but not
+  the class.
+- **Numerical check of the classes "no graft needed" and "borderline".** They rest on
+  the backflow within the heartbeat, and away from peak flow the sewn solver setting is
+  less accurate than at the peak (see [Limitations](#limitations)). The sewn joints at
+  0.6, 0.7, 0.8 and 0.9 mm and the 0.5 mm joint with the strong pulse were therefore
+  repeated with a four times smaller time step: **no class changed.** 0.6 mm stays free
+  of backflow at every stored moment. At 0.7 mm the backflow at peak grows from 0.14 to
+  0.17 D1 and the largest in the heartbeat falls from 0.27 to 0.23 D1. At 0.8 mm the
+  short OSI zone (0.07 D1) disappears while the backflow stays (0.41 D1 at peak), so it
+  remains borderline. 0.9 mm keeps its OSI zone (0.31 to 0.30 D1). The boundary lies
+  between the simulated Re_peak 10 and 13.
 
 The same result as a Reynolds number, and translated to a diameter for other flow
 assumptions (Q = k·0.024·D^n mL/s; k = 1, n = 2.76 is this study):
 
 | Sewn 1:2 joint | Re_peak | Perforator pulse, k = 1: n = 2.5 / 2.76 / 3 [mm] | Perforator pulse, k = 2 [mm] | Strong pulse, k = 1: n = 2.5 / 2.76 / 3 [mm] | Strong pulse, k = 2 [mm] |
 |---|---|---|---|---|---|
-| No backflow, no OSI zone up to | 10 | 0.55 / 0.60 / 0.64 | 0.41 | 0.37 / 0.43 / 0.48 | 0.29 |
+| No backflow, no OSI zone (highest simulated) | 10 | 0.55 / 0.60 / 0.64 | 0.41 | not simulated | not simulated |
 | Borderline | 13 | 0.66 / 0.70 / 0.73 | 0.47 | 0.44 / 0.50 / 0.54 | 0.34 |
-| Borderline | 16 | 0.75 / 0.79 / 0.81 | 0.53 | 0.51 / 0.56 / 0.60 | 0.38 |
-| Graft or taper useful from | 20 | 0.88 / 0.89 / 0.91 | 0.60 | 0.59 / 0.64 / 0.67 | 0.43 |
+| Borderline | 16 | 0.75 / 0.79 / 0.81 | 0.53 | not simulated | not simulated |
+| Graft or taper useful (lowest simulated) | 20 | 0.88 / 0.89 / 0.91 | 0.60 | not simulated | not simulated |
 
-The columns with k = 2 and with the strong pulse are an estimate: they assume that Re_peak
-alone carries the result, which holds for the backflow at peak and the OSI zone but not
-exactly for the backflow later in the heartbeat (see
-[Is the Reynolds number enough?](#is-the-reynolds-number-enough)). For a digital artery
-with about twice the anchor flow and a stronger pulse, the limit "no disturbed flow" would
-lie at about 0.3 to 0.45 mm instead of 0.6 mm.
+Only the column n = 2.76, k = 1 of the perforator pulse was simulated; the other
+perforator columns convert the same Re_peak to a diameter and are hypothetical scenarios.
+The conversion holds for what Re_peak carries (backflow at peak, recovery length). The
+classes also use the backflow later in the heartbeat, which depends on the Womersley
+number and the pulse shape as well (see
+[Is the Reynolds number enough?](#is-the-reynolds-number-enough)). For the strong pulse
+three points exist: no backflow at Re_peak 0.76 (0.1 mm), borderline at 13 (0.5 mm),
+useful at 36.5 (0.9 mm); its limits between these points are not known.
 
 For a smaller mismatch, Series A gives the sudden step 1 → 1.41 at 1 mm: its backflow is
 0.11 D1 at creeping flow and 0.40 D1 at Re_peak 44, and its OSI > 0.1 length reaches
@@ -357,7 +379,7 @@ listed as well.
 
 ![Deviation from the long-graft value against graft length over rule length](study5/results/img/scale_length_rule.png)
 
-- **Grafts exactly at the rule length are within 5 % at every Re_peak** (0.7 to 4.5 %),
+- **Grafts at the rule length (0.99 to 1.00 times it) are within 5 % at every Re_peak** (0.7 to 4.5 %),
   and grafts 5 to 20 % longer within 3.3 %. At about half the rule length the deviation is
   16 % (Re_peak 24.4) and 39 % (Re_peak 44).
 - **The rule is sufficient, not minimal.** At Re_peak 13 a graft of 0.73 times the rule
@@ -392,10 +414,13 @@ Each cell: 1 mm case / small case.
 | Graft | 7.2 | 0.5 mm | 0.75 / 0.37 | 0.195 / 0.198 | +1 % | 0.25 / 0.22 | 0.06 / 0.02 | 0.77 / 0.77 |
 | Graft | 13 | 0.7 mm | 0.75 / 0.52 | 0.227 / 0.238 | +5 % | 0.31 / 0.27 | 0.10 / 0.10 | 0.89 / 0.89 |
 | Sutured | 9.9 | 0.6 mm | 0.75 / 0.45 | 0 / 0 | | 0.14 / 0 | 0 / 0 | 0.52 / 0.52 |
+| Sutured, T/16000 | 9.9 | 0.6 mm | 0.75 / 0.45 | 0 / 0 | | 0 / 0 | 0 / 0 | 0.52 / 0.52 |
 | Sutured | 13 | 0.7 mm | 0.75 / 0.52 | 0 / 0.14 | | 0.41 / 0.27 | 0 / 0 | 0.60 / 0.60 |
+| Sutured, T/16000 | 13 | 0.7 mm | 0.75 / 0.52 | 0.06 / 0.17 | | 0.31 / 0.23 | 0 / 0 | 0.60 / 0.60 |
 
 The fourth row compares different pulses (peak over mean 2.63 against 4.75) at the same
-Re_peak.
+Re_peak. In the graft rows at Re_peak 0.42 and 7.2 the two grafts differ in length (3 D1
+at 1 mm, 0.5 D1 in the small vessel); the other graft pairs have the same length.
 
 ![Backflow and OSI length against Re_peak, Series A and Series B](study5/results/img/scale_reynolds.png)
 
@@ -404,15 +429,21 @@ Re_peak.
 - **The timing within the heartbeat is not carried by Re_peak alone.** In the 1 mm vessel
   (Womersley number 0.75) the flow lags the pulse: the backflow is smaller at the peak and
   larger shortly after it. In the smaller vessel the flow follows the pulse almost without
-  delay (at 0.5 mm the pulsatile peak value is within 3 % of a steady run). The sewn pair
-  at Re_peak 9.9 shows it most clearly: no backflow at any moment in the 0.6 mm vessel, a
-  short one of 0.14 D1 after the peak in the 1 mm vessel.
+  delay (at 0.5 mm the pulsatile peak value is within 3 % of a steady run). In the sewn
+  runs the production time step adds a lag of its own of similar size (see
+  [Limitations](#limitations)), so the two sewn pairs were repeated with a four times
+  smaller time step on both sides. At Re_peak 9.9 the short backflow after the peak in
+  the 1 mm vessel (0.14 D1 at one stored moment) disappears: it was an effect of the
+  time step, and both sizes are free of backflow. At Re_peak 13 the difference in timing
+  remains: 0.06 D1 at peak and 0.31 D1 at most in the 1 mm vessel, 0.17 and 0.23 D1 in
+  the 0.7 mm vessel; both are borderline.
 - **The OSI length depends on the Womersley number and the pulse shape as well:** it is
   one to two cells longer in the 1 mm cases of the same Re_peak.
 - So the rules of Studies 1 to 4 can be carried to other sizes and flows through Re_peak
   for the backflow at peak, the recovery length and the graft length. A boundary given as
-  a Re_peak (such as "no backflow up to 10") is exact only for the Womersley range it was
-  found in (below about 0.5).
+  a Re_peak (such as "no backflow up to 10") was confirmed at Womersley numbers 0.45 and
+  0.75; the timing of the backflow above it is exact only for the Womersley range it was
+  found in.
 
 ## Sensitivity
 
@@ -434,9 +465,9 @@ First value: changed case; then the base case; a third value: the opposite chang
 | Steady flow at the peak rate / pulsatile | 0.5 mm step | 0.427 / 0.415 | | | 1020 / 1030 |
 
 - **The uncertain flow law** moves a backflow length of the step by about 10 % and the
-  shear rate by 30 % (0.3 mm). Away from the boundary it changes no class. **At the 0.7 mm
-  boundary it does:** with an exponent of 3 the backflow at peak disappears (a short one
-  remains after the peak), with 2.5 it doubles. The boundary follows Re_peak.
+  shear rate by 30 % (0.3 mm). It changes no class, also not at the 0.7 mm boundary:
+  with an exponent of 3 the backflow at peak disappears but a short one remains after
+  the peak (0.16 D1 at one stored moment), with 2.5 it doubles; all three are borderline.
 - **The narrowing at the suture line decides at the boundary.** At 0.7 mm a joint without
   narrowing, as the surgeon aims for, has no backflow at any moment and half the shear
   rate; with 25 % narrowing the backflow is 0.70 D1 with an OSI zone of 0.22 D1, and the
@@ -475,12 +506,20 @@ First value: changed case; then the base case; a third value: the opposite chang
 - **Solver setting.** The plan kept the setting of Studies 1 to 4 with a viscous
   time-step limit. Phase 0b found it not converged below Re_peak about 10; all Study 5
   cases use a new setting (plan decision D21, [findings](study5/PHASE0B_FINDINGS.md)).
-- **"No graft needed" for the sewn joint.** The plan also asks that the matched graft does
-  not improve the recovery length. The sewn graft shortens the recovery length at almost
-  every size (for example 0.52 → 0.36 D1 at 0.6 mm) although the direct joint has no
-  backflow and no OSI zone there. The class is therefore decided on backflow and OSI
-  alone, and the recovery length is reported in the table. Applied literally, the plan's
-  rule would call a graft useful at nearly every size.
+- **Classes of the sewn joint: a rule set after the results were seen.** The plan asks
+  whether the matched graft brings a material improvement in backflow, OSI zone and
+  recovery length. The rule applied here looks at the direct joint only: no backflow at
+  any of the 41 stored moments and no OSI zone = no graft needed; OSI zone of at least
+  0.1 D1 by more than one cell (0.02 D1) = graft or taper useful; in between =
+  borderline. It differs from the plan in three ways. (1) The graft is not compared.
+  (2) The recovery length is not counted: the sewn graft shortens it by one mesh cell or
+  not at all at 0.2 to 0.5 mm, and by two cells at 0.1 and 0.6 mm (0.52 → 0.36 D1),
+  which was not taken as a benefit on its own. (3) Backflow alone never gives "useful",
+  which matters at 0.8 mm (see above). The classes are therefore markers of this model,
+  not a clinical indication.
+- **Sudden step: precedence.** A metric that clearly fails gives "useful" even when the
+  other metric lies within the tolerance of its threshold (0.5 mm: OSI length exactly at
+  0.100 D1, backflow 36 % above its threshold).
 - **Length rule criterion.** Reattachment behind the graft instead of the recovery length
   of Study 1 (see above); both fit forms of the plan are reported.
 - **Elastic wall case not run.** Its trigger (a decision metric near its threshold at
@@ -498,7 +537,9 @@ First value: changed case; then the base case; a third value: the opposite chang
 - **Added after the review of 12 December 2026** (five AI models reviewed the results):
   the largest backflow in the heartbeat, the Re_peak table, sewn and graft twins, the
   sensitivity cases at 0.7 mm, a rerun of Series A at Re_peak 13 to 44 with the new
-  setting, grafts exactly at the rule length, and control runs of the solver setting.
+  setting, grafts at the rule length, and control runs of the solver setting. A second
+  round (13 December) added the whole-heartbeat check of every case and seven sewn
+  cases with a four times smaller time step.
 
 ## Limitations
 
@@ -522,12 +563,27 @@ First value: changed case; then the base case; a third value: the opposite chang
   given).
 - **Re_peak similarity was tested for the sewn joint at two points only** (Re_peak 9.9 and
   13), and it is not exact for the timing of the backflow.
-- **Numerical uncertainty:** backflow lengths at peak about 10 % (steps) and 15 % (sewn walls);
-  OSI lengths one mesh cell (0.02 to 0.04 D1), and with the production setting possibly
-  one cell too long (five outer correctors give one cell less). The whole-heartbeat wall
-  shear of the production setting is within 2 % (3 % for the sewn setting) of the exact
-  value in a straight tube. Decisions were taken on quantities that passed the
-  convergence tests.
+- **Numerical uncertainty at peak flow:** backflow lengths about 10 % (steps) and 15 %
+  (sewn walls); OSI lengths one mesh cell (0.02 to 0.04 D1), and with the production
+  setting possibly one cell too long (five outer correctors give one cell less).
+- **Numerical uncertainty within the heartbeat.** Away from peak flow the production
+  setting is less accurate. The check is the wall shear in the donor vessel against the
+  exact value for the flow at the same moment: at peak flow it is within 1 to 2 % in
+  every case; over the whole heartbeat it is within 2 % behind steps, but 4 to 8 % off
+  in the sewn and tapered cases at 0.1 mm, where the exact value is 1 (table in
+  [scale.md](study5/results/scale.md)). A four times smaller time step brings this to
+  3 %. Quantities at peak flow and the OSI zones of strongly disturbed cases are not
+  affected. For the sewn joints at the boundary (0.6 to 0.9 mm, the strong pulse at
+  0.5 mm and the two 1 mm twins) the smaller time step was run: the ratio improves from
+  5 to 10 % off (14 % in the 1 mm twins, 24 % with the strong pulse) to 3 to 7 % off, no Series B class changes, the largest backflow in the
+  heartbeat falls by 4 to 15 % (25 % in the 1 mm twin at Re_peak 13), the number of
+  stored moments with backflow by one, and a short OSI zone at its threshold (0.8 mm,
+  0.07 D1) disappears. The backflow at peak of the 0.7 mm joint grows by 20 % (0.03 D1),
+  more than the 15 % stated above for sewn walls. So the sewn values within the
+  heartbeat carry about 15 % and one stored moment of uncertainty, and the production
+  values are not yet converged in the time step.
+- **The crossing detection** behind sharp steps takes the last zero of the wall shear as
+  the reattachment point without checking the direction of the crossing.
 
 ## Numerical notes
 
@@ -537,21 +593,26 @@ Details and all tables: [study5/PHASE0B_FINDINGS.md](study5/PHASE0B_FINDINGS.md)
   in the time step (OSI lengths two to four times too long). Study 5 uses momentum predictor
   off, a time step of at most T/4000 and Courant 1 for every transient case: 3 outer
   correctors on meshes without a suture line, 2 outer and 2 non-orthogonal correctors on
-  sewn meshes. It agrees with the old setting at Re_peak 24 and 44 within 3 %. Studies 1
+  sewn meshes. For the backflow at peak it agrees with the old setting at Re_peak 24 and
+  44 within 3 % (OSI lengths at Re_peak 44 differ by 15 to 23 %, on a changed mesh). Studies 1
   to 4 ran at Re_peak 44 and above and are not affected by this time-step problem.
-- **Fine-mesh control.** On a mesh with cells halved, the production setting with its
-  time step unchanged (T/4000) is not converged: the backflow at peak is too short and the
-  OSI zone too long (Re_peak 0.42: 0.214 against 0.255 D1 and 0.17 against 0.06 D1). With
-  a four times smaller time step, or with 8 outer correctors, it agrees with the converged
-  value within 2 to 3 % (0.250 and 0.247 D1). Compared like with like, the working mesh
-  and the fine mesh differ by 3 % in the backflow at peak at Re_peak 0.42 and 3, and by
-  less than one cell in the OSI length. The T/4000 setting is therefore valid for the
-  working mesh only; a finer mesh needs a smaller time step.
-- **0.7 mm sewn junction on the fine mesh.** The class stays borderline: no OSI zone,
-  backflow at 3 of 41 write instants on both meshes, largest backflow in the heartbeat
-  0.27 D1 (working mesh) and 0.32 D1 (fine mesh). The backflow exactly at peak is 0.14 D1
-  on the working mesh and zero on the fine mesh, because the zone appears just after the
-  peak; near the boundary this single number is sensitive to the mesh.
+- **Fine-mesh control of the step.** On a mesh with cells halved, the production setting
+  with its time step unchanged (T/4000) is not converged: the backflow at peak is too
+  short and the OSI zone too long (Re_peak 0.42: 0.214 against 0.255 D1 and 0.17 against
+  0.06 D1). With a four times smaller time step, or with 8 outer correctors, the backflow
+  at peak agrees with the converged value within 2 to 3 % (0.250 and 0.247 D1); the
+  largest backflow in the heartbeat stays 6 to 10 % above it and the OSI zone two fine
+  cells longer. Compared like with like, the working mesh and the fine mesh differ by
+  3 % in the backflow at peak at Re_peak 0.42 and 3. At Re_peak 3 the fine-mesh run with
+  the older setting gives 7 % more (0.320 against 0.297 D1), and at Re_peak 13 and 24.4
+  there is no converged fine-mesh reference for the production setting. When a mesh has
+  more cells per diameter, it needs more time steps per heartbeat or more outer
+  correctors.
+- **0.7 mm sewn joint on the fine mesh.** One control with cells halved and a four times
+  smaller time step, so the two effects are not separated. The class stays borderline:
+  no OSI zone, backflow at 3 of 41 stored moments in both runs. The lengths change: the
+  backflow at peak 0.14 → 0 D1, the largest in the heartbeat 0.27 → 0.32 D1 (+21 %), the
+  recovery length 0.60 → 0.54 D1. Neither run is fully converged within the heartbeat.
 - **Benchmark.** Steady sudden expansions reproduce Oliveira 1998 within 1.5 % on a fine
   mesh (2.7 % on the working mesh at ratio 2).
 - **Backflow measure.** Behind sharp steps the interpolated last reattachment point; on
@@ -571,13 +632,13 @@ Details and all tables: [study5/PHASE0B_FINDINGS.md](study5/PHASE0B_FINDINGS.md)
   0.44 → 0.22 mm for the sewn graft, 0.38 → 0 mm for the suture line alone): the original
   runs contain wall-shear spikes. The conclusions of Study 3 stand; a correction note for
   its OSI lengths is pending.
-- **Cost.** 0.5 to 2.5 CPU hours per production case at every diameter; 241 cases, about
-  300 CPU hours on 10 cores.
+- **Cost.** 0.5 to 2.5 CPU hours per production case at every diameter; 248 cases, about
+  320 CPU hours on 10 cores.
 
 ## How to reproduce
 
 ```bash
-python3 study5/make_study5.py a b_pilot b_rest b_len sens rev   # write the cases to study5/cases/
+python3 study5/make_study5.py a b_pilot b_rest b_len sens rev rev2 rev3   # write the cases to study5/cases/
 JOBS=9 NAME=s5 study5/run.sh $(ls study5/cases | grep -E "^(a_|b_|s_|r_)")   # run in Docker (OpenFOAM v2512)
 study5/status.sh                                                # progress
 python3 study5/analyze_study5.py                                # study5/results/metrics.csv

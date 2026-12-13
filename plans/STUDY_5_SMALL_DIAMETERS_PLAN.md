@@ -13,7 +13,7 @@
 > [STUDY_5_SMALL_DIAMETERS.md](../STUDY_5_SMALL_DIAMETERS.md).
 > The results were then reviewed by five AI models; the outcome is decision D22 (section 14):
 > 23 more cases, a rerun of 20 Series A cases, and the result is now stated against Re_peak
-> first (241 cases in total).
+> first (241 cases; a second round added seven, 248 in total).
 
 **Related documents:**
 
@@ -630,7 +630,7 @@ recheck 3 (up to 14). Total about 42, or 53 with the full recheck; Phase 0 cases
 **As run (12 December 2026):** Phase 0b 98 (the low-Re time-step study of step 9 and the
 full Study 3 recheck were added), Series A 39 (36 plus three grafts exactly at the rule
 length), Series B 65 (the step and graft at 1 mm were added to the three anchor cases) plus
-6 graft-length cases, sensitivity 15, review controls 18: 241 cases, about 300 CPU hours,
+6 graft-length cases, sensitivity 15, review controls 25: 248 cases, about 320 CPU hours,
 about 40 hours of wall time. With the new solver setting a case takes 0.5 to 2.5 CPU hours
 at every diameter, so the estimate of 9 to 10 days above did not apply.
 
@@ -944,7 +944,7 @@ fairly sure of; say so if one of them looks wrong.
   - **New measures:** the largest backflow in the heartbeat (41 stored moments), reversed
     stretches with interpolated ends, the shear rate relative to the donor vessel alone.
   - **Series A at Re_peak 13, 24.4 and 44 rerun** with the production setting and the
-    refined step mesh; grafts exactly at the rule length added; step and graft at 1 mm added
+    refined step mesh; grafts at the rule length added; step and graft at 1 mm added
     to Series B.
   - **Controls:** whole-heartbeat tube with both production settings, more outer correctors,
     production setting on the fine mesh, fine mesh at the 0.7 mm sutured boundary;
@@ -956,11 +956,46 @@ fairly sure of; say so if one of them looks wrong.
     (OSI > 0.1 length exactly 0.100·D1): the case was defined for the sutured graft, where
     nothing is near a threshold, and needs the Study 4 generator. The Carreau pair had no
     numerical trigger and was not run.
-  - **Closed on 13 December 2026:** the production setting with T/4000 is not converged on
-    a mesh with cells halved, but with T/16000 or 8 outer correctors it reproduces the
-    converged fine-mesh values of the step within 2 to 3 % (Phase 0b findings, step 10).
-    Working mesh and fine mesh then differ by 3 % in the backflow at peak. The 0.7 mm
-    sutured junction stays borderline on the fine mesh.
+  - **Fine step mesh (13 December 2026):** the production setting with T/4000 is not
+    converged on a mesh with cells halved; with T/16000 or 8 outer correctors the backflow
+    at peak is within 2 to 3 % of the converged fine-mesh value at Re_peak 0.42, and
+    working mesh and fine mesh differ by 3 % at Re_peak 0.42 and 3 (Phase 0b findings,
+    step 10). The largest backflow in the heartbeat (6 to 10 %) and the OSI length (two
+    fine cells) keep an offset, and Re_peak 13 and 24.4 have no converged fine-mesh
+    reference for the production setting.
+- **D23, second review round (13 December 2026).** Three models reviewed the changes.
+  - **Whole-heartbeat accuracy (open).** In the sutured and tapered production cases the
+    donor wall shear is 4 to 8 % off away from peak flow (within 1 to 2 % at peak; step
+    cases 2 %; Phase 0b findings, step 11). The classes "no graft needed" and
+    "borderline" of the sutured joint rest on the backflow within the heartbeat, so seven
+    sutured cases at the boundary were repeated with T/16000 (group `rev3`). The 0.7 mm
+    fine-mesh control changed mesh and time step together and does not settle this.
+    **Result of `rev3`:** no Series B class changes (0.6 mm no backflow; 0.7 and 0.8 mm
+    and the 0.5 mm high-pulsatility case borderline; 0.9 mm useful). The 1 mm twin at
+    Re_peak 9.9 loses its backflow and agrees with 0.6 mm. Values within the heartbeat
+    are not converged at T/4000: largest backflow 4 to 15 % shorter, one write instant
+    less, the OSI zone of 0.8 mm disappears, backflow at peak of 0.7 mm +20 %. The donor
+    ratio is still 3 to 7 % off at T/16000. Open: whether sutured production cases
+    should run with T/16000 (about 3.2 instead of 0.8 CPU hours each).
+  - **The sutured class rule is a rule set after the results were seen,** not the rule
+    of section 9: the matched graft is not compared, the recovery length is not counted,
+    and backflow alone never gives "useful" (0.8 mm would be "useful" by section 9). In
+    the code "no graft needed" now means exactly: no backflow at any of the 41 write
+    instants and no OSI > 0.1 zone; the one-cell tolerance is 0.02 D1. No class changed.
+    The author decided to keep the rule until the `rev3` runs are in; they changed no
+    class, so the question whether to change the rule is open again.
+  - **Step rule, precedence:** a metric that clearly fails gives "useful" even when the
+    other lies within the tolerance of its threshold (section 9 says "borderline" when a
+    metric is near; the code's reading is kept and stated).
+  - **Re_peak limit narrowed:** "no backflow up to Re_peak about 10" holds for Series B
+    (Womersley number up to 0.5). The 1 mm twin at the same Re_peak was borderline with
+    T/4000 and has no backflow with T/16000, so the limit also holds at Womersley 0.75.
+    Diameters converted from Re_peak for other flows are labelled hypothetical; for the
+    high-pulsatility pulse only the three simulated points are given. The flow law
+    exponent does not change the class at 0.7 mm; the narrowing does.
+  - **Analysis:** peak metrics are left empty when the sample is not the peak instant,
+    whole-heartbeat metrics when the 41 write instants are not all there; `converged` is
+    filled for steady runs only.
 
 ## 15. Questions
 

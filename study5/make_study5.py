@@ -765,6 +765,23 @@ def rev2():
     ]
 
 
+@group
+def rev3():
+    """Second review round (13 December 2026): the sutured setting is not converged in the time
+    step over the whole heartbeat (donor wall shear 4 to 8 % off away from peak flow), and the
+    class "no graft needed" / "borderline" rests on the backflow within the heartbeat. The sutured
+    cases at the decision boundary are repeated on the working mesh with T/16000."""
+    out = []
+    for d, s in ((0.6, S_PERF), (0.7, S_PERF), (0.8, S_PERF), (0.9, S_PERF), (0.5, S_HIGH)):
+        c = b_cases(d, s, kinds=("sut",))[0]
+        c.update(name="r_" + c["name"][2:] + "_dt4", tmax_div=16000)
+        out.append(c)
+    for c in rev():
+        if c["name"].startswith("r_twin_"):
+            out.append(dict(c, name=c["name"] + "_dt4", tmax_div=16000))
+    return out
+
+
 def all_cases(names):
     cases = []
     for g in names:

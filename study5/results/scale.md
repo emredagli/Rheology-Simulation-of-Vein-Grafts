@@ -51,7 +51,23 @@ reversed length on tapers and sutured walls. All transient cases use the same pr
 | 0.9 | 36.5 | 1.39 / 1.55 | 8 | 1.07 / 0.99 / 0.98 | 1.80 | 0.27 / 0.50 | 0.00 | 0.92 | graft or taper useful |
 
 Classes (sutured): no graft needed = no backflow at any write instant and no OSI > 0.1 zone; graft or taper useful = OSI > 0.1
-length at or above 0.1 D1 by more than one cell; borderline = in between.
+length at or above 0.1 D1 by more than one cell (0.02 D1); borderline = in between. This rule was set after the results
+were seen; it does not compare with the matched graft and backflow alone never gives "useful".
+
+## Whole-heartbeat check: donor wall shear against Poiseuille for the instantaneous inlet flow (min to max of 41 instants)
+
+| D1 [mm] | Womersley number | Sudden step | 7° taper | Sutured direct | Sutured graft |
+|---|---|---|---|---|---|
+| 0.1 | 0.07 | 0.991 to 1.015 | 0.962 to 1.063 | 0.965 to 1.076 | 0.965 to 1.076 |
+| 0.2 | 0.15 | 0.988 to 1.016 | 0.961 to 1.064 | 0.959 to 1.081 | 0.956 to 1.081 |
+| 0.3 | 0.22 | 0.987 to 1.018 | 0.960 to 1.066 | 0.955 to 1.082 | 0.949 to 1.084 |
+| 0.4 | 0.30 | 0.986 to 1.020 | 0.958 to 1.069 | 0.953 to 1.084 | 0.946 to 1.087 |
+| 0.5 | 0.37 | 0.983 to 1.025 | 0.956 to 1.072 | 0.950 to 1.086 | 0.944 to 1.093 |
+| 0.6 | 0.45 | 0.980 to 1.031 | 0.954 to 1.076 | 0.946 to 1.089 | 0.941 to 1.096 |
+| 0.7 | 0.52 | 0.975 to 1.038 | 0.951 to 1.081 | 0.943 to 1.092 | 0.937 to 1.101 |
+| 0.8 | 0.60 | 0.970 to 1.047 | 0.947 to 1.087 | 0.939 to 1.096 | 0.933 to 1.106 |
+| 0.9 | 0.67 | 0.964 to 1.057 | 0.942 to 1.094 | 0.932 to 1.103 | 0.927 to 1.112 |
+| 1 | 0.75 | 0.957 to 1.068 | 0.937 to 1.103 | 0.926 to 1.111 | 0.920 to 1.121 |
 
 ## Sudden step, perforator pulse: the plan's rule
 
@@ -77,7 +93,8 @@ length at or above 0.1 D1 by more than one cell; borderline = in between.
 | 0.9 | 36.5 | 1.539 | +482 % | 1.039 / 0.938 / 0.938 | graft or taper useful | 1.50 / 0.73 |
 
 Classes (step, plan section 9): no graft needed = backflow at most 15 % above the creeping value and OSI > 0.1 length below
-0.1 D1; borderline = a metric within 5 % or one cell (0.025 D1) of its threshold; otherwise graft or taper useful.
+0.1 D1; borderline = no metric clearly fails and one lies within 5 % or one cell (0.025 D1) of its threshold; graft or
+taper useful = a metric clearly fails (also when the other one is near its threshold, as at 0.5 mm).
 
 ## Boundaries of the sudden step by interpolation between the simulated diameters
 
@@ -90,12 +107,14 @@ Classes (step, plan section 9): no graft needed = backflow at most 15 % above th
 
 ## The sutured result as a Reynolds number, and as a diameter for other flow assumptions
 
-| Pulse | No backflow, no OSI zone up to Re_peak | Borderline at Re_peak | Graft or taper useful from Re_peak |
-|---|---|---|---|
-| perforator | 9.9 | 13, 16.4 | 20.2 |
-| high-pulsatility | 0.764 | 13 | 36.5 |
+| Pulse | No backflow at any write instant, no OSI zone: highest simulated Re_peak | Womersley number there | Borderline at Re_peak | Graft or taper useful: lowest simulated Re_peak |
+|---|---|---|---|---|
+| perforator | 9.9 | 0.45 | 13, 16.4 | 20.2 |
+| high-pulsatility | 0.764 | 0.07 | 13 | 36.5 |
 
-The same Re_peak as a donor diameter [mm], for the flow law Q = k·0.024·D^n mL/s (k = 1 is the anchor of this study; digital arteries carry about 2 to 2.5 times more, plan section 11):
+These are simulated points of Series B, not boundaries. The class rests on the backflow within the heartbeat, whose timing Re_peak alone does not carry. The 1 mm twin of the 0.6 mm case (same Re_peak 9.9, Womersley number 0.75) shows a backflow at one write instant with the production time step and none with T/16000, so at Re_peak 9.9 the two sizes agree once the time step is fine enough; at Re_peak 13 both are borderline with different timing (twin table).
+
+A Re_peak as a donor diameter [mm], for the flow law Q = k·0.024·D^n mL/s (k = 1 is the anchor of this study; digital arteries carry about 2 to 2.5 times more, plan section 11). This is arithmetic, valid for what Re_peak carries (backflow at peak, recovery length); for the class it is a hypothetical scenario, and for the high-pulsatility pulse only Re_peak 0.76, 13 and 36.5 were simulated:
 
 | Re_peak | Perforator pulse: n = 2.5 / 2.76 / 3, k = 1 | Perforator pulse, n = 2.76, k = 2 | High-pulsatility pulse: n = 2.5 / 2.76 / 3, k = 1 | High-pulsatility pulse, n = 2.76, k = 2 |
 |---|---|---|---|---|
@@ -198,29 +217,38 @@ Rule length = max(0.5, 0.14·Re_peak·(D3 − D1)) [D1].
 | graft | 2.92 | `a_graft_re3_L3` | `b_d0.3_graft` | 0.75 / 0.22 | 0.175 / 0.175 | +0 % | 0.228 / 0.193 | 0.042 / 0.000 | 0.77 / 0.72 | graft 3 against 0.5 D1 |
 | graft | 7.18 | `a_graft_re7.2_L3` | `b_d0.5_graft` | 0.75 / 0.37 | 0.195 / 0.198 | +1 % | 0.254 / 0.216 | 0.063 / 0.021 | 0.77 / 0.77 | graft 3 against 0.5 D1 |
 | graft | 13 | `a_graft_re13_L0.75` | `b_d0.7_graft` | 0.75 / 0.52 | 0.227 / 0.238 | +5 % | 0.305 / 0.267 | 0.104 / 0.104 | 0.89 / 0.89 |  |
-| sutured | 9.9 | `r_twin_d0.6_sut_1mm` | `b_d0.6_sut` | 0.75 / 0.45 | 0.000 / 0.000 | n/a | 0.141 / 0.000 | 0.000 / 0.000 | 0.52 / 0.52 |  |
-| sutured | 13 | `r_twin_d0.7_sut_1mm` | `b_d0.7_sut` | 0.75 / 0.52 | 0.000 / 0.142 | n/a | 0.412 / 0.266 | 0.000 / 0.000 | 0.60 / 0.60 |  |
+| sutured | 9.9 | `r_twin_d0.6_sut_1mm` | `b_d0.6_sut` | 0.75 / 0.45 | 0.000 / 0.000 | n/a | 0.141 / 0.000 | 0.000 / 0.000 | 0.52 / 0.52 | production time step T/4000 |
+| sutured | 9.9 | `r_twin_d0.6_sut_1mm_dt4` | `r_d0.6_sut_dt4` | 0.75 / 0.45 | 0.000 / 0.000 | n/a | 0.000 / 0.000 | 0.000 / 0.000 | 0.52 / 0.52 | both with T/16000 |
+| sutured | 13 | `r_twin_d0.7_sut_1mm` | `b_d0.7_sut` | 0.75 / 0.52 | 0.000 / 0.142 | n/a | 0.412 / 0.266 | 0.000 / 0.000 | 0.60 / 0.60 | production time step T/4000 |
+| sutured | 13 | `r_twin_d0.7_sut_1mm_dt4` | `r_d0.7_sut_dt4` | 0.75 / 0.52 | 0.056 / 0.170 | +206 % | 0.307 / 0.226 | 0.000 / 0.000 | 0.60 / 0.60 | both with T/16000 |
 
 ## Sensitivity and control cases (first value: changed case; then the base case; a third value: the opposite change)
 
-| Changed | Case | Re_peak | Backflow at peak [D1] | Largest in the heartbeat [D1] | OSI > 0.1 [D1] | Peak shear rate [1/s] | Pressure drop [Pa] |
-|---|---|---|---|---|---|---|---|
-| Flow law n = 2.5 / base 2.76 / n = 3 | 0.3 mm step | 4 / 2.92 / 2.19 | 0.332 / 0.305 / 0.287 | 0.344 / 0.333 / 0.327 | 0.050 / 0.050 / 0.050 | 1632 / 1209 / 915 | 40.0 / 29.3 / 22.0 |
-|  | 0.5 mm step | 8.6 / 7.18 / 6.08 | 0.461 / 0.415 / 0.380 | 0.483 / 0.444 / 0.418 | 0.125 / 0.100 / 0.100 | 1212 / 1025 / 877 | 30.7 / 25.7 / 21.8 |
-|  | 0.3 mm sutured direct | 4 / 2.92 / 2.19 | 0.000 / 0.000 / 0.000 | 0.000 / 0.000 / 0.000 | 0.000 / 0.000 / 0.000 | 1736 / 1278 / 963 | 40.3 / 29.6 / 22.2 |
-|  | 0.5 mm sutured direct | 8.6 / 7.18 / 6.08 | 0.000 / 0.000 / 0.000 | 0.000 / 0.000 / 0.000 | 0.000 / 0.000 / 0.000 | 1561 / 1297 / 1095 | 30.8 / 25.7 / 21.8 |
-|  | 0.7 mm sutured direct (decision boundary) | 14.2 / 13 / 11.9 | 0.279 / 0.142 / 0.000 | 0.351 / 0.266 / 0.159 | 0.000 / 0.000 / 0.000 | 1527 / 1385 / 1266 | 25.7 / 23.4 / 21.6 |
-| Waist 0 % / base 15 % / 25 % | 0.3 mm sutured direct | 2.92 / 2.92 / 2.92 | 0.000 / 0.000 / 0.000 | 0.000 / 0.000 / 0.000 | 0.000 / 0.000 / 0.000 | 883 / 1278 / 1951 | 28.3 / 29.6 / 31.3 |
-|  | 0.7 mm sutured direct (decision boundary) | 13 / 13 / 13 | 0.000 / 0.142 / 0.703 | 0.000 / 0.266 / 0.728 | 0.000 / 0.000 / 0.223 | 719 / 1385 / 2443 | 22.6 / 23.4 / 24.9 |
-| Bite scaled 0.15·D1 / base (0.125 mm floor) | 0.3 mm sutured direct | 2.92 / 2.92 | 0.000 / 0.000 | 0.000 / 0.000 | 0.000 / 0.000 | 1777 / 1278 | 29.2 / 29.6 |
-|  | 0.7 mm sutured direct (decision boundary) | 13 / 13 | 0.125 / 0.142 | 0.250 / 0.266 | 0.000 / 0.000 | 1513 / 1385 | 23.4 / 23.4 |
-| Viscosity 2.7 mPa·s / base 3.5 | 0.1 mm step | 0.548 / 0.423 | 0.259 / 0.257 | 0.290 / 0.288 | 0.025 / 0.025 | 1622 / 1624 | 29.6 / 38.3 |
-|  | 0.1 mm sutured direct | 0.548 / 0.423 | 0.000 / 0.000 | 0.000 / 0.000 | 0.000 / 0.000 | 1323 / 1323 | 31.1 / 40.3 |
-| Steady flow at the peak rate / pulsatile | 0.5 mm step | 7.18 / 7.18 | 0.427 / 0.415 | n/a / 0.444 | n/a / 0.100 | 1021 / 1025 | n/a / 25.7 |
-| Outer correctors 5 / production 3 | 0.1 mm step | 0.423 / 0.423 | 0.258 / 0.257 | 0.273 / 0.288 | 0.000 / 0.025 | 1623 / 1624 | 38.3 / 38.3 |
-|  | 0.5 mm step | 7.18 / 7.18 | 0.419 / 0.415 | 0.431 / 0.444 | 0.075 / 0.100 | 1023 / 1025 | 25.7 / 25.7 |
-| Outer correctors 3 / production 2 | 0.8 mm sutured direct | 16.4 / 16.4 | 0.413 / 0.401 | 0.475 / 0.494 | 0.057 / 0.075 | 1458 / 1462 | 22.6 / 22.6 |
-| Fine mesh, T/16000 / production | 0.7 mm sutured direct | 13 / 13 | 0.000 / 0.142 | 0.321 / 0.266 | 0.000 / 0.000 | 1470 / 1385 | 23.5 / 23.4 |
+| Changed | Case | Re_peak | Backflow at peak [D1] | Largest in the heartbeat [D1] | Write instants with backflow | OSI > 0.1 [D1] | Peak shear rate [1/s] | Pressure drop [Pa] | Donor wall shear / Poiseuille in the heartbeat, min to max | Class |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Flow law n = 2.5 / base 2.76 / n = 3 | 0.3 mm step | 4 / 2.92 / 2.19 | 0.332 / 0.305 / 0.287 | 0.344 / 0.333 / 0.327 | 41 / 41 / 41 | 0.050 / 0.050 / 0.050 | 1632 / 1209 / 915 | 40.0 / 29.3 / 22.0 | 0.990 to 1.017 / 0.987 to 1.018 / 0.987 to 1.020 | graft or taper useful / borderline / borderline |
+|  | 0.5 mm step | 8.6 / 7.18 / 6.08 | 0.461 / 0.415 / 0.380 | 0.483 / 0.444 / 0.418 | 41 / 41 / 41 | 0.125 / 0.100 / 0.100 | 1212 / 1025 / 877 | 30.7 / 25.7 / 21.8 | 0.983 to 1.024 / 0.983 to 1.025 / 0.983 to 1.027 | graft or taper useful / graft or taper useful / graft or taper useful |
+|  | 0.3 mm sutured direct | 4 / 2.92 / 2.19 | 0.000 / 0.000 / 0.000 | 0.000 / 0.000 / 0.000 | 0 / 0 / 0 | 0.000 / 0.000 / 0.000 | 1736 / 1278 / 963 | 40.3 / 29.6 / 22.2 | 0.966 to 1.067 / 0.955 to 1.082 / 0.942 to 1.093 | no graft needed / no graft needed / no graft needed |
+|  | 0.5 mm sutured direct | 8.6 / 7.18 / 6.08 | 0.000 / 0.000 / 0.000 | 0.000 / 0.000 / 0.000 | 0 / 0 / 0 | 0.000 / 0.000 / 0.000 | 1561 / 1297 / 1095 | 30.8 / 25.7 / 21.8 | 0.956 to 1.083 / 0.950 to 1.086 / 0.941 to 1.095 | no graft needed / no graft needed / no graft needed |
+|  | 0.7 mm sutured direct (decision boundary) | 14.2 / 13 / 11.9 | 0.279 / 0.142 / 0.000 | 0.351 / 0.266 / 0.159 | 3 / 3 / 1 | 0.000 / 0.000 / 0.000 | 1527 / 1385 / 1266 | 25.7 / 23.4 / 21.6 | 0.946 to 1.092 / 0.943 to 1.092 / 0.938 to 1.097 | borderline / borderline / borderline |
+| Waist 0 % / base 15 % / 25 % | 0.3 mm sutured direct | 2.92 / 2.92 / 2.92 | 0.000 / 0.000 / 0.000 | 0.000 / 0.000 / 0.000 | 0 / 0 / 0 | 0.000 / 0.000 / 0.000 | 883 / 1278 / 1951 | 28.3 / 29.6 / 31.3 | 0.951 to 1.084 / 0.955 to 1.082 / 0.965 to 1.067 | no graft needed / no graft needed / no graft needed |
+|  | 0.7 mm sutured direct (decision boundary) | 13 / 13 / 13 | 0.000 / 0.142 / 0.703 | 0.000 / 0.266 / 0.728 | 0 / 3 / 7 | 0.000 / 0.000 / 0.223 | 719 / 1385 / 2443 | 22.6 / 23.4 / 24.9 | 0.931 to 1.106 / 0.943 to 1.092 / 0.959 to 1.075 | no graft needed / borderline / graft or taper useful |
+| Bite scaled 0.15·D1 / base (0.125 mm floor) | 0.3 mm sutured direct | 2.92 / 2.92 | 0.000 / 0.000 | 0.000 / 0.000 | 0 / 0 | 0.000 / 0.000 | 1777 / 1278 | 29.2 / 29.6 | 0.961 to 1.080 / 0.955 to 1.082 | no graft needed / no graft needed |
+|  | 0.7 mm sutured direct (decision boundary) | 13 / 13 | 0.125 / 0.142 | 0.250 / 0.266 | 3 / 3 | 0.000 / 0.000 | 1513 / 1385 | 23.4 / 23.4 | 0.944 to 1.092 / 0.943 to 1.092 | borderline / borderline |
+| Viscosity 2.7 mPa·s / base 3.5 | 0.1 mm step | 0.548 / 0.423 | 0.259 / 0.257 | 0.290 / 0.288 | 41 / 41 | 0.025 / 0.025 | 1622 / 1624 | 29.6 / 38.3 | 0.991 to 1.016 / 0.991 to 1.015 | no graft needed / no graft needed |
+|  | 0.1 mm sutured direct | 0.548 / 0.423 | 0.000 / 0.000 | 0.000 / 0.000 | 0 / 0 | 0.000 / 0.000 | 1323 / 1323 | 31.1 / 40.3 | 0.965 to 1.077 / 0.965 to 1.076 | no graft needed / no graft needed |
+| Steady flow at the peak rate / pulsatile | 0.5 mm step | 7.18 / 7.18 | 0.427 / 0.415 | n/a / 0.444 | n/a / 41 | n/a / 0.100 | 1021 / 1025 | n/a / 25.7 | n/a / 0.983 to 1.025 | n/a / graft or taper useful |
+| Outer correctors 5 / production 3 | 0.1 mm step | 0.423 / 0.423 | 0.258 / 0.257 | 0.273 / 0.288 | 41 / 41 | 0.000 / 0.025 | 1623 / 1624 | 38.3 / 38.3 | 0.996 to 1.007 / 0.991 to 1.015 | no graft needed / no graft needed |
+|  | 0.5 mm step | 7.18 / 7.18 | 0.419 / 0.415 | 0.431 / 0.444 | 41 / 41 | 0.075 / 0.100 | 1023 / 1025 | 25.7 / 25.7 | 0.988 to 1.018 / 0.983 to 1.025 | graft or taper useful / graft or taper useful |
+| Outer correctors 3 / production 2 | 0.8 mm sutured direct | 16.4 / 16.4 | 0.413 / 0.401 | 0.475 / 0.494 | 4 / 4 | 0.057 / 0.075 | 1458 / 1462 | 22.6 / 22.6 | 0.957 to 1.068 / 0.939 to 1.096 | borderline / borderline |
+| Fine mesh and T/16000 / production | 0.7 mm sutured direct | 13 / 13 | 0.000 / 0.142 | 0.321 / 0.266 | 3 / 3 | 0.000 / 0.000 | 1470 / 1385 | 23.5 / 23.4 | 0.923 to 1.122 / 0.943 to 1.092 | borderline / borderline |
+| Time step T/16000 / production T/4000 | 0.6 mm sutured direct | 9.9 / 9.9 | 0.000 / 0.000 | 0.000 / 0.000 | 0 / 0 | 0.000 / 0.000 | 1328 / 1331 | 24.5 / 24.5 | 0.975 to 1.042 / 0.946 to 1.089 | no graft needed / no graft needed |
+|  | 0.7 mm sutured direct | 13 / 13 | 0.170 / 0.142 | 0.226 / 0.266 | 2 / 3 | 0.000 / 0.000 | 1382 / 1385 | 23.4 / 23.4 | 0.972 to 1.048 / 0.943 to 1.092 | borderline / borderline |
+|  | 0.8 mm sutured direct | 16.4 / 16.4 | 0.413 / 0.401 | 0.467 / 0.494 | 3 / 4 | 0.000 / 0.075 | 1458 / 1462 | 22.6 / 22.6 | 0.967 to 1.056 / 0.939 to 1.096 | borderline / borderline |
+|  | 0.9 mm sutured direct | 20.2 / 20.2 | 0.622 / 0.608 | 0.718 / 0.751 | 4 / 5 | 0.298 / 0.314 | 1467 / 1471 | 21.8 / 21.8 | 0.961 to 1.065 / 0.932 to 1.103 | graft or taper useful / graft or taper useful |
+|  | 0.5 mm sutured direct, high-pulsatility pulse | 13 / 13 | 0.229 / 0.229 | 0.229 / 0.229 | 2 / 2 | 0.000 / 0.000 | 2397 / 2397 | 25.5 / 25.5 | 0.933 to 1.079 / 0.796 to 1.236 | borderline / borderline |
+|  | 1 mm twin of 0.6 mm, sutured | 9.9 / 9.9 | 0.000 / 0.000 | 0.000 / 0.141 | 0 / 1 | 0.000 / 0.000 | 480 / 488 | 8.8 / 8.8 | 0.954 to 1.075 / 0.910 to 1.140 | no graft needed / borderline |
+|  | 1 mm twin of 0.7 mm, sutured | 13 / 13 | 0.056 / 0.000 | 0.307 / 0.412 | 3 / 3 | 0.000 / 0.000 | 679 / 689 | 11.5 / 11.5 | 0.954 to 1.075 / 0.910 to 1.141 | borderline / borderline |
 
 ## Graphs
 

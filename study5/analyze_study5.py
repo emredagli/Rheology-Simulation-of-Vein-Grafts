@@ -128,7 +128,7 @@ def metrics(case):
                nomp=meta["nomp"], s=meta["s"], **log_info(case))
     # the peak sample must be the peak: short diagnostic runs (q2) end long before it
     row["peak_time_error"] = 0.0 if steady else float(t_used - t_peak)
-    row["converged"] = True     # transient runs: finished() already required the end of the log
+    row["converged"] = ""       # steady runs only; a finished transient run says nothing about convergence
     if steady:      # simpleFoam runs a fixed number of iterations; convergence is the final residual
         row["p_residual_final"] = final_residual(case)
         row["converged"] = bool(row["p_residual_final"] < 1e-6)
@@ -164,10 +164,18 @@ def metrics(case):
         beat = [tp for tp in ts if tp[0] >= t0 - 1e-9]
         if len(beat) > N_WRITE + 1:     # cases that sample at every step: the 41 write instants only
             beat = [min(beat, key=lambda tp: abs(tp[0] - (t0 + k * T / N_WRITE))) for k in range(N_WRITE + 1)]
+        fl = np.loadtxt(next((RUN / case / "postProcessing" / "flowIn").glob("*/surfaceFieldValue.dat")), comments="#", ndmin=2)
+        ratio = []
         for t, pth in beat:
             w = wall(case, meta, pth)
             lw = a.lateral(w, pcs)
             xw, vw = w["x"][lw], w["wallShearStress"][lw, 0]
+            # donor wall shear against Poiseuille for the flow rate through the inlet at the same
+            # instant (5 degree wedge: 1/72 of the tube). Away from 1 by more than the Womersley
+            # effect means the run is not converged in the time step at that instant.
+            q_now = abs(np.interp(t, fl[:, 0], fl[:, 1])) * 72
+            dn = (xw > 1.5) & (xw < 3.5)
+            ratio.append(float(np.mean(-vw[dn]) / (4 * mu * q_now / (math.pi * (d1 / 2e3) ** 3))))
             ow = np.argsort(xw)
             xw, vw = xw[ow], vw[ow]
             if sharp:
@@ -179,6 +187,7 @@ def metrics(case):
         row["backflow_cycle_max"] = max(vals) if vals else float("nan")
         row["backflow_writes"] = int(sum(v > 0 for v in vals))
         row["writes_last_beat"] = len(vals)
+        row["donor_ratio_min"], row["donor_ratio_max"] = (min(ratio), max(ratio)) if ratio else ("", "")
 
     # developed-flow check in the donor (x = 1.5 to 3.5 D1): wall shear against Poiseuille
     pm = (1 + meta["s"] * (3.93 / 0.8268 - 1)) * (float(meta["steady"]) if steady else 1.0)
@@ -229,6 +238,22 @@ def metrics(case):
     return row
 
 
+PEAK_KEYS = ("backflow_study3", "backflow_sum", "backflow_main", "xr_last", "backflow_peak", "backflow_um",
+             "donor_wss_ratio", "donor_wss_spread", "peak_shear_rate", "peak_shear_x")
+BEAT_KEYS = ("backflow_cycle_max", "backflow_writes", "donor_ratio_min", "donor_ratio_max")
+
+
+def checked(row):
+    """Blank what the samples cannot support: peak metrics when the sample used is not the peak
+    instant (short diagnostic runs), whole-heartbeat metrics when the 41 write instants are not
+    all there. An empty cell means "no data", never zero."""
+    if abs(row["peak_time_error"]) > 0.25 * T / N_WRITE:
+        row.update({k: "" for k in PEAK_KEYS if k in row})
+    if "writes_last_beat" in row and row["writes_last_beat"] != N_WRITE + 1:
+        row.update({k: "" for k in BEAT_KEYS if k in row})
+    return row
+
+
 def main():
     pre = tuple(sys.argv[1:])
     cases = sorted(p.name for p in RUN.iterdir() if p.is_dir() and (not pre or p.name.startswith(pre)))
@@ -238,7 +263,7 @@ def main():
             print(f"{c}: not finished, skipped")
             continue
         try:
-            rows.append(metrics(c))
+            rows.append(checked(metrics(c)))
         except Exception as e:           # one broken case must not hide the others
             print(f"{c}: ERROR {type(e).__name__}: {e}")
     if not rows:

@@ -27,7 +27,7 @@ surgeons: how much does a diameter mismatch disturb the flow, and does a graft h
 | **2. Wedge-excision tapers** (Step 5) | Do the conclusions still hold when each suture line is a smooth taper (the wedge-excision technique) instead of a step? | 22 | [STUDY_2_WEDGE_EXCISION_TAPERS.md](STUDY_2_WEDGE_EXCISION_TAPERS.md) |
 | **3. Sutured anastomosis** (Step 5 "real") | What does a usual hand-sewn anastomosis (dilated smaller end, gathered larger end, narrowed suture line) do to the flow? | 12 | [STUDY_3_SUTURED_ANASTOMOSIS.md](STUDY_3_SUTURED_ANASTOMOSIS.md) |
 | **4. Compliant walls** (Step 6) | Does wall elasticity, and a stiffness mismatch between artery and vein graft, change the flow and the conclusions? | 13 | [STUDY_4_COMPLIANT_WALLS.md](STUDY_4_COMPLIANT_WALLS.md) |
-| **5. Small diameters** | Do the graft rules hold for donor vessels of 0.1 to 0.9 mm, and is a graft needed there at all? | 218 | [STUDY_5_SMALL_DIAMETERS.md](STUDY_5_SMALL_DIAMETERS.md) |
+| **5. Small diameters** | Do the graft rules hold for donor vessels of 0.1 to 0.9 mm, and is a graft needed there at all? | 248 | [STUDY_5_SMALL_DIAMETERS.md](STUDY_5_SMALL_DIAMETERS.md) |
 
 ![Geometry: direct anastomosis and vein graft, vessels centred on the flow axis](results/img/geometry.svg)
 
@@ -110,7 +110,8 @@ Details: [Sudden step vs taper](STUDY_2_WEDGE_EXCISION_TAPERS.md#sudden-step-vs-
    looks pinched in the images; real interrupted stitches make separate dents. The
    results are an upper estimate of the suture-line effect.
 5. **The graft length rule L_min still holds.** Sutured grafts of 2.5 (= L_min), 3.5,
-   5 and 10 mm all have the same 0.49 mm backflow; a longer graft brings nothing.
+   5 and 10 mm all have the same 0.49 mm backflow; a longer graft brings nothing. (In the
+   Study 5 recheck the 2.5 mm graft gave 0.54 mm, 10 % more, still inside the 15 % tolerance.)
 
 > The OSI > 0.1 lengths of the sutured cases are being re-evaluated: see
 > [Study 5, Phase 0b, step 8](study5/PHASE0B_FINDINGS.md#step-8-study-3-recheck).
@@ -151,28 +152,37 @@ Details: [Wall values and sources](STUDY_4_COMPLIANT_WALLS.md#where-the-wall-val
 ### Study 5: small diameters
 
 1. **Smaller vessels tolerate a 1:2 mismatch better, and the limit belongs to the flow.**
-   A hand-sewn 1:2 anastomosis has no backflow at any moment of the heartbeat and no
-   oscillating shear up to Re_peak about 10; Re_peak 13 to 16 is borderline; from about 20
-   on it behaves as at 1 mm. With the flow assumed here (falling as D^2.76) that is up to
-   0.6 mm, 0.7 to 0.8 mm and from 0.9 mm. With twice that flow or a strong pulse the first
-   limit lies at about 0.3 to 0.45 mm (estimate).
+   In the simulated small vessels a hand-sewn 1:2 anastomosis has no backflow at any
+   stored moment of the heartbeat and no oscillating shear up to Re_peak about 10; Re_peak
+   13 to 16 is borderline; from about 20 on it behaves as at 1 mm. With the flow assumed
+   here (falling as D^2.76) that is up to 0.6 mm, 0.7 to 0.8 mm and from 0.9 mm. The limit
+   is not a sharp number: the boundary lies between the simulated Re_peak 10 and 13 (a
+   1 mm vessel at Re_peak 10 agrees), and with a strong pulse a short backflow was found
+   at 0.5 mm.
+   With twice the assumed flow the same Re_peak is reached at about 0.4 mm (arithmetic,
+   not simulated).
 2. **A sudden step keeps a small, fixed backflow zone** of 0.26·D1 down to 0.1 mm (the
    creeping-flow value); it exceeds that by 15 % from about 0.3 mm on.
 3. **Both graft rules hold where a graft is useful.** A sewn √(D1·D2) graft removes the
-   oscillating shear in every case and shortens the backflow by 80 to 100 %; graft
+   oscillating shear in every case and shortens the backflow at peak flow by 80 to 100 %; graft
    diameters of 1.3 to 1.55·D1 are close (tested at Re_peak 1 and 13, ratio 2; 1.55 is
    slightly better). The length rule gets a floor,
    L_min = max(0.5·D1, 0.14·Re_peak·(D3 − D1)); grafts at the rule length are within 5 %
    of a long graft at 0.7, 0.9 and 1 mm. Up to 0.6 mm an ideal graft with sharp ends is
    worse than the hand-sewn direct joint.
-4. **Re_peak carries the rules across sizes** for the backflow at peak (within 7 %) and
+4. **Re_peak carries the rules across sizes** for the backflow at peak (within 7 % for the same pulse shape) and
    the recovery length; the timing of the backflow within the heartbeat and the OSI length
    also depend on the Womersley number.
 5. **The suture line decides at the limit.** At 0.7 mm a joint without narrowing has no
    backflow, one narrowed by 25 % has 0.7·D1 of it. The shear rate at a 15 % narrowed
    suture line is 1270 to 1470 1/s at every size, which is 2.3 times the donor's own value
    at 1 mm but only 1.2 times at 0.1 mm.
-6. **Method:** below Re_peak 10 the solver setting of Studies 1 to 4 is not converged in
+6. **Numerical check of the boundary.** Away from peak flow the sewn solver setting is
+   4 to 8 % off in the donor wall shear. The sewn joints at 0.6 to 0.9 mm were repeated
+   with a four times smaller time step: no class changed, but the backflow lengths within
+   the heartbeat moved by up to 15 to 20 % and a short OSI zone at 0.8 mm disappeared
+   (Phase 0b, step 11).
+7. **Method:** below Re_peak 10 the solver setting of Studies 1 to 4 is not converged in
    the time step; Study 5 uses a qualified setting and a benchmark (Oliveira 1998, within
    1.5 %). Studies 1 to 4 (Re_peak 44 and above) are not affected by this time-step
    problem. A recheck of the Study 3 cases found their published OSI lengths too long
@@ -196,7 +206,7 @@ gentle tapers (wedge excision) a graft is simply no longer necessary.
 | **2. Wedge-excision tapers** | ✅ **Holds, but matters less.** With 7° tapers every graft (and no graft) has zero backflow. With steep 20° tapers every graft from 1.3 to 1.55 mm removes the backflow, and √(D1·D2) splits the disturbance equally between the two sutures. | ✅ **Safe upper bound.** After a taper the flow recovers within 3 to 75 % of the sudden-step length; no graft from 0.6 to 10 mm shows backflow. With tapers of 14° or less the length is a surgical choice. |
 | **3. Sutured anastomosis** | ✅ **Holds and is needed.** The √(D1·D2) graft cuts the backflow of a sutured 1 → 2 mm joint from 1.43 to 0.49 mm. For 1 → 3 mm one graft still leaves 0.95 mm (two grafts or tapers needed). | ✅ **Sufficient.** Grafts of 2.5 (= L_min), 3.5, 5 and 10 mm all give the same 0.49 mm backflow. Wall shear recovers more slowly behind the narrowed suture line, but without backflow, so short grafts are not worse. |
 | **4. Compliant (elastic) walls** | ✅ **Unchanged.** Elastic artery / vein / artery grafts keep the rigid-wall backflow (0.88 to 0.96 mm vs 1.88 mm for the direct suture) and OSI length; the sutured graft still cuts 1.43 → 0.49 mm. | ✅ **Unchanged.** The wall moves only about 1 % of the radius per beat, far less than the 40 to 200 % geometric step that sets the recovery length. Tested with a 5 mm graft (2 × L_min). |
-| **5. Small diameters (0.1 to 0.9 mm)** | ✅ **Holds where a graft is useful.** The sewn √(D1·D2) graft removes the oscillating shear in every case and shortens the backflow by 80 to 100 %; 1.3 to 1.55·D1 are close (Re_peak 1 and 13, ratio 2). Up to Re_peak about 10 (0.6 mm with the assumed flow, 1:2, gentle pulse) a hand-sewn joint has no disturbed flow and needs no graft. | ✅ **Holds as a sufficient length, with a floor:** max(0.5·D1, 0.14·Re_peak·(D3 − D1)). Grafts at the rule length are within 5 % of a long graft. Below 1 mm the shortest graft that can be sewn in the model (2 to 3 diameters) is long enough. |
+| **5. Small diameters (0.1 to 0.9 mm)** | ✅ **Holds where a graft is useful.** The sewn √(D1·D2) graft removes the oscillating shear in every case and shortens the backflow at peak flow by 80 to 100 %; 1.3 to 1.55·D1 are close (Re_peak 1 and 13, ratio 2). Up to Re_peak about 10 (0.6 mm with the assumed flow, 1:2, gentle pulse) a hand-sewn joint has no disturbed flow and needs no graft. | ✅ **Holds as a sufficient length, with a floor:** max(0.5·D1, 0.14·Re_peak·(D3 − D1)). Grafts at the rule length are within 5 % of a long graft. Below 1 mm the shortest graft that can be sewn in the model (2 to 3 diameters) is long enough. |
 
 What the rules mean in practice (1 mm donor, Re_peak = 44):
 
@@ -218,7 +228,7 @@ What the rules mean in practice (1 mm donor, Re_peak = 44):
 | Steep or sudden transition, D2/D1 ≤ 1.5 | Direct suture; the disturbed zone stays below 1 mm. |
 | Steep or sudden transition, 1.5 < D2/D1 ≤ 2.25 | Vein graft D3 = √(D1·D2), length L ≥ 6·(D3 − D1). |
 | Steep or sudden transition, D2/D1 > 2.25 | One graft is not enough; consider two grafts in series. |
-| Donor smaller than 1 mm, D2/D1 = 2, hand-sewn (Study 5) | Up to Re_peak about 10 (about 0.6 mm with the assumed flow; about 0.3 to 0.45 mm with a higher flow or a strong pulse, estimate): direct suture, no flow reason for a graft. Re_peak 13 to 16 (0.7 to 0.8 mm): borderline. From Re_peak about 20 (0.9 mm): vein graft √(D1·D2) of the shortest length that can be sewn, or a wedge-excision taper. Keep the suture line from narrowing the lumen at every size. The flow in these vessels is assumed, not measured. |
+| Donor smaller than 1 mm, D2/D1 = 2, hand-sewn (Study 5) | Up to Re_peak about 10 (about 0.6 mm with the assumed flow; about 0.4 mm with twice the flow, by arithmetic; with a strong pulse a short backflow was found at 0.5 mm: direct suture, no flow reason for a graft. Re_peak 13 to 16 (0.7 to 0.8 mm): borderline. From Re_peak about 20 (0.9 mm): vein graft √(D1·D2) of the shortest length that can be sewn, or a wedge-excision taper. Keep the suture line from narrowing the lumen at every size. The flow in these vessels is assumed, not measured. |
 
 Studies 1 to 4 hold for Newtonian blood, straight vessels and one flow (Re_peak = 44); Study 4 shows they also hold with elastic walls. Study 5 extends them to Re_peak 0.4 to 44 and donors of 0.1 to 0.9 mm, with an assumed (not measured) blood flow. See [Limitations](#limitations).
 

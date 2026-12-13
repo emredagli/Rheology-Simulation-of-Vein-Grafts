@@ -1,6 +1,6 @@
 # Makine mühendisine sorular
 
-> Hazırlandı: 10 Aralık 2026. **Güncellendi: 12 Aralık 2026, Study 5 hesaplamaları ve sayısal
+> Hazırlandı: 10 Aralık 2026. **Güncellendi: 13 Aralık 2026, Study 5 hesaplamaları ve sayısal
 > yeterlilik çalışması (Faz 0b) bittikten sonra.** Henüz sorulmadı. Cevap geldikçe her sorunun
 > altındaki **Cevap** satırı doldurulur.
 >
@@ -200,7 +200,9 @@ daha iyi, fark %15'lik toleransın sınırında (%12 ile %16). Geometrik ortalam
 ### M5. Deneysel doğrulama olmadan bu sonuçlar yayınlanabilir mi?
 
 **Soru:** Bugüne kadarki doğrulamamız şunlardan ibaret: düz boruda Poiseuille çözümü (0.1 mm
-tüpte tüm atım boyunca: eski ayarla %0.14, üretim ayarıyla %2, dikişli ayarla %3 içinde),
+tüpte tüm atım boyunca: eski ayarla %0.14, üretim ayarıyla %2, dikişli ayarla %3 içinde;
+üretim vakalarının kendi verici bölgesinde ise basamakta %2, dikişli ve konik ağlarda %4 ile
+8, tepe anında hepsinde %1 ile 2),
 ağ ve zaman adımı inceltme, ve durağan ani genişleme için Oliveira 1998 kıyaslaması (Re 0.5
 ile 5; ince ağda %1.5 içinde, çalışma ağında çap oranı 2 için %2.7, oran 1.5 için %8 ile 9,
 yani yaklaşık bir hücre kısa). Bunlar sayısal doğrulama
@@ -272,15 +274,20 @@ mi?
 **Neden soruyoruz:** Ölçtüğümüz uzunlukların bir kısmı birkaç hücre boyunda (özellikle düşük
 Re'de köşe girdabı). Sayısal hatanın fiziksel farktan küçük olduğunu göstermemiz gerekiyor.
 
-**Faz 0b'nin sonucu:** hücreler yarıya indirilince karar ölçütleri (OSI uzunluğu, toparlanma
-uzunluğu, ters akış var mı yok mu) %5 ya da bir hücre içinde kaldı; tepe ters akış uzunluğu
-basamakta %11'e, dikişli duvarda %15'e kadar değişti. **Bir kontrol daha yaptık:** üretim ayarı
-(T/4000, 3 dış döngü) hücreleri yarıya indirilmiş ağda zaman adımı değişmeden yakınsamıyor
-(Re_peak 0.42 basamak: tepe ters akış 0.255 yerine 0.214·D1, OSI uzunluğu 0.06 yerine
-0.17·D1). Zaman adımı dört kat küçültülünce (T/16000) ya da 8 dış döngüyle değer 0.250 ve
-0.247·D1 oluyor, yani yakınsamış değerin %2 ile 3 içinde. Aynı ayarla iki ağ arasındaki fark
-Re_peak 0.42 ve 3'te %3. Zaman adımının hücre boyuyla birlikte küçülmesi gerektiği sonucunu
-çıkardık; bu yorum doğru mu, yoksa dış döngü sayısını artırmak daha doğru bir çare mi?
+**Faz 0b'nin sonucu:** hücreler yarıya indirilince tepe anındaki ölçütlerin çoğu (OSI
+uzunluğu, basamakta toparlanma uzunluğu, ters akış var mı yok mu) %5 ya da bir hücre içinde
+kaldı; tepe ters akış uzunluğu basamakta %11'e, dikişli duvarda %15'e kadar değişti. **İki
+kontrol daha yaptık.** (1) Üretim ayarı (T/4000, 3 dış döngü) hücreleri yarıya indirilmiş
+basamak ağında zaman adımı değişmeden yakınsamıyor (Re_peak 0.42: tepe ters akış 0.255
+yerine 0.214·D1, OSI uzunluğu 0.06 yerine 0.17·D1). T/16000 ya da 8 dış döngüyle tepe ters
+akış 0.250 ve 0.247·D1 oluyor (yakınsamış değerin %2 ile 3 içinde), ama atım içi en büyük
+ters akış %6 ile 10 fazla, OSI iki ince hücre uzun kalıyor. Aynı ayarla iki ağ arasındaki
+tepe ters akış farkı Re_peak 0.42 ve 3'te %3; Re_peak 13 ve 24.4 için üretim ayarının
+yakınsamış bir ince ağ referansı yok. (2) 0.7 mm dikişli vakanın ince ağ kontrolünde ağı ve
+zaman adımını birlikte değiştirdik: sınıf aynı kaldı, ama atım içi en büyük ters akış %21,
+toparlanma %10 değişti ve iki etkiyi ayıramıyoruz. "Çap başına hücre sayısı artınca atım
+başına adım sayısı ya da dış döngü sayısı da artmalı" sonucunu çıkardık; bu yorum doğru mu,
+hangi çare daha doğru?
 Ayrıca %5 ölçütünü bazı yerlerde
 hücre boyunun altındaki farklara uyguluyoruz (uzunluk kuralı sınaması); doğrusal ara değerle
 bulunan sıfır geçişi bu hassasiyeti taşır mı?
@@ -370,8 +377,14 @@ veriyor. Dikişli ikizlerde (Re_peak 9.9 ve 13) ters akışın zamanlaması ayr�
 (Womersley 0.75) tepe anında ters akış yok ama tepeden sonra 0.14 ve 0.41·D1'e ulaşıyor;
 0.6 mm'de hiçbir anda yok, 0.7 mm'de tepe anında 0.14, en çok 0.27·D1. Yani Re_peak tepe ters
 akışını ve toparlanmayı taşıyor; ters akışın atım içindeki zamanlaması ve OSI uzunluğu dalga
-biçimine ve Womersley sayısına da bağlı. Bu tasarım doğru
-mu; hangi büyüklükler için benzerlik iddia edebiliriz?
+biçimine ve Womersley sayısına da bağlı. Dikişli sınıfımız atım içi ters akışa dayandığı için
+aynı Re_peak 9.9'da 0.6 mm vakası "greft gerekmez", 1 mm ikizi "sınırda" çıkıyor; yani bu
+sınıf tek bir Re_peak sınırıyla taşınamıyor görünüyordu. Ancak dikişli koşularımızda verici
+duvar kayma gerilmesi tepe dışında %4 ile 8 sapıyor ve bu sayısal hata fiziksel Womersley
+gecikmesiyle aynı yönde. İki ikiz çiftini iki tarafta da T/16000 ile yineledik: Re_peak
+9.9'da 1 mm ikizindeki ters akış kayboldu (zaman adımının etkisiymiş, iki çap da "greft
+gerekmez"); Re_peak 13'te zamanlama farkı kaldı (1 mm: tepe anında 0.06, en çok 0.31·D1;
+0.7 mm: 0.17 ve 0.23·D1; ikisi de "sınırda"). Bu tasarım doğru mu; hangi büyüklükler için benzerlik iddia edebiliriz?
 
 **Neden soruyoruz:** Çalışmanın bütün mantığı bu benzerlik iddiasına dayanıyor. Doğruysa,
 belirsiz olan debi tahmininden bağımsız bir sonuç veriyor.
@@ -466,15 +479,27 @@ yürütüldü; akışkanlar mekaniği açısından bağımsız bir göz ilk kez 
 **Soru:** Düşük Re'de 3 ve 5 dış döngü OSI uzunluğunda bir hücre farklı sonuç veriyor
 (1 mm, Re_peak 0.42: 0.075 ve 0.050·D1, yakınsamış değer 0.050; 0.1 mm basamak: 0.025 ve 0;
 0.5 mm basamak: 0.100 ve 0.075·D1; 0.8 mm dikişli, 2 ve 3 dış döngü: 0.075 ve 0.057·D1). Tepe
-ters akış ise %1 ile 3 içinde aynı. Düz 0.1 mm tüpte üretim ayarının duvar kayma gerilmesi
-tepe anında tam, akışın en hızlı değiştiği anda %2 (dikişli ayarda %3) sapıyor. Üretim ayarı
-3 dış döngü. Sabit
+ters akış ise %1 ile 3 içinde aynı; sınıf bu örneklerin hiçbirinde değişmiyor (0.5 mm
+basamakta ters akış ölçütü zaten açıkça aşılmış). Düz 0.1 mm tüpte üretim ayarının duvar
+kayma gerilmesi tepe anında tam, akışın en hızlı değiştiği anda %2 (dikişli ayarda %3)
+sapıyor. Aynı oranı üretim vakalarının verici bölgesinde hesaplayınca dikişli ve konik
+ağlarda %4 ile 8 çıkıyor (0.1 mm dikişli: 0.965 ile 1.076; T/16000 ile 0.985 ile 1.027;
+0.8 mm dikişlide 2 yerine 3 dış döngüyle 0.939 ile 1.096 yerine 0.957 ile 1.068). Üretim ayarı
+3 dış döngü (dikişli ağda 2). Sabit
 sayıda dış döngü yerine kalıntıya dayalı bir durdurma ölçütü mü kullanmalıyız? Atım boyunca
 (yalnızca tepe anında değil) doğruluğu nasıl sınamalıyız: düz boruda anlık duvar kayma
-gerilmesinin anlık Poiseuille değerine oranı yeterli bir test mi?
+gerilmesinin anlık Poiseuille değerine oranı yeterli bir test mi? Bu oranı her vaka için
+kabul ölçütü olarak kullanabilir miyiz, hangi düzey (%1, %2, %5) yeterli sayılır?
 
-**Neden soruyoruz:** OSI uzunluğu bazı vakalarda tam karar eşiğinde (0.5 mm keskin basamak:
-0.100·D1). Bir hücrelik sistematik fark sınıfı değiştirebilir.
+**Neden soruyoruz:** Dikişli birleşimde "greft gerekmez" ile "sınırda" ayrımı atım içi ters
+akışa dayanıyor ve tam bu ölçü, tepe dışındaki doğruluğa bağlı. Ayrıca OSI uzunluğu bazı
+vakalarda eşiğe çok yakın (0.8 mm dikişli: bölge yalnızca en büyük OSI 0.108 olduğu için
+var). Sınırdaki yedi dikişli vakayı T/16000 ile yeniden koştuk: Series B'de hiçbir sınıf
+değişmedi, ama atım içindeki en uzun ters akış %4 ile 15 kısaldı, ters akışlı kayıt anı bir
+azaldı, 0.8 mm'deki OSI bölgesi kayboldu, 0.7 mm'de tepe ters akışı %20 uzadı (0.14 →
+0.17·D1) ve oran T/16000'de hâlâ %3 ile 7 sapıyor (0.6 mm: 0.975 ile 1.042). Yani dikişli
+üretim değerleri zaman adımında yakınsamış değil. Bütün dikişli vakaları T/16000 ile mi
+koşmalıyız, yoksa daha çok dış döngü mü daha verimli olur?
 
 **Cevap neyi nasıl etkiler:**
 - Kalıntıya dayalı ölçüt önerilirse: karar eşiğine yakın vakalar o ölçütle yeniden hesaplanır.
@@ -534,14 +559,19 @@ istiyoruz; yakınsamamış bir referans zayıf bir kanıt.
 ### M20. Sonucu çap yerine Reynolds sayısıyla vermek doğru mu?
 
 **Soru:** Küçük damarlarda kan akışı ölçülmediği için "greft gerekmez" sınırını önce
-Re_peak ile veriyoruz (dikişli 1:2 birleşimde Re_peak yaklaşık 10'a kadar ters akış yok),
-sonra farklı akış varsayımları için çapa çeviriyoruz (0.3 ile 0.65 mm arası). Dikişli
-geometride Re benzerliğini 1 mm'de iki ikiz vakayla sınadık: tepe anında ve OSI'de uyum var,
-ama 1 mm'lik ikizde (Womersley 0.75) tepeden sonra kısa bir ters akış beliriyor (Re_peak
-9.9'da 0.14·D1), 0.6 mm'lik vakada hiçbir anda yok. 0.7 mm'deki duyarlılık koşuları sınırın
-dikiş hattındaki daralmaya da bağlı olduğunu gösterdi (daralmasız: ters akış yok; %25
-daralma: 0.70·D1). Dikiş geometrisi çapla
-değişirken (iğne payı küçülmüyor) tek bir Re sınırı vermek ne kadar savunulabilir?
+Re_peak ile veriyoruz (Series B'nin dikişli 1:2 birleşimlerinde Re_peak yaklaşık 10'a, yani
+Womersley sayısı 0.45'e kadar hiçbir kayıt anında ters akış yok), sonra farklı akış
+varsayımları için çapa çeviriyoruz. İkiz vakalar ilk
+bakışta tek bir Re sınırının taşınamadığını gösterdi: üretim zaman adımıyla 1 mm'lik ikizde
+(Womersley 0.75) tepeden sonra kısa bir ters akış beliriyordu (Re_peak 9.9'da 0.14·D1),
+0.6 mm'lik vakada hiçbir anda yoktu. İki vakayı T/16000 ile yineleyince ikizdeki ters akış
+kayboldu; yani Re_peak 9.9'da iki çap da "greft gerekmez" ve sınır simüle edilen 9.9 ile 13
+arasında. Re_peak 13'te ikisi de "sınırda", ama ters akışın zamanlaması farklı. 0.7 mm'deki duyarlılık
+koşuları sınırın dikiş hattındaki daralmaya da bağlı olduğunu gösterdi (daralmasız: ters akış
+yok; %25 daralma: 0.70·D1); akış yasasının üssü ise ters akışın boyunu değiştiriyor, sınıfı
+değiştirmiyor. Dikiş geometrisi çapla değişirken (iğne payı küçülmüyor) sınırı nasıl
+vermeliyiz: Re_peak ile birlikte Womersley sayısı ve dikiş geometrisi de mi eşleştirilmeli,
+hangi ek eşleştirmeyi savunurdunuz?
 
 **Neden soruyoruz:** Çalışmanın cerraha giden ana cümlesi bu sınır.
 

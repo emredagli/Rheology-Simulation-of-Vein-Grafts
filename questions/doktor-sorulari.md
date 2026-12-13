@@ -1,6 +1,6 @@
 # Doktorlara sorular (açık olanlar)
 
-> Hazırlandı: 10 Aralık 2026. **Güncellendi: 12 Aralık 2026, Study 5 hesaplamaları bittikten
+> Hazırlandı: 10 Aralık 2026. **Güncellendi: 13 Aralık 2026, Study 5 hesaplamaları bittikten
 > sonra.** Henüz sorulmadı. İlk tur soruların cevapları:
 > [doctor-answers-2026-12-10.md](doctor-answers-2026-12-10.md). Cevap geldikçe her sorunun
 > altındaki **Cevap** satırı doldurulur.
@@ -18,10 +18,16 @@ arası verici damarı, kendisinin iki katı çapta bir damara uç uca bağladı.
   0.7 ile 0.8 mm arasında, nabzın tepesinde kısa süreli küçük bir ters akış bölgesi beliriyor
   (0.1 ile 0.3 mm uzunluğunda); 0.9 mm'den itibaren tablo 1 mm çalışmalarındaki gibi.
 - **Bu sınır varsaydığımız kan akışına bağlı.** Perforatör tipi (yumuşak nabızlı) akış
-  varsaydık. Güçlü nabızlı akışta aynı tablo 0.5 mm'de başlıyor. Parmak arterleri bizim
-  varsayımımızın 2 ile 2.5 katı kan taşıyorsa sınır 0.3 ile 0.45 mm'ye inebilir.
-- **Araya dikilen ven grefti** salınımlı kayma bölgesini her çapta kaldırdı, ters akışı %80
-  ile %100 azalttı. Modelde iki dikiş hattının sığdığı en kısa greft 2 ile 3 damar çapı
+  varsaydık. Güçlü nabızlı akışta kısa süreli ters akış 0.5 mm'de de görülüyor (0.1 ile
+  0.5 mm arası hesaplanmadı). Parmak arterleri bizim varsayımımızın iki katı kan taşıyorsa
+  aynı akış koşulu yaklaşık 0.4 mm'de oluşur; bu bir hesap, ayrıca simüle edilmedi.
+- **Sınırdaki vakaları daha ince hesapla yineledik, sonuç değişmedi.** 0.6 ile 0.8 mm
+  arasındaki ayrım, ters akışın atım içinde hiç belirip belirmediğine dayanıyor; bu ölçü
+  tepe anındaki ölçülerden daha az kesin. 0.6, 0.7, 0.8 ve 0.9 mm'yi dört kat ince zaman
+  adımıyla yeniden hesapladık: sınıflar aynı kaldı (0.6 mm'de ters akış yok, 0.7 ve 0.8 mm
+  sınırda, 0.9 mm'de greft yararlı). Ters akış uzunlukları ise %15 ile 20 oynadı.
+- **Araya dikilen ven grefti** salınımlı kayma bölgesini her çapta kaldırdı, nabzın tepesindeki
+  ters akışı %80 ile %100 azalttı. Modelde iki dikiş hattının sığdığı en kısa greft 2 ile 3 damar çapı
   boyunda; bu boy her çapta akış için yeterli.
 - **Yumuşak (7 derecelik) geçiş** her çapta bozulmayı tamamen kaldırdı.
 - **Dikiş hattındaki daralma** 0.3 mm'de akış desenini değiştirmedi ama dikiş hattındaki
@@ -196,7 +202,8 @@ yaklaşabilir ve bugünkü (laminer, eksenel simetrik) model yetmeyebilir.
 - İsteniyorsa: ayrı bir çalışma planlanır; büyük olasılıkla üç boyutlu model gerekir, yani
   maliyeti Study 5'ten yüksektir. Tepe hızı, RI ve çap bize akış için bir tahmin verir;
   varsa cihazın verdiği zaman ortalamalı akış (mL/dk) çok daha iyidir.
-- İstenmiyorsa: ana sayfaya "kurallar yaklaşık 2.5 mm ve flep akışına kadar sınandı,
+- İstenmiyorsa: ana sayfaya "kurallar 1 mm'lik verici damarda ve flep akışına karşılık
+  gelen Reynolds sayılarına kadar hesaplandı; 1.5 ile 2.5 mm çaplar ayrıca hesaplanmadı,
   karaciğer arteri kapsam dışı" notu konur.
 
 **Şimdilik varsayım:** Study 5'e dahil değil; yazımda kapsam dışı olarak belirtilecek.
@@ -365,14 +372,16 @@ birlikte) alabilir miyiz? Hangi küçük arterlerde nabız belirgin biçimde gü
 bulamadığımız için akışı göz arterlerinde ölçülmüş bir yasadan ve 1 mm için kendi
 varsayımımızdan türettik, nabzı da flep perforatörlerinden aldık. "0.6 mm'ye kadar greft
 gerekmez" sonucu bu varsayımla çıkıyor. Okuduğumuz bir çalışmaya göre parmak arterleri bizim
-1 mm varsayımımızın 2 ile 2.5 katı kan taşıyor ve nabızları daha güçlü; bu durumda aynı sınır
-0.3 ile 0.45 mm'ye iner.
+1 mm varsayımımızın 2 ile 2.5 katı kan taşıyor ve nabızları daha güçlü; iki kat akışta aynı
+akış koşulu yaklaşık 0.4 mm'de oluşur (hesap; simüle edilmedi), güçlü nabızda sınır daha da
+küçük olabilir.
 
 **Cevap neyi nasıl etkiler:**
-- Ölçüm alınabiliyorsa: sınırı o damar için yeniden hesaplarız (yeni simülasyon gerekmez;
-  sonuçları akış hızına göre de tabloladık).
+- Ölçüm alınabiliyorsa: o damarın akış koşulunu (Reynolds sayısı) hesaplar ve tablodaki
+  yerine bakarız. Nabız biçimi bizimkinden çok farklıysa birkaç ek simülasyon gerekir.
 - Çoğu onarım parmak arteriyse ve ölçüm yoksa: öneriyi "perforatörde 0.6 mm'ye kadar; parmak
-  arterinde sınır büyük olasılıkla daha küçük, 0.3 ile 0.45 mm" diye iki satırda veririz.
+  arterinde sınır büyük olasılıkla daha küçük (yaklaşık 0.4 mm ya da altı)" diye iki satırda
+  veririz.
 - Çoğu onarım perforatörse: şimdiki sunum doğru.
 
 **Şimdilik varsayım:** Perforatör tipi akış; güçlü nabız yalnızca 0.1, 0.5 ve 0.9 mm'de
@@ -396,9 +405,10 @@ hangisi olduğunu bilmemiz gerekiyor.
 **Cevap neyi nasıl etkiler:**
 - Bu çapta doğrudan dikiş sorunsuz gidiyorsa: model sonucu klinik gözlemle desteklenmiş
   olur; yazımda böyle belirtiriz.
-- Doğrudan dikişte sorun görüyorsanız: modelin bir varsayımı (akış, nabız, dikiş hattındaki
-  daralma, yön) gerçeği tutmuyor demektir; D5 ve D13'ün cevaplarıyla hangisi olduğunu
-  ararız ve "greft gerekmez" sonucunu geri çekeriz.
+- Doğrudan dikişte sorun görüyorsanız: nedeni modelin bir varsayımı (akış, nabız, dikiş
+  hattındaki daralma, yön) olabilir, ama modelde hiç olmayan etkenler de olabilir (dikiş
+  travması, spazm, gerginlik). D5 ve D13'ün cevaplarıyla hangisinin olası olduğuna bakarız
+  ve "greft gerekmez" sonucunu yalnızca "akış açısından" diye sınırlı tutarız.
 - Greftin nedeni damar boyuysa: çap farkı için öneriyi model sonucuna göre, boy için sizin
   pratiğinize göre ayrı yazarız.
 
@@ -409,26 +419,30 @@ sınanmadığı belirtiliyor.
 
 ### D15. Küçük ve kısa süreli bir ters akış bölgesi klinik olarak önemli mi?
 
-**Soru:** Model bazı durumlarda yalnızca nabzın tepesinde, atımın onda biri kadar bir süre
-beliren ve kayma yönünü kalıcı olarak değiştirmeyen küçük bir ters akış bölgesi gösteriyor:
-0.7 mm'lik damarda yaklaşık 0.1 ile 0.2 mm uzunluğunda (dikiş hattının hemen arkasında);
-greft koyunca 1 mm'lik damarda yaklaşık 0.07 mm'lik bir bölge kalıyor. Sizce bu büyüklükte
-bir bölge önemsenmeli mi? "Sorun yok" demek için bizim kullandığımız iki ölçü (kayma
-yönünün atım içinde değiştiği bölgenin damar çapının onda birinden kısa olması; ters akış
-bölgesinin, çok yavaş akışta bile kaçınılmaz olan boyun en çok %15 üstünde olması) size makul
-geliyor mu?
+**Soru:** Model iki durumda dikiş hattının hemen arkasında kısa süreli bir ters akış bölgesi
+gösteriyor; ikisinde de bu bölge atımın yaklaşık onda biri kadar bir süre var:
 
-**Neden soruyoruz:** "Greft gerekmez", "sınırda" ve "greft yararlı" sınıflarını bu eşiklerle
-ayırıyoruz. Eşikler bizim seçimimiz; planda "klinik olarak sizinle kontrol edilecek" diye
-işaretliydi. 0.7 ile 0.8 mm arasındaki "sınırda" bölgenin hangi tarafa yazılacağı buna bağlı.
+- 0.7 mm'lik damarda: en çok 0.2 mm uzunluğunda; kayma yönünün kalıcı olarak değiştiği bir
+  bölge hiç yok.
+- 0.8 mm'lik damarda: en çok 0.4 mm uzunluğunda; kayma yönünün atım içinde değiştiği
+  0.06 mm'lik bir bölge var. Greft bu ters akışı %90 azaltıyor.
+
+Sizce bu büyüklükte ve bu kadar kısa süreli bir bölge önemsenmeli mi? Hangi boy ya da hangi
+süre sizi rahatsız ederdi? Elinizde bu çaplarda doğrudan dikilmiş ve sorun çıkarmış ya da
+çıkarmamış olgular varsa, hangi tarafa yazmamız gerektiğini onlar gösterir.
+
+**Neden soruyoruz:** "Greft gerekmez", "sınırda" ve "greft yararlı" sınıflarını bizim
+koyduğumuz ölçülerle ayırıyoruz: dikişli birleşimde atımın hiçbir anında ters akış yoksa
+"gerekmez"; kayma yönünün değiştiği bölge damar çapının onda birinden uzunsa "yararlı"; arası
+"sınırda". Bu ölçüler klinik bir eşik değil, modelin işaretleri. 0.7 ve 0.8 mm'nin hangi
+tarafa yazılacağı sizin değerlendirmenize bağlı.
 
 **Cevap neyi nasıl etkiler:**
-- Bu kadar küçük ve kısa süreli bir bölge önemsizse: 0.7 ve 0.8 mm de "greft gerekmez"
-  tarafına geçer.
-- Her ters akış önemliyse: sınır 0.6 mm'de kalır ve keskin geçişli vakalarda daha da
-  küçülür.
+- Bu kadar küçük ve kısa süreli bir bölge önemsizse: 0.7 mm, belki 0.8 mm de "greft
+  gerekmez" tarafına geçer.
+- Her ters akış önemliyse: sınır 0.6 mm'de kalır; 0.8 mm "greft yararlı" tarafına yazılır.
 
-**Şimdilik varsayım:** Planda önceden yazılan eşikler; 0.7 ve 0.8 mm "sınırda".
+**Şimdilik varsayım:** 0.7 ve 0.8 mm "sınırda".
 
 **Cevap:** (bekleniyor)
 
