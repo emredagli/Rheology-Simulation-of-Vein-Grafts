@@ -956,9 +956,11 @@ fairly sure of; say so if one of them looks wrong.
     (OSI > 0.1 length exactly 0.100·D1): the case was defined for the sutured graft, where
     nothing is near a threshold, and needs the Study 4 generator. The Carreau pair had no
     numerical trigger and was not run.
-  - **Open:** the production setting on a mesh with cells halved does not reproduce the
-    converged fine-mesh values of the step (Phase 0b findings, step 10); three runs to
-    separate time step and outer correctors were started.
+  - **Closed on 13 December 2026:** the production setting with T/4000 is not converged on
+    a mesh with cells halved, but with T/16000 or 8 outer correctors it reproduces the
+    converged fine-mesh values of the step within 2 to 3 % (Phase 0b findings, step 10).
+    Working mesh and fine mesh then differ by 3 % in the backflow at peak. The 0.7 mm
+    sutured junction stays borderline on the fine mesh.
 
 ## 15. Questions
 

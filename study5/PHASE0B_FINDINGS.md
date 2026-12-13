@@ -116,8 +116,9 @@ The remaining 0.14 % is the radial discretisation (17 cells), the same at every 
 Sudden step 1 → 2 at 1 mm, perforator pulse. Working mesh: the production runs of Series A
 (`a_step2_re0.42`, `a_step2_re3`, `a_step2_re24.4`). Fine mesh: runs with the Studies 1 to 4
 setting whose time step is converged (`q9_step2_re0.42_fine_dt4`, `q6_step_re3_fine`,
-`q6_step_re24.4_fine`). The two columns therefore differ in the solver setting as well; a
-fine-mesh run with the production setting is the open control of step 10.
+`q6_step_re24.4_fine`). The two columns therefore differ in the solver setting as well.
+Step 10 repeats the comparison with the production setting on both meshes (fine mesh with
+T/16000): the backflow at peak then changes by 3 % at Re_peak 0.42 and 3.
 
 | Re_peak | Backflow at peak, working → fine | OSI > 0.1 length | Recovery length |
 |---|---|---|---|
@@ -149,8 +150,22 @@ Against the fixed tolerance (lengths within 5 % or one cell, TAWSS within 5 %):
   of the sutured wall at Re_peak 24 (15 %). Backflow lengths at peak are therefore reported
   with an uncertainty of about 10 % (steps) and 15 % (sutured walls). The peak shear rate at
   the suture line is 4 to 6 % higher on the fine mesh.
-- **At the decision boundary** (0.7 mm sutured direct) a fine-mesh run with T/16000 is in
-  progress (`r_d0.7_sut_fine`).
+- **At the decision boundary** (0.7 mm sutured direct, `b_d0.7_sut` → `r_d0.7_sut_fine`,
+  the fine mesh with T/16000): the class does not change (borderline), but the backflow at
+  peak does.
+
+  | | Working mesh | Fine mesh |
+  |---|---|---|
+  | Backflow at peak | 0.14 | 0 |
+  | Largest backflow in the heartbeat | 0.27 | 0.32 |
+  | Write instants with backflow (of 41) | 3 | 3 |
+  | OSI > 0.1 length | 0 | 0 |
+  | Recovery length | 0.60 | 0.54 |
+  | Peak shear rate [1/s] | 1385 | 1470 (+6 %) |
+
+  The backflow appears for a short time just after the peak, so its value exactly at peak
+  depends on the mesh; the largest value in the heartbeat and the number of write instants
+  are the robust measures here.
 
 ## Step 7: steady sudden expansion against Oliveira 1998 (Table 3)
 
@@ -315,27 +330,43 @@ The backflow at peak is converged in the outer correctors (1 to 3 %). The OSI le
 cell shorter with more outer correctors, and the largest backflow in the heartbeat 3 to 5 %
 smaller. OSI lengths of Study 5 are therefore an upper estimate by about one cell.
 
-**Production setting on the fine step mesh (open).** With cells halved and the production
-setting unchanged (T/4000, 3 outer correctors):
+**Production setting on the fine step mesh.** With cells halved, first with the production
+setting unchanged (T/4000, 3 outer correctors), then with a four times smaller time step or
+8 outer correctors:
 
 | Re_peak | Case | Backflow at peak | Largest in the heartbeat | OSI > 0.1 length | Donor wall shear / Poiseuille |
 |---|---|---|---|---|---|
 | 0.42 | working mesh, production (`a_step2_re0.42`) | 0.243 | 0.341 | 0.075 | 1.005 |
 | 0.42 | fine mesh, converged time step (`q9_step2_re0.42_fine_dt4`) | 0.255 | 0.328 | 0.056 | 1.007 |
 | 0.42 | fine mesh, production (`r_step2_re0.42_fine_prod`) | 0.214 | 0.478 | 0.169 | 1.012 |
+| 0.42 | fine mesh, production with T/16000 (`r_step2_re0.42_fine_prod_dt4`) | 0.250 | 0.348 | 0.081 | 1.007 |
+| 0.42 | fine mesh, production with 8 outer correctors (`r_step2_re0.42_fine_prod_out8`) | 0.247 | 0.360 | 0.081 | 1.007 |
 | 3 | working mesh, production (`a_step2_re3`) | 0.288 | 0.388 | 0.100 | 1.005 |
 | 3 | fine mesh, Studies 1 to 4 setting (`q6_step_re3_fine`) | 0.320 | 0.351 | 0.081 | 1.004 |
 | 3 | fine mesh, production (`r_step2_re3_fine_prod`) | 0.246 | 0.545 | 0.206 | 1.012 |
+| 3 | fine mesh, production with T/16000 (`r_step2_re3_fine_prod_dt4`) | 0.297 | 0.395 | 0.094 | 1.007 |
 
-The production setting on the fine mesh is not a valid reference: it is 15 to 23 % short in
-the backflow at peak and gives an OSI zone three times too long. The same pattern shows on
-the fine sutured mesh with T/4000 (step 6). So the time step T/4000 with 3 outer correctors,
-which is converged on the working mesh (this step and step 9), is not converged on a mesh
-with cells halved. Three runs separate the causes (`rev2`: the fine mesh with T/16000 at
-Re_peak 0.42 and 3, and with 8 outer correctors at Re_peak 0.42); they were running when
-this was written. Until they are in, the mesh convergence of the step rests on the fine-mesh
-runs of step 6, and the working-mesh production values on the checks of step 9 and of the
-table above.
+With T/4000 and 3 outer correctors the fine mesh is not converged in the time step: the
+backflow at peak is 15 to 23 % short and the OSI zone two to three times too long. The same
+pattern shows on the fine sutured mesh with T/4000 (step 6). A four times smaller time step
+or 8 outer correctors remove it: the fine-mesh production values are then within 2 to 3 %
+of the converged reference at Re_peak 0.42 (0.250 and 0.247 against 0.255) and the OSI
+length within two fine cells (0.081 against 0.056; one fine cell is 0.0125 D1). So the
+time step has to shrink with the cell size, or the outer correctors have to increase; the
+T/4000 setting is tuned to the working mesh, where it is converged (this step and step 9).
+
+Mesh convergence of the step with the production setting on both meshes (working mesh
+T/4000, fine mesh T/16000):
+
+| Re_peak | Backflow at peak, working → fine | Largest in the heartbeat | OSI > 0.1 length |
+|---|---|---|---|
+| 0.42 | 0.243 → 0.250 (+3 %) | 0.341 → 0.348 (+2 %) | 0.075 → 0.081 (within one cell) |
+| 3 | 0.288 → 0.297 (+3 %) | 0.388 → 0.395 (+2 %) | 0.100 → 0.094 (within one cell) |
+
+This is inside the tolerance. The 11 % of step 6 at Re_peak 3 compares against a fine-mesh
+run with the Studies 1 to 4 setting (`q6_step_re3_fine`, 0.320), which is the less reliable
+reference below Re_peak 10. Re_peak 24.4 was not repeated with the production setting on
+the fine mesh; the uncertainty of about 10 % for the backflow at peak of steps is kept.
 
 ## Planned in Phase 0b but not done or not reported
 

@@ -274,11 +274,14 @@ Re'de köşe girdabı). Sayısal hatanın fiziksel farktan küçük olduğunu g�
 
 **Faz 0b'nin sonucu:** hücreler yarıya indirilince karar ölçütleri (OSI uzunluğu, toparlanma
 uzunluğu, ters akış var mı yok mu) %5 ya da bir hücre içinde kaldı; tepe ters akış uzunluğu
-basamakta %11'e, dikişli duvarda %15'e kadar değişti. **Açık bir nokta var:** üretim ayarı
-(T/4000, 3 dış döngü) hücreleri yarıya indirilmiş ağda yakınsamış değeri vermiyor (Re_peak
-0.42 basamak: tepe ters akış 0.255 yerine 0.214·D1, OSI uzunluğu 0.06 yerine 0.17·D1);
-çalışma ağında aynı ayar yakınsamış değerle bir hücre içinde uyuşuyor. Nedenini ayırmak için
-ince ağda T/16000 ve 8 dış döngülü üç koşu sürüyor. Ayrıca %5 ölçütünü bazı yerlerde
+basamakta %11'e, dikişli duvarda %15'e kadar değişti. **Bir kontrol daha yaptık:** üretim ayarı
+(T/4000, 3 dış döngü) hücreleri yarıya indirilmiş ağda zaman adımı değişmeden yakınsamıyor
+(Re_peak 0.42 basamak: tepe ters akış 0.255 yerine 0.214·D1, OSI uzunluğu 0.06 yerine
+0.17·D1). Zaman adımı dört kat küçültülünce (T/16000) ya da 8 dış döngüyle değer 0.250 ve
+0.247·D1 oluyor, yani yakınsamış değerin %2 ile 3 içinde. Aynı ayarla iki ağ arasındaki fark
+Re_peak 0.42 ve 3'te %3. Zaman adımının hücre boyuyla birlikte küçülmesi gerektiği sonucunu
+çıkardık; bu yorum doğru mu, yoksa dış döngü sayısını artırmak daha doğru bir çare mi?
+Ayrıca %5 ölçütünü bazı yerlerde
 hücre boyunun altındaki farklara uyguluyoruz (uzunluk kuralı sınaması); doğrusal ara değerle
 bulunan sıfır geçişi bu hassasiyeti taşır mı?
 

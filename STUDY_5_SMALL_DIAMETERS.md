@@ -527,7 +527,7 @@ First value: changed case; then the base case; a third value: the opposite chang
   one cell too long (five outer correctors give one cell less). The whole-heartbeat wall
   shear of the production setting is within 2 % (3 % for the sewn setting) of the exact
   value in a straight tube. Decisions were taken on quantities that passed the
-  convergence tests. One control is open, see below.
+  convergence tests.
 
 ## Numerical notes
 
@@ -539,13 +539,19 @@ Details and all tables: [study5/PHASE0B_FINDINGS.md](study5/PHASE0B_FINDINGS.md)
   correctors on meshes without a suture line, 2 outer and 2 non-orthogonal correctors on
   sewn meshes. It agrees with the old setting at Re_peak 24 and 44 within 3 %. Studies 1
   to 4 ran at Re_peak 44 and above and are not affected by this time-step problem.
-- **Open control.** On a mesh with cells halved, the production setting gives a shorter
-  backflow at peak and a longer OSI zone than the converged runs on the same fine mesh
-  (Re_peak 0.42: 0.214 against 0.255 D1 and 0.17 against 0.06 D1). The working mesh does
-  not show this (five outer correctors, or a four times smaller time step, change its
-  values by one cell at most). Three runs that separate the time step from the outer
-  correctors on the fine mesh are in progress; until then the mesh convergence of the step
-  rests on the older fine-mesh runs.
+- **Fine-mesh control.** On a mesh with cells halved, the production setting with its
+  time step unchanged (T/4000) is not converged: the backflow at peak is too short and the
+  OSI zone too long (Re_peak 0.42: 0.214 against 0.255 D1 and 0.17 against 0.06 D1). With
+  a four times smaller time step, or with 8 outer correctors, it agrees with the converged
+  value within 2 to 3 % (0.250 and 0.247 D1). Compared like with like, the working mesh
+  and the fine mesh differ by 3 % in the backflow at peak at Re_peak 0.42 and 3, and by
+  less than one cell in the OSI length. The T/4000 setting is therefore valid for the
+  working mesh only; a finer mesh needs a smaller time step.
+- **0.7 mm sewn junction on the fine mesh.** The class stays borderline: no OSI zone,
+  backflow at 3 of 41 write instants on both meshes, largest backflow in the heartbeat
+  0.27 D1 (working mesh) and 0.32 D1 (fine mesh). The backflow exactly at peak is 0.14 D1
+  on the working mesh and zero on the fine mesh, because the zone appears just after the
+  peak; near the boundary this single number is sensitive to the mesh.
 - **Benchmark.** Steady sudden expansions reproduce Oliveira 1998 within 1.5 % on a fine
   mesh (2.7 % on the working mesh at ratio 2).
 - **Backflow measure.** Behind sharp steps the interpolated last reattachment point; on
